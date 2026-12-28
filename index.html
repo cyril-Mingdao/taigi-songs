@@ -957,7 +957,15 @@ img,iframe,video,svg{max-width:100%}
 
 <div class="toast" id="toast"></div>
 
-<script src="https://www.youtube.com/iframe_api"></script>
+<script>
+/* 先定義 YouTube API 回呼再載 API，避免 API 先就緒、回呼被錯過而永遠不能播 */
+window.__ytApiReady=false;
+window.onYouTubeIframeAPIReady=function(){
+  window.__ytApiReady=true;
+  if(window.__ytApiReadyHook) window.__ytApiReadyHook();
+};
+</script>
+<script src="https://www.youtube.com/iframe_api" async></script>
 <script>
 "use strict";
 /* ============ 可唱曲目資料（傳統民謠／童謠） ============
@@ -1834,7 +1842,10 @@ function play(fromBeat){
   const beat=fromBeat===undefined?curBeat():fromBeat;
   finished=false;
   if(current.yt){
-    if(ytLoadedId===current.yt.id&&player&&player.playVideo){
+    if(pendingLoad&&pendingLoad.id===current.yt.id){
+      pendingLoad.autoplay=true;
+      if(fromBeat!==undefined) pendingLoad.beat=beat;
+    }else if(ytLoadedId===current.yt.id&&player&&player.playVideo&&playerReady){
       if(fromBeat!==undefined) player.seekTo(beatToSec(beat),true);
       player.playVideo();
     }else loadYtEmbed(current.yt.id,true,beat);
@@ -1846,6 +1857,7 @@ function play(fromBeat){
   updatePlayBtn(); startPoll(); renderStage(beat);
 }
 function pause(){
+  if(pendingLoad) pendingLoad.autoplay=false;
   if(current&&current.yt&&player&&player.pauseVideo) player.pauseVideo();
   else startBeat=curBeat();
   playing=false; paused=true; updatePlayBtn(); renderStage(curBeat());
@@ -1939,11 +1951,32 @@ function highlightLine(lineIdx){
 }
 
 /* ============ YouTube 影片 ============ */
-let player=null, ytApiReady=false, ytLoadedId="", pendingBeat=null, pendingLoad=null;
-window.onYouTubeIframeAPIReady=function(){
-  ytApiReady=true;
-  if(pendingLoad){const p=pendingLoad;pendingLoad=null;createPlayer(p.id,p.autoplay,p.beat);}
-};
+let player=null, ytApiReady=!!window.__ytApiReady, ytLoadedId="", pendingBeat=null, pendingLoad=null;
+let pendingTimer=null, playerReady=false;
+function ytApiUsable(){return !!(window.YT&&window.YT.Player);}
+if(ytApiUsable()) ytApiReady=true;
+window.__ytApiReadyHook=function(){ytApiReady=true;flushPendingLoad();};
+function cancelPendingLoad(){
+  pendingLoad=null;
+  if(pendingTimer){clearTimeout(pendingTimer);pendingTimer=null;}
+}
+function flushPendingLoad(){
+  if(!pendingLoad) return;
+  if(player&&playerReady){ /* 播放器已就緒：直接切歌重用，不重建 */
+    const p=pendingLoad; cancelPendingLoad();
+    loadYtEmbed(p.id,p.autoplay,p.beat);
+  }else if(!player&&ytApiUsable()){
+    const p=pendingLoad; cancelPendingLoad(); ytApiReady=true;
+    createPlayer(p.id,p.autoplay,p.beat);
+  }
+}
+function onPlayerState(state){ /* 1 播放中／2 暫停／0 結束（API 與備援共用） */
+  if(state===1){playing=true;paused=false;finished=false;hideFacade();}
+  else if(state===2){playing=false;paused=true;startBeat=curBeat();}
+  else if(state===0){onSongEnd();return;}
+  else return;
+  updatePlayBtn(); startPoll();
+}
 function ytIdFromUrl(url){
   const m=String(url||"").match(/(?:youtube\.com\/(?:watch\?[^#]*v=|embed\/|shorts\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
   if(m) return m[1];
@@ -2001,12 +2034,13 @@ function hideFacade(){
 function createPlayer(id,autoplay,beat){
   const wrap=ensureFrame().querySelector(".yt-player-wrap");
   wrap.innerHTML='<div id="ytPlayer"></div>';
-  ytLoadedId=id; durationSec=0; scaledSpb=0;
+  ytLoadedId=id; durationSec=0; scaledSpb=0; playerReady=false;
   player=new YT.Player("ytPlayer",{
     videoId:id,
     playerVars:{autoplay:autoplay?1:0,rel:0,playsinline:1,start:Math.floor(beatToSec(beat||0))},
     events:{
       onReady:e=>{
+        playerReady=true;
         try{
           const d=e.target.getDuration()||0;
           if(d>0){durationSec=d;
@@ -2015,17 +2049,16 @@ function createPlayer(id,autoplay,beat){
             maybeRepickLyrics();}
           e.target.setPlaybackRate(speedFactor);
           if(beat) e.target.seekTo(beatToSec(beat),true);
-          if(autoplay) e.target.playVideo();
+          if(autoplay&&overlayOpen&&!pendingLoad) e.target.playVideo();
         }catch(err){}
         startPoll();
+        flushPendingLoad(); /* 載入期間切的歌在這裡接上 */
       },
-      onStateChange:e=>{
-        if(e.data===YT.PlayerState.PLAYING){playing=true;paused=false;finished=false;hideFacade();}
-        else if(e.data===YT.PlayerState.PAUSED){playing=false;paused=true;startBeat=curBeat();}
-        else if(e.data===YT.PlayerState.ENDED){onSongEnd();return;}
-        updatePlayBtn(); startPoll();
-      },
-      onError:()=>toast("這支影片無法嵌入，請按搜尋官方MV換一支")
+      onStateChange:e=>onPlayerState(e.data),
+      onError:()=>{
+        playing=false; paused=false; updatePlayBtn(); renderYtFacade();
+        toast("這支影片無法嵌入，請按 ↗ 原影片觀看");
+      }
     }
   });
   const ifr=wrap.querySelector("iframe");
@@ -2033,28 +2066,101 @@ function createPlayer(id,autoplay,beat){
     ifr.allow="accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen";
     ifr.allowFullscreen=true;}
 }
+/* API 載不到（被擋／太慢）時的備援：直接 iframe 嵌入播放，
+   再用 postMessage 補上暫停／續播／跳秒／切歌／進度，介面與 YT.Player 相同 */
+function ytEmbedUrl(id,autoplay,startSec){
+  return "https://www.youtube.com/embed/"+id
+    +"?autoplay="+(autoplay?1:0)+"&rel=0&playsinline=1&enablejsapi=1"
+    +"&start="+Math.max(0,Math.floor(startSec||0));
+}
+function createFallbackPlayer(id,autoplay,beat){
+  const wrap=ensureFrame().querySelector(".yt-player-wrap");
+  wrap.innerHTML="";
+  const ifr=document.createElement("iframe");
+  ifr.title=(current?current.title:"")+" YouTube 影片";
+  ifr.allow="accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen";
+  ifr.allowFullscreen=true;
+  ifr.src=ytEmbedUrl(id,autoplay,beatToSec(beat||0));
+  wrap.append(ifr);
+  ytLoadedId=id; durationSec=0; scaledSpb=0; playerReady=false;
+  let cur=beatToSec(beat||0), dur=0, state=-1, curAt=performance.now(), gotInfo=false, wantStop=false;
+  function cmd(func,args){
+    try{if(ifr.contentWindow)
+      ifr.contentWindow.postMessage(JSON.stringify({event:"command",func,args:args||[]}),
+        "https://www.youtube.com");}catch(e){}
+  }
+  function listen(){
+    try{if(ifr.contentWindow)
+      ifr.contentWindow.postMessage(JSON.stringify({event:"listening",id:"ytFallback",channel:"widget"}),
+        "https://www.youtube.com");}catch(e){}
+  }
+  const listenTimer=setInterval(()=>{if(gotInfo){clearInterval(listenTimer);return;}listen();},700);
+  setTimeout(()=>clearInterval(listenTimer),15000);
+  ifr.onload=()=>{playerReady=true;listen();
+    if(wantStop){cmd("stopVideo");setTimeout(()=>cmd("stopVideo"),600);}
+    flushPendingLoad();};
+  player={
+    _fallback:true,
+    playVideo(){wantStop=false;cmd("playVideo");},
+    pauseVideo(){cmd("pauseVideo");},
+    stopVideo(){wantStop=true;cmd("stopVideo");},
+    seekTo(sec){cur=sec;curAt=performance.now();cmd("seekTo",[sec,true]);},
+    loadVideoById(o){wantStop=false;cur=o.startSeconds||0;dur=0;curAt=performance.now();state=-1;
+      ifr.src=ytEmbedUrl(o.videoId,true,cur);},
+    cueVideoById(o){cur=o.startSeconds||0;dur=0;curAt=performance.now();state=-1;
+      ifr.src=ytEmbedUrl(o.videoId,false,cur);},
+    setPlaybackRate(f){cmd("setPlaybackRate",[f]);},
+    getCurrentTime(){
+      return state===1?cur+(performance.now()-curAt)/1000*speedFactor:cur;
+    },
+    getDuration(){return dur;},
+    _info(info){
+      gotInfo=true;
+      if(typeof info.currentTime==="number"){cur=info.currentTime;curAt=performance.now();}
+      if(typeof info.duration==="number"&&info.duration>0) dur=info.duration;
+      if(typeof info.playerState==="number"&&info.playerState!==state){
+        state=info.playerState; onPlayerState(state);
+      }
+    },
+    _state(s){if(s!==state){state=s;onPlayerState(s);}}
+  };
+  hideFacade(); startPoll();
+}
+window.addEventListener("message",e=>{
+  if(e.origin!=="https://www.youtube.com"||!player||!player._fallback) return;
+  let d=e.data;
+  if(typeof d==="string"){try{d=JSON.parse(d);}catch(err){return;}}
+  if(!d) return;
+  if(d.event==="infoDelivery"&&d.info) player._info(d.info);
+  else if(d.event==="onStateChange"&&typeof d.info==="number") player._state(d.info);
+});
 function loadYtEmbed(id,autoplay,beat){
   if(!id) return;
   hideFacade();
-  if(player&&ytLoadedId&&player.loadVideoById){
+  if(player&&player.loadVideoById){
+    if(!playerReady){pendingLoad={id,autoplay,beat};return;} /* 就緒後由 flushPendingLoad 接上 */
     ytLoadedId=id; durationSec=0; scaledSpb=0;
     const startSec=beatToSec(beat||0);
-    if(autoplay) player.loadVideoById({videoId:id,startSeconds:startSec});
-    else player.cueVideoById({videoId:id,startSeconds:startSec});
-    try{player.setPlaybackRate(speedFactor);}catch(e){}
+    try{
+      if(autoplay) player.loadVideoById({videoId:id,startSeconds:startSec});
+      else player.cueVideoById({videoId:id,startSeconds:startSec});
+      player.setPlaybackRate(speedFactor);
+    }catch(e){createFallbackPlayer(id,autoplay,beat);return;}
     startPoll();
     return;
   }
-  if(ytApiReady&&window.YT&&YT.Player) createPlayer(id,autoplay,beat);
-  else{
-    pendingLoad={id,autoplay,beat};
-    setTimeout(()=>{
-      if(pendingLoad&&pendingLoad.id===id){
-        pendingLoad=null; playing=false; updatePlayBtn(); renderYtFacade();
-        toast("載入較慢，再點一次播放");
-      }
-    },6000);
-  }
+  if(ytApiUsable()){ytApiReady=true;createPlayer(id,autoplay,beat);return;}
+  /* API 還沒就緒：等 2.5 秒，還沒好就直接嵌入播放，不叫使用者再點一次 */
+  pendingLoad={id,autoplay,beat};
+  if(pendingTimer) clearTimeout(pendingTimer);
+  pendingTimer=setTimeout(()=>{
+    pendingTimer=null;
+    if(pendingLoad&&pendingLoad.id===id){
+      const p=pendingLoad; pendingLoad=null;
+      if(ytApiUsable()){ytApiReady=true;createPlayer(p.id,p.autoplay,p.beat);}
+      else createFallbackPlayer(p.id,p.autoplay,p.beat);
+    }
+  },2500);
 }
 $("ytPasteBtn").onclick=()=>{
   const id=ytIdFromUrl($("ytPasteInput").value);
@@ -2342,7 +2448,7 @@ function renderStageHint(song){
 
 /* ============ 載入歌曲到舞台 ============ */
 function loadSong(song,autoplay){
-  stopAll(0); lastHighlight=-2;
+  stopAll(0); cancelPendingLoad(); lastHighlight=-2;
   current=song; durationSec=0; scaledSpb=0; pendingBeat=null;
   timeline=buildTimeline(song); startBeat=0; finished=false;
   resetSyncFor(song);
@@ -2536,7 +2642,7 @@ function scrollStage(){ /* 點縮圖彈出：上影片／下字幕 */
 function closeOverlay(){
   if(!overlayOpen) return;
   overlayOpen=false; overlayPushed=false;
-  stopAll(0);
+  stopAll(0); cancelPendingLoad();
   if(player&&player.stopVideo){try{player.stopVideo();}catch(e){}}
   else if(player&&player.pauseVideo){try{player.pauseVideo();}catch(e){}}
   if(document.fullscreenElement&&document.exitFullscreen)
