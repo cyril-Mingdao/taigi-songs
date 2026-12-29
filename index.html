@@ -943,6 +943,40 @@ img,iframe,video,svg{max-width:100%}
   .overlay-panel:fullscreen .controls .stepper,
   .overlay-panel:fullscreen .controls .ctl-label{display:none}
 }
+
+/* ===== 關閉鈕改 ✕ 叉叉圖示 =====
+   播放彈窗與 QR 彈窗一致：黑底白叉圓鈕，48px 觸控範圍、flex:none
+   不被歌名擠壓變形（舊文字鈕在手機會被壓到「關／閉」直排換行），
+   歌名因此多出空間維持單行。 */
+.btn-close{flex:none;width:48px;height:48px;min-width:48px;min-height:48px;
+  padding:0;display:grid;place-items:center;background:#111;color:#fff;
+  border:3px solid #111;border-radius:50%}
+.btn-close svg{width:22px;height:22px;display:block}
+.btn-close:hover{background:#2c2c2c;border-color:#2c2c2c}
+.qr-panel{position:relative}
+.qr-panel .btn-close{position:absolute;top:14px;right:14px;z-index:2}
+.qr-title{padding:2px 56px 0}
+@media(orientation:landscape) and (max-height:520px){
+  .overlay-panel:fullscreen .btn-close{width:42px;height:42px;min-width:42px;
+    min-height:42px;padding:0}
+  .overlay-panel:fullscreen .btn-close svg{width:19px;height:19px}
+}
+
+/* ===== 音樂風格黃色小標（卡片歌手列＋彈窗標籤列） ===== */
+.genre-tag{flex:none;display:inline-block;background:var(--yellow);color:#111;
+  border:2px solid #111;border-radius:999px;padding:0 9px;font-size:12.5px;
+  font-weight:900;line-height:1.6;white-space:nowrap;max-width:100%}
+.nf-meta-row{display:flex;align-items:center;gap:8px;min-width:0}
+.nf-meta-row .singer{flex:1 1 auto;min-width:0}
+.stage-meta-row .genre-badge{flex:none;background:var(--yellow);color:#111;
+  border:2px solid #111;border-radius:999px;padding:0 9px;font-size:12.5px;
+  font-weight:900;line-height:1.6;white-space:nowrap}
+/* 標籤列放不下時歌手資訊整行換到下一列完整顯示，不截斷、不溢出 */
+.stage-meta-row{flex-wrap:wrap}
+.stage-meta{flex:1 1 150px;min-width:min(150px,100%)}
+@media(max-width:760px){
+  .genre-tag,.stage-meta-row .genre-badge{font-size:11.5px;padding:0 8px}
+}
 </style>
 </head>
 <body>
@@ -968,7 +1002,7 @@ img,iframe,video,svg{max-width:100%}
   </div>
 
   <form class="searchbar" id="searchForm">
-    <input id="searchInput" type="search" placeholder="搜尋歌名或演唱者" aria-label="搜尋歌名或演唱者">
+    <input id="searchInput" type="search" placeholder="搜尋歌名、演唱者或風格" aria-label="搜尋歌名、演唱者或音樂風格">
     <button type="submit">搜尋</button>
   </form>
 
@@ -989,9 +1023,9 @@ img,iframe,video,svg{max-width:100%}
         <div class="stage-title-row">
           <div class="stage-title"><span id="stageTitle">天烏烏</span></div>
         </div>
-        <div class="stage-meta-row"><span class="badge" id="stageBadge">可直接唱</span><div class="stage-meta" id="stageMeta"></div></div>
+        <div class="stage-meta-row"><span class="badge" id="stageBadge">可直接唱</span><span class="genre-badge" id="stageGenre"></span><div class="stage-meta" id="stageMeta"></div></div>
       </div>
-      <button type="button" class="btn-close" id="btnClosePlayer">關閉</button>
+      <button type="button" class="btn-close" id="btnClosePlayer" aria-label="關閉" title="關閉"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
     </div>
     <div class="video-bar">
       <span class="vb-label" id="videoBarLabel">▶ 官方MV</span>
@@ -1105,6 +1139,7 @@ img,iframe,video,svg{max-width:100%}
       <li>取得正字歌詞：開<a href="https://docs.google.com/spreadsheets/u/1/d/1Ymv6n10Gp4kQHA8ewqCYCbgd01J9aTSjnYMHsErDQj4/htmlview#gid=0" target="_blank" rel="noopener">歌單試算表（30,300 首）</a>找歌名，點連結到<a href="https://www.facebook.com/groups/922800454445724/" target="_blank" rel="noopener">正字歌詞社團</a>看漢字＋台羅歌詞</li>
       <li>逐句同步歌詞：LRCLIB・台羅拼音：taibun 詞典（MIT）自動轉換</li>
       <li>影片：YouTube（版權屬原上傳者）</li>
+      <li>音樂風格：流行 liû-hîng 情感豐富、反映台灣生活；搖滾 iâu-kún 節奏緊、電吉他／電貝斯／鼓組團；弄舌 lāng-tsih 邊唱邊唸、節奏快（嘻哈饒舌）；電子 tiān-tsú 電子舞曲與實驗音樂；爵士 tsiok-sū 自由隨性、即興演奏；民謠 bîn-iâu 簡單純樸、真摯感人。搜尋可打風格（如「搖滾」）</li>
       <li>我的最愛：本次開啟期間保存</li>
     </ul>
     <div class="ft-bottom">
@@ -1117,12 +1152,12 @@ img,iframe,video,svg{max-width:100%}
 
 <div class="qr-modal" id="qrModal" hidden role="dialog" aria-modal="true" aria-label="本站 QR Code">
   <div class="qr-panel">
+    <button type="button" class="btn-close" id="btnQrClose" aria-label="關閉" title="關閉"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
     <div class="qr-title">掃描開啟本站</div>
     <div class="qr-img"><svg viewBox="0 0 37 37" role="img" aria-label="本站網址 QR Code"><rect width="37" height="37" fill="#fff"/><path d="M2 2h7v1h-7zM10 2h2v1h-2zM13 2h6v1h-6zM20 2h2v1h-2zM25 2h2v1h-2zM28 2h7v1h-7zM2 3h1v1h-1zM8 3h1v1h-1zM11 3h3v1h-3zM15 3h2v1h-2zM20 3h1v1h-1zM22 3h2v1h-2zM26 3h1v1h-1zM28 3h1v1h-1zM34 3h1v1h-1zM2 4h1v1h-1zM4 4h3v1h-3zM8 4h1v1h-1zM12 4h2v1h-2zM15 4h2v1h-2zM18 4h1v1h-1zM20 4h5v1h-5zM28 4h1v1h-1zM30 4h3v1h-3zM34 4h1v1h-1zM2 5h1v1h-1zM4 5h3v1h-3zM8 5h1v1h-1zM11 5h2v1h-2zM15 5h1v1h-1zM17 5h2v1h-2zM20 5h2v1h-2zM25 5h2v1h-2zM28 5h1v1h-1zM30 5h3v1h-3zM34 5h1v1h-1zM2 6h1v1h-1zM4 6h3v1h-3zM8 6h1v1h-1zM10 6h1v1h-1zM14 6h2v1h-2zM17 6h1v1h-1zM19 6h2v1h-2zM25 6h1v1h-1zM28 6h1v1h-1zM30 6h3v1h-3zM34 6h1v1h-1zM2 7h1v1h-1zM8 7h1v1h-1zM10 7h2v1h-2zM13 7h3v1h-3zM17 7h1v1h-1zM19 7h1v1h-1zM22 7h3v1h-3zM28 7h1v1h-1zM34 7h1v1h-1zM2 8h7v1h-7zM10 8h1v1h-1zM12 8h1v1h-1zM14 8h1v1h-1zM16 8h1v1h-1zM18 8h1v1h-1zM20 8h1v1h-1zM22 8h1v1h-1zM24 8h1v1h-1zM26 8h1v1h-1zM28 8h7v1h-7zM11 9h3v1h-3zM20 9h6v1h-6zM3 10h7v1h-7zM15 10h1v1h-1zM19 10h1v1h-1zM21 10h1v1h-1zM24 10h1v1h-1zM26 10h1v1h-1zM29 10h2v1h-2zM34 10h1v1h-1zM2 11h1v1h-1zM9 11h2v1h-2zM15 11h1v1h-1zM17 11h6v1h-6zM25 11h1v1h-1zM28 11h2v1h-2zM31 11h2v1h-2zM34 11h1v1h-1zM2 12h1v1h-1zM4 12h1v1h-1zM7 12h2v1h-2zM10 12h1v1h-1zM12 12h3v1h-3zM16 12h4v1h-4zM22 12h3v1h-3zM27 12h2v1h-2zM30 12h1v1h-1zM32 12h2v1h-2zM2 13h2v1h-2zM7 13h1v1h-1zM13 13h1v1h-1zM17 13h4v1h-4zM23 13h2v1h-2zM26 13h3v1h-3zM30 13h3v1h-3zM2 14h1v1h-1zM7 14h2v1h-2zM10 14h1v1h-1zM13 14h2v1h-2zM17 14h2v1h-2zM24 14h3v1h-3zM29 14h3v1h-3zM33 14h1v1h-1zM2 15h2v1h-2zM5 15h2v1h-2zM9 15h2v1h-2zM16 15h6v1h-6zM24 15h2v1h-2zM28 15h1v1h-1zM33 15h2v1h-2zM2 16h1v1h-1zM5 16h5v1h-5zM12 16h1v1h-1zM16 16h1v1h-1zM19 16h1v1h-1zM22 16h3v1h-3zM27 16h2v1h-2zM32 16h2v1h-2zM4 17h2v1h-2zM10 17h2v1h-2zM14 17h1v1h-1zM16 17h2v1h-2zM20 17h2v1h-2zM23 17h2v1h-2zM26 17h7v1h-7zM2 18h7v1h-7zM14 18h3v1h-3zM18 18h2v1h-2zM24 18h4v1h-4zM29 18h3v1h-3zM34 18h1v1h-1zM2 19h2v1h-2zM5 19h3v1h-3zM12 19h1v1h-1zM14 19h1v1h-1zM17 19h1v1h-1zM20 19h4v1h-4zM25 19h1v1h-1zM28 19h2v1h-2zM31 19h4v1h-4zM5 20h1v1h-1zM7 20h3v1h-3zM12 20h1v1h-1zM15 20h1v1h-1zM26 20h5v1h-5zM32 20h2v1h-2zM2 21h2v1h-2zM6 21h1v1h-1zM9 21h2v1h-2zM12 21h1v1h-1zM14 21h1v1h-1zM16 21h4v1h-4zM22 21h12v1h-12zM2 22h1v1h-1zM5 22h1v1h-1zM8 22h1v1h-1zM11 22h1v1h-1zM13 22h1v1h-1zM16 22h1v1h-1zM18 22h1v1h-1zM20 22h1v1h-1zM22 22h1v1h-1zM24 22h1v1h-1zM26 22h2v1h-2zM29 22h3v1h-3zM34 22h1v1h-1zM2 23h2v1h-2zM11 23h5v1h-5zM18 23h1v1h-1zM21 23h2v1h-2zM25 23h1v1h-1zM27 23h2v1h-2zM31 23h2v1h-2zM34 23h1v1h-1zM2 24h1v1h-1zM4 24h1v1h-1zM8 24h1v1h-1zM10 24h1v1h-1zM13 24h5v1h-5zM19 24h1v1h-1zM22 24h2v1h-2zM29 24h5v1h-5zM2 25h1v1h-1zM6 25h2v1h-2zM10 25h1v1h-1zM12 25h1v1h-1zM14 25h1v1h-1zM16 25h2v1h-2zM21 25h4v1h-4zM26 25h3v1h-3zM30 25h3v1h-3zM2 26h1v1h-1zM6 26h6v1h-6zM18 26h2v1h-2zM24 26h1v1h-1zM26 26h5v1h-5zM33 26h2v1h-2zM10 27h2v1h-2zM13 27h1v1h-1zM15 27h1v1h-1zM19 27h1v1h-1zM21 27h2v1h-2zM25 27h2v1h-2zM30 27h1v1h-1zM32 27h1v1h-1zM34 27h1v1h-1zM2 28h7v1h-7zM10 28h1v1h-1zM13 28h3v1h-3zM17 28h2v1h-2zM20 28h1v1h-1zM22 28h1v1h-1zM24 28h3v1h-3zM28 28h1v1h-1zM30 28h1v1h-1zM32 28h2v1h-2zM2 29h1v1h-1zM8 29h1v1h-1zM10 29h1v1h-1zM12 29h3v1h-3zM16 29h1v1h-1zM19 29h1v1h-1zM21 29h6v1h-6zM30 29h5v1h-5zM2 30h1v1h-1zM4 30h3v1h-3zM8 30h1v1h-1zM10 30h1v1h-1zM12 30h1v1h-1zM14 30h2v1h-2zM17 30h2v1h-2zM24 30h1v1h-1zM26 30h6v1h-6zM33 30h1v1h-1zM2 31h1v1h-1zM4 31h3v1h-3zM8 31h1v1h-1zM10 31h2v1h-2zM17 31h6v1h-6zM25 31h3v1h-3zM30 31h1v1h-1zM32 31h1v1h-1zM34 31h1v1h-1zM2 32h1v1h-1zM4 32h3v1h-3zM8 32h1v1h-1zM10 32h1v1h-1zM13 32h2v1h-2zM16 32h1v1h-1zM24 32h1v1h-1zM27 32h3v1h-3zM2 33h1v1h-1zM8 33h1v1h-1zM10 33h1v1h-1zM12 33h1v1h-1zM14 33h1v1h-1zM19 33h1v1h-1zM21 33h3v1h-3zM27 33h1v1h-1zM30 33h1v1h-1zM32 33h1v1h-1zM2 34h7v1h-7zM11 34h4v1h-4zM17 34h1v1h-1zM21 34h1v1h-1zM24 34h3v1h-3zM29 34h1v1h-1zM33 34h1v1h-1z" fill="#111"/></svg></div>
     <p class="qr-url">https://cyril-mingdao.github.io/taigi-songs/</p>
     <div class="qr-row">
       <button type="button" id="btnCopyUrl" class="primary">複製網址</button>
-      <button type="button" id="btnQrClose">關閉</button>
     </div>
   </div>
 </div>
@@ -3086,6 +3121,8 @@ function loadSong(song,autoplay){
   ytLoadedId="";
   $("stageTitle").textContent=song.title;
   $("stageBadge").textContent=song.kind==="builtin"?"可直接唱":song.kind==="top"?"年輕人 Top 100":song.kind==="anime"?"動漫神曲翻唱":song.kind==="band"?"台灣樂團":"歌單點歌";
+  $("stageGenre").textContent=MUSIC_GENRES[song.music]||"";
+  $("stageGenre").hidden=!MUSIC_GENRES[song.music];
   updateStageMeta(song);
   renderLyricsList(song);
   renderStageHint(song);
@@ -3137,11 +3174,43 @@ function renderVocab(song){
     box.append(b);
   });
 }
+/* ============ 音樂風格（六類，卡片／彈窗黃色小標） ============
+   依現有曲風資料歸類：Top100 分類欄＋證據文字、樂團風格欄；
+   動漫無風格欄，依原曲風格逐首指定（未指定者流行）。
+   例外表優先，確保同歌跨類別（Top 100／台灣樂團）標示一致。 */
+const MUSIC_GENRES={pop:"流行 liû-hîng",rock:"搖滾 iâu-kún",rap:"弄舌 lāng-tsih",
+  electronic:"電子 tiān-tsú",jazz:"爵士 tsiok-sū",folk:"民謠 bîn-iâu"};
+const MUSIC_ALIAS={pop:"流行 liû-hîng liuhing",rock:"搖滾 iâu-kún iaukun",
+  rap:"弄舌 lāng-tsih langtsih 饒舌 嘻哈 hiphop",electronic:"電子 tiān-tsú tiantsu 電音 舞曲",
+  jazz:"爵士 tsiok-sū tsioksu 藍調",folk:"民謠 bîn-iâu biniau"};
+const MUSIC_OVERRIDE={
+  "勇敢":"rock",            /* 五月天（Top100 經典欄） */
+  "總有一工":"pop","無眠":"pop","阿公":"pop", /* 樂團台語抒情曲歸流行 */
+  "Bling-Bang-Bang-Born":"rap","Otonoke":"rap",        /* Creepy Nuts 嘻哈 */
+  "紅蓮的弓矢":"rock","紅蓮華":"rock","好想大聲說喜歡你":"rock",
+  "Cha-La Head-Cha-La":"rock",                          /* 動漫搖滾原曲 */
+  "チキチキバンバン":"electronic","Get Over":"electronic" /* 動漫舞曲／電子原曲 */
+};
+function musicOf(title,base,hint){
+  if(MUSIC_OVERRIDE[title]) return MUSIC_OVERRIDE[title];
+  const h=hint||"";
+  if(/爵士|藍調/.test(h)) return "jazz";
+  if(/電音|電子|舞曲/.test(h)) return "electronic";
+  if(/嘻哈|饒舌/.test(h)) return "rap";
+  if(/民謠/.test(h)) return "folk";       /* 民謠搖滾歸民謠 */
+  if(/搖滾|龐克|金屬/.test(h)) return "rock";
+  if(base==="band") return "rock";
+  if(base==="hiphop") return "rap";
+  if(base==="folk") return "folk";
+  return "pop";                            /* pop／classic／anime 預設流行 */
+}
+
 /* ============ 年輕人 Top 100 ============ */
 let topGenre="all", topExpanded=false;
-function topSong(rank,title,singer,tag,ytId,ytLabel){
+function topSong(rank,title,singer,tag,ytId,ytLabel,music){
   const lines=[{t:"歌詞載入中…",r:"",beats:8}];
-  return {kind:"top",id:"top"+rank,title,singer,origin:"Top 100 #"+rank,
+  return {kind:"top",id:"top"+rank,title,singer,music:music||musicOf(title,"pop",tag),
+    origin:"Top 100 #"+rank,
     cat:"",bpm:88,repeat:1,color:"#ffd60a",lines,vocab:[],
     needsLyrics:true,lyricState:"loading",timed:false,code:findCatalogCode(title,singer),
     yt:ytId?{id:ytId,label:ytLabel||"官方MV"}:null};
@@ -3166,13 +3235,13 @@ function thumbBtn(title,ytId,label){
   }
   return b;
 }
-function topPlay(rank,title,singer,tag,ytId,ytLabel){
-  loadSong(topSong(rank,title,singer,tag,ytId,ytLabel),!!ytId);
+function topPlay(rank,title,singer,tag,ytId,ytLabel,music){
+  loadSong(topSong(rank,title,singer,tag,ytId,ytLabel,music),!!ytId);
   scrollStage();
 }
-function topButtons(rank,title,singer,tag,ytId,ytLabel){
+function topButtons(rank,title,singer,tag,ytId,ytLabel,music){
   const frag=document.createDocumentFragment();
-  const item={kind:"top",rank,title,singer,tag,ytId,ytLabel,sub:singer+" · Top "+rank};
+  const item={kind:"top",rank,title,singer,tag,ytId,ytLabel,music,sub:singer+" · Top "+rank};
   const bq=document.createElement("button"); bq.type="button"; bq.className="nf-fav";
   bq.dataset.favKey=favKeyOf(item); bq.dataset.favTitle=title;
   paintFavBtn(bq,item);
@@ -3185,6 +3254,7 @@ function animeSong(x){
   const lines=cap?cap.lines.map(([at,until,t,r])=>({t,r,at,until}))
     :[{t:"♪ 跟著影片唱 ♪",r:"",beats:8}];
   return {kind:"anime",id:"anime"+x.ytId,title:x.title,singer:x.singer,
+    music:x.music||musicOf(x.title,"anime",x.anime),
     origin:"動漫翻唱",cat:x.anime,bpm:88,repeat:1,color:"#ffd60a",
     lines,vocab:[],
     needsLyrics:false,lyricState:cap?"synced":"missing",timed:!!cap,
@@ -3194,7 +3264,7 @@ function animeSong(x){
 function animePlay(x){loadSong(animeSong(x),true);scrollStage();}
 function animeButtons(x){
   const frag=document.createDocumentFragment();
-  const item={kind:"anime",title:x.title,singer:x.singer,anime:x.anime,
+  const item={kind:"anime",title:x.title,singer:x.singer,anime:x.anime,music:x.music,
     ytId:x.ytId,ytLabel:x.ytLabel,sub:x.singer+" · "+x.anime};
   const bq=document.createElement("button"); bq.type="button"; bq.className="nf-fav";
   bq.dataset.favKey=favKeyOf(item); bq.dataset.favTitle=x.title;
@@ -3208,6 +3278,7 @@ function bandSong(x){
   const lines=cap?cap.lines.map(([at,until,t,r])=>({t,r,at,until}))
     :[{t:"歌詞載入中…",r:"",beats:8}];
   return {kind:"band",id:"band"+x.ytId,title:x.title,singer:x.singer,
+    music:x.music||musicOf(x.title,"band",x.note),
     origin:"台灣樂團",cat:x.note,bpm:88,repeat:1,color:"#ffd60a",
     lines,vocab:[],
     needsLyrics:!cap,lyricState:cap?"synced":"loading",timed:!!cap,
@@ -3219,7 +3290,7 @@ function bandSong(x){
 function bandPlay(x){loadSong(bandSong(x),true);scrollStage();}
 function bandButtons(x){
   const frag=document.createDocumentFragment();
-  const item={kind:"band",title:x.title,singer:x.singer,note:x.note,
+  const item={kind:"band",title:x.title,singer:x.singer,note:x.note,music:x.music,
     ytId:x.ytId,ytLabel:x.ytLabel,sub:x.singer+" · 台灣樂團"};
   const bq=document.createElement("button"); bq.type="button"; bq.className="nf-fav";
   bq.dataset.favKey=favKeyOf(item); bq.dataset.favTitle=x.title;
@@ -3228,15 +3299,21 @@ function bandButtons(x){
   frag.append(bq);
   return frag;
 }
-function nfCard(rank,title,singer,tag,ytId,ytLabel,onPlay,buttons){
+function nfCard(rank,title,singer,tag,ytId,ytLabel,onPlay,buttons,music){
   const card=document.createElement("div"); card.className="nf-card";
   const th=thumbBtn(title,ytId||null,ytLabel||"");
   if(rank){const rk=document.createElement("span"); rk.className="rank"; rk.textContent="#"+rank; th.append(rk);}
   th.onclick=onPlay;
   const body=document.createElement("div"); body.className="nf-body";
-  body.innerHTML="<div class='nf-title-row'><h3></h3></div><div class='singer'></div><div class='tag'></div>";
+  body.innerHTML="<div class='nf-title-row'><h3></h3></div>"+
+    "<div class='nf-meta-row'><div class='singer'></div></div><div class='tag'></div>";
   body.querySelector("h3").textContent=title;
   body.querySelector(".singer").textContent=singer;
+  if(music&&MUSIC_GENRES[music]){
+    const gt=document.createElement("span"); gt.className="genre-tag";
+    gt.textContent=MUSIC_GENRES[music];
+    body.querySelector(".nf-meta-row").append(gt);
+  }
   body.querySelector(".tag").textContent=tag||"";
   if(buttons) body.querySelector(".nf-title-row").append(buttons);
   card.append(th,body);
@@ -3246,13 +3323,13 @@ let railData=[];
 function makeCard(x,type){
   if(type==="anime")
     return nfCard(0,x.title,x.singer,x.anime+" · "+x.ytLabel,x.ytId,x.ytLabel,
-      ()=>animePlay(x),animeButtons(x));
+      ()=>animePlay(x),animeButtons(x),x.music);
   if(type==="band")
     return nfCard(0,x.title,x.singer,x.note+" · "+x.ytLabel,x.ytId,x.ytLabel,
-      ()=>bandPlay(x),bandButtons(x));
+      ()=>bandPlay(x),bandButtons(x),x.music);
   return nfCard(x.rank,x.title,x.singer,x.tag,x.ytId,x.ytLabel,
-    ()=>topPlay(x.rank,x.title,x.singer,x.tag,x.ytId,x.ytLabel),
-    topButtons(x.rank,x.title,x.singer,x.tag,x.ytId,x.ytLabel));
+    ()=>topPlay(x.rank,x.title,x.singer,x.tag,x.ytId,x.ytLabel,x.music),
+    topButtons(x.rank,x.title,x.singer,x.tag,x.ytId,x.ytLabel,x.music),x.music);
 }
 function paintArrows(rail){
   const wrap=rail.parentElement; if(!wrap) return;
@@ -3265,13 +3342,18 @@ function paintArrows(rail){
   R.classList.toggle("off",rail.scrollLeft>=max-4);
 }
 function renderTop100(q){
-  const key=(q||"").trim().replace(/\s+/g,"");
-  const match=x=>!key||x.title.replace(/\s+/g,"").includes(key)||x.singer.replace(/\s+/g,"").includes(key)
-    ||((x.anime||x.note)&&(x.anime||x.note).replace(/\s+/g,"").includes(key));
-  const all=TOP100.map((x,i)=>({rank:i+1,title:x[0],singer:x[1],genre:x[2],tag:x[3],ytId:x[4]||"",ytLabel:x[5]||""}))
+  const key=(q||"").trim().replace(/[\s-]+/g,"").toLowerCase();
+  const match=x=>!key||x.title.replace(/\s+/g,"").toLowerCase().includes(key)
+    ||x.singer.replace(/\s+/g,"").toLowerCase().includes(key)
+    ||((x.anime||x.note)&&(x.anime||x.note).replace(/\s+/g,"").includes(key))
+    ||(MUSIC_ALIAS[x.music]||"").replace(/[\s-]+/g,"").toLowerCase().includes(key);
+  const all=TOP100.map((x,i)=>({rank:i+1,title:x[0],singer:x[1],genre:x[2],tag:x[3],
+      ytId:x[4]||"",ytLabel:x[5]||"",music:musicOf(x[0],x[2],x[3])}))
     .filter(match);
-  const anime=ANIME.map(x=>({title:x[0],singer:x[1],anime:x[2],ytId:x[3],ytLabel:x[4]})).filter(match);
-  const band=BAND.map(x=>({title:x[0],singer:x[1],note:x[2],ytId:x[3],ytLabel:x[4]})).filter(match);
+  const anime=ANIME.map(x=>({title:x[0],singer:x[1],anime:x[2],ytId:x[3],ytLabel:x[4],
+      music:musicOf(x[0],"anime",x[2])})).filter(match);
+  const band=BAND.map(x=>({title:x[0],singer:x[1],note:x[2],ytId:x[3],ytLabel:x[4],
+      music:musicOf(x[0],"band",x[2])})).filter(match);
   const rails=[
     ["年輕人最愛 Top 100",all,"top"],
     ["動漫神曲翻唱",anime,"anime"],
@@ -3356,7 +3438,7 @@ function leaveCategory(){
 }
 window.addEventListener("resize",()=>
   document.querySelectorAll(".rail").forEach(paintArrows));
-function builtinSong(s){return Object.assign({},s,{kind:"builtin"});}
+function builtinSong(s){return Object.assign({},s,{kind:"builtin",music:"folk"});}
 let overlayOpen=false, overlayPushed=false, lastTrigger=null;
 function scrollStage(){ /* 點縮圖彈出：上影片／下字幕 */
   if(document.activeElement&&document.activeElement!==document.body)
@@ -3406,7 +3488,8 @@ async function loadCatalog(){ /* 只供「正字歌詞」查社團貼文，不�
 }
 function catalogSong(no,title,singer,code){
   const lines=[{t:"歌詞載入中…",r:"",beats:8}];
-  return {kind:"catalog",id:"cat"+no,title,singer:singer||"",origin:"編號 "+no,
+  return {kind:"catalog",id:"cat"+no,title,singer:singer||"",music:musicOf(title,"pop",""),
+    origin:"編號 "+no,
     cat:"",bpm:88,repeat:1,color:"#ffd60a",
     lines,vocab:[],code,needsLyrics:true,lyricState:"loading",timed:false,
     yt:TOP_YT[title]||null};
@@ -3420,20 +3503,20 @@ function currentFavItem(){
   if(!current) return null;
   if(current.kind==="top"){
     const rank=parseInt(String(current.id).replace("top",""),10)||0;
-    return {kind:"top",rank,title:current.title,singer:current.singer,tag:"",
+    return {kind:"top",rank,title:current.title,singer:current.singer,tag:"",music:current.music,
       ytId:current.yt?current.yt.id:"",ytLabel:current.yt?current.yt.label:"官方MV",
       sub:current.singer+" · Top "+rank};
   }
   if(current.kind==="anime")
-    return {kind:"anime",title:current.title,singer:current.singer,anime:current.cat,
+    return {kind:"anime",title:current.title,singer:current.singer,anime:current.cat,music:current.music,
       ytId:current.yt?current.yt.id:"",ytLabel:current.yt?current.yt.label:"台語翻唱",
       sub:current.singer+" · "+current.cat};
   if(current.kind==="band")
-    return {kind:"band",title:current.title,singer:current.singer,note:current.cat,
+    return {kind:"band",title:current.title,singer:current.singer,note:current.cat,music:current.music,
       ytId:current.yt?current.yt.id:"",ytLabel:current.yt?current.yt.label:"官方MV",
       sub:current.singer+" · 台灣樂團"};
   if(current.kind==="builtin")
-    return {kind:"builtin",id:current.id,title:current.title,singer:current.origin||"",
+    return {kind:"builtin",id:current.id,title:current.title,singer:current.origin||"",music:"folk",
       ytId:current.yt?current.yt.id:"",sub:current.origin||""};
   return {kind:current.kind,title:current.title,singer:current.singer||"",
     ytId:current.yt?current.yt.id:"",sub:current.singer||""};
@@ -3482,7 +3565,8 @@ function renderFavorites(){
     const row=document.createElement("div"); row.className="queue-item";
     row.innerHTML='<b>'+(i+1)+'.</b><div class="tt"><b></b><span></span></div>';
     row.querySelectorAll("b")[1].textContent=item.title;
-    row.querySelector("span").textContent=item.sub||item.singer||"";
+    row.querySelector("span").textContent=(item.sub||item.singer||"")
+      +(MUSIC_GENRES[item.music]?" · "+MUSIC_GENRES[item.music]:"");
     const bp=document.createElement("button"); bp.className="primary"; bp.textContent="▶ 唱這首";
     bp.onclick=()=>playFavoriteItem(item);
     const bd=document.createElement("button"); bd.className="nf-fav fav-on";
@@ -3494,7 +3578,7 @@ function renderFavorites(){
 }
 function playFavoriteItem(item){
   if(item.kind==="builtin") loadSong(builtinSong(SONGS.find(s=>s.id===item.id)),true);
-  else if(item.kind==="top") loadSong(topSong(item.rank,item.title,item.singer,item.tag,item.ytId,item.ytLabel),!!item.ytId);
+  else if(item.kind==="top") loadSong(topSong(item.rank,item.title,item.singer,item.tag,item.ytId,item.ytLabel,item.music),!!item.ytId);
   else if(item.kind==="anime") loadSong(animeSong(item),true);
   else if(item.kind==="band") loadSong(bandSong(item),true);
   else loadSong(catalogSong(item.no,item.title,item.singer,item.code),false);
@@ -3519,14 +3603,17 @@ function playRandomSong(){
     const idx=Math.floor(Math.random()*(TOP100.length+ANIME.length+BAND.length));
     if(idx<TOP100.length){
       const x=TOP100[idx];
-      pick={rank:idx+1,title:x[0],singer:x[1],tag:x[3],ytId:x[4]||"",ytLabel:x[5]||""};
+      pick={rank:idx+1,title:x[0],singer:x[1],tag:x[3],ytId:x[4]||"",ytLabel:x[5]||"",
+        music:musicOf(x[0],x[2],x[3])};
     }else if(idx<TOP100.length+ANIME.length){
       const x=ANIME[idx-TOP100.length];
-      pickAnime={title:x[0],singer:x[1],anime:x[2],ytId:x[3],ytLabel:x[4]};
+      pickAnime={title:x[0],singer:x[1],anime:x[2],ytId:x[3],ytLabel:x[4],
+        music:musicOf(x[0],"anime",x[2])};
       pick=pickAnime;
     }else{
       const x=BAND[idx-TOP100.length-ANIME.length];
-      pickBand={title:x[0],singer:x[1],note:x[2],ytId:x[3],ytLabel:x[4]};
+      pickBand={title:x[0],singer:x[1],note:x[2],ytId:x[3],ytLabel:x[4],
+        music:musicOf(x[0],"band",x[2])};
       pick=pickBand;
     }
     if(!current||current.title!==pick.title) break;
@@ -3534,7 +3621,7 @@ function playRandomSong(){
   toast("🔀 隨機播放：《"+pick.title+"》");
   if(pickAnime) animePlay(pickAnime);
   else if(pickBand) bandPlay(pickBand);
-  else topPlay(pick.rank,pick.title,pick.singer,pick.tag,pick.ytId,pick.ytLabel);
+  else topPlay(pick.rank,pick.title,pick.singer,pick.tag,pick.ytId,pick.ytLabel,pick.music);
 }
 function playRandomFavorite(){
   const items=[...favorites.values()];
