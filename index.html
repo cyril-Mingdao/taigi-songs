@@ -890,6 +890,30 @@ img,iframe,video,svg{max-width:100%}
 .lyric-line.active,.lyric-line.active:hover{background:transparent}
 .lyric-spacer{flex:none;pointer-events:none}
 .lyrics .lyric-line:first-of-type{padding-right:64px}
+
+/* ===== more 鈕與左側首數徽章同尺寸（高度／字級／padding 完全一致） ===== */
+.rail-head .cnt,.rail-head .more-btn{
+  font-size:13px;font-weight:900;line-height:1.4;
+  padding:2px 12px;min-height:0;height:auto;
+  border:2.5px solid var(--line);border-radius:999px;white-space:nowrap}
+.rail-head .cnt{border-color:var(--black)}
+@media(max-width:760px){
+  .rail-head .cnt,.rail-head .more-btn{font-size:12px;padding:2px 9px}
+}
+
+/* ===== 跟播修復：歌詞框定高、框內捲動 =====
+   原本歌詞框高度由內容決定，被撐成全部歌詞的高度（scrollHeight
+   等於 clientHeight、根本捲不動），固定黃色帶留在框頂、唱到的句子
+   在下方，黃帶就空著。改為歌詞框固定高度＋框內捲動，當前句逐句
+   移入固定黃色帶；全螢幕維持 flex 填滿。 */
+.overlay .lyrics-wrap{flex:none}
+.overlay .stage-lyrics .lyrics{flex:none;height:min(52dvh,560px);min-height:300px;
+  overflow-y:auto}
+.overlay-panel:fullscreen .lyrics-wrap{flex:1;min-height:0}
+.overlay-panel:fullscreen .stage-lyrics .lyrics{flex:1;height:auto;min-height:0}
+@media(max-width:760px){
+  .overlay .stage-lyrics .lyrics{height:min(36dvh,340px);min-height:260px}
+}
 </style>
 </head>
 <body>
@@ -2405,7 +2429,8 @@ function measureBand(){
   wrap.style.setProperty("--band-top",bandTop+"px");
   wrap.style.setProperty("--band-h",(active?active.offsetHeight:bandWaitH)+"px");
   const topSp=box.querySelector(".lyric-spacer-top");
-  if(topSp) topSp.style.height=Math.max(0,bandTop+bandWaitH+2-box.clientTop-padTop)+"px";
+  const bandH=Math.max(bandWaitH,active?active.offsetHeight:0);
+  if(topSp) topSp.style.height=Math.max(0,bandTop+bandH+2-box.clientTop-padTop)+"px";
   const botSp=box.querySelector(".lyric-spacer-bottom");
   if(botSp) botSp.style.height=Math.max(0,box.clientHeight-bandTop-sample)+"px";
 }
@@ -2423,10 +2448,32 @@ function centerActiveLine(behavior){
   if(Math.abs(box.scrollTop-top)>1)
     box.scrollTo({top,behavior:behavior||"smooth"});
 }
-function highlightLine(lineIdx,force){
-  if(lineIdx===lastHighlight&&!force) return;
-  lastHighlight=lineIdx;
+let lastManualScroll=0; /* 使用者手動捲歌詞後短暫不搶捲，之後自動回到黃色帶 */
+(function(){
   const box=$("lyricsList");
+  if(box){
+    box.addEventListener("touchstart",()=>{lastManualScroll=Date.now();},{passive:true});
+    box.addEventListener("wheel",()=>{lastManualScroll=Date.now();},{passive:true});
+  }
+})();
+function activeOffBand(){
+  const box=$("lyricsList");
+  if(!box||!box.clientHeight) return false;
+  const active=box.querySelector(".lyric-line.active");
+  if(!active) return lastHighlight>=0; /* 該亮的沒亮：DOM 與狀態脫節 */
+  const br=box.getBoundingClientRect(), ar=active.getBoundingClientRect();
+  return Math.abs((ar.top-br.top)-bandTop)>8;
+}
+function highlightLine(lineIdx,force){
+  const box=$("lyricsList");
+  if(lineIdx===lastHighlight&&!force){
+    /* 同一句：若當前句不在黃色帶裡（捲動被打斷／框高改變／DOM 重建），
+       立刻拉回帶子，不讓黃帶空著；使用者剛手動捲過則先不搶。 */
+    if(Date.now()-lastManualScroll>4000&&activeOffBand())
+      centerActiveLine("auto");
+    return;
+  }
+  lastHighlight=lineIdx;
   document.querySelectorAll(".lyric-line").forEach((el,i)=>{
     el.classList.toggle("active",i===lineIdx);
     el.classList.toggle("done",lineIdx>=0&&i<lineIdx);
@@ -2434,6 +2481,11 @@ function highlightLine(lineIdx,force){
   if(box&&box.parentElement)
     box.parentElement.classList.toggle("waiting",lineIdx<0);
   centerActiveLine();
+  /* 平滑捲動若被打斷，0.7 秒後檢查一次，沒進帶就直接定位 */
+  setTimeout(()=>{
+    if(lastHighlight===lineIdx&&Date.now()-lastManualScroll>4000&&activeOffBand())
+      centerActiveLine("auto");
+  },700);
 }
 /* 轉向／縮放／全螢幕進出後歌詞框高度改變，黃色帶重新量測、該句回到帶子裡 */
 window.addEventListener("resize",()=>{if(overlayOpen)setTimeout(()=>centerActiveLine("auto"),80);});
@@ -2574,6 +2626,7 @@ function createFallbackPlayer(id,autoplay,beat){
   wrap.append(ifr);
   ytLoadedId=id; durationSec=0; scaledSpb=0; playerReady=false;
   let cur=beatToSec(beat||0), dur=0, state=-1, curAt=performance.now(), gotInfo=false, wantStop=false;
+  let wantPlay=!!autoplay; /* 已要求播放但還沒收到狀態時，用牆鐘估計時間，不凍結跟播 */
   function cmd(func,args){
     try{if(ifr.contentWindow)
       ifr.contentWindow.postMessage(JSON.stringify({event:"command",func,args:args||[]}),
@@ -2584,24 +2637,32 @@ function createFallbackPlayer(id,autoplay,beat){
       ifr.contentWindow.postMessage(JSON.stringify({event:"listening",id:"ytFallback",channel:"widget"}),
         "https://www.youtube.com");}catch(e){}
   }
-  const listenTimer=setInterval(()=>{if(gotInfo){clearInterval(listenTimer);return;}listen();},700);
-  setTimeout(()=>clearInterval(listenTimer),15000);
-  ifr.onload=()=>{playerReady=true;listen();
+  let listenTimer=null;
+  function relisten(){ /* 切歌換了 iframe 文件，必須重新握手，否則收不到播放時間 */
+    gotInfo=false;
+    clearInterval(listenTimer);
+    listenTimer=setInterval(()=>{if(gotInfo){clearInterval(listenTimer);return;}listen();},700);
+    setTimeout(()=>clearInterval(listenTimer),15000);
+    listen();
+  }
+  relisten();
+  ifr.onload=()=>{playerReady=true;relisten();
     if(wantStop){cmd("stopVideo");setTimeout(()=>cmd("stopVideo"),600);}
     flushPendingLoad();};
   player={
     _fallback:true,
-    playVideo(){wantStop=false;cmd("playVideo");},
-    pauseVideo(){cmd("pauseVideo");},
-    stopVideo(){wantStop=true;cmd("stopVideo");},
+    playVideo(){wantStop=false;wantPlay=true;curAt=performance.now();cmd("playVideo");},
+    pauseVideo(){wantPlay=false;cur=player.getCurrentTime();curAt=performance.now();cmd("pauseVideo");},
+    stopVideo(){wantStop=true;wantPlay=false;cmd("stopVideo");},
     seekTo(sec){cur=sec;curAt=performance.now();cmd("seekTo",[sec,true]);},
-    loadVideoById(o){wantStop=false;cur=o.startSeconds||0;dur=0;curAt=performance.now();state=-1;
-      ifr.src=ytEmbedUrl(o.videoId,true,cur);},
-    cueVideoById(o){cur=o.startSeconds||0;dur=0;curAt=performance.now();state=-1;
-      ifr.src=ytEmbedUrl(o.videoId,false,cur);},
+    loadVideoById(o){wantStop=false;wantPlay=true;cur=o.startSeconds||0;dur=0;curAt=performance.now();state=-1;
+      ifr.src=ytEmbedUrl(o.videoId,true,cur);relisten();},
+    cueVideoById(o){wantPlay=false;cur=o.startSeconds||0;dur=0;curAt=performance.now();state=-1;
+      ifr.src=ytEmbedUrl(o.videoId,false,cur);relisten();},
     setPlaybackRate(f){cmd("setPlaybackRate",[f]);},
     getCurrentTime(){
-      return state===1?cur+(performance.now()-curAt)/1000*speedFactor:cur;
+      return (state===1||(state===-1&&wantPlay))
+        ?cur+(performance.now()-curAt)/1000*speedFactor:cur;
     },
     getDuration(){return dur;},
     _info(info){
