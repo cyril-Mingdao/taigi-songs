@@ -1419,7 +1419,7 @@ button.genre-tag:focus-visible,button.genre-badge:focus-visible{
   <footer>
     <ul class="ft-notes">
       <li>只收台語歌・全站 500 首，全數社團正字歌詞・Top 100 綜合評估：<a href="https://www.gvm.com.tw/article/135100" target="_blank" rel="noopener">Spotify 台灣榜</a>・<a href="https://nightdeptt.com/guides/ktv-songs/" target="_blank" rel="noopener">好樂迪／錢櫃</a>・KKBOX（2026/12）</li>
-      <li>官方 MV・歌詞逐句跟播，可微調同步</li>
+      <li>官方 MV・歌詞跟播 500 首逐首檢查：212 首逐句同步、288 首約略跟播，可微調同步</li>
       <li>歌詞：全站 500 首全數社團有正字歌詞，完全引用（漢字＋台羅照貼文原樣），逐首附原貼文連結</li>
       <li>經典必點核對好樂迪／錢櫃台語點播與經典金曲；流行熱門納入 KKBOX／點播現行熱門，皆以社團正字歌詞為準</li>
       <li>正字歌詞：<a href="https://docs.google.com/spreadsheets/u/1/d/1Ymv6n10Gp4kQHA8ewqCYCbgd01J9aTSjnYMHsErDQj4/htmlview#gid=0" target="_blank" rel="noopener">歌單試算表（30,300 首）</a>→<a href="https://www.facebook.com/groups/922800454445724/" target="_blank" rel="noopener">正字歌詞社團</a></li>
@@ -1439,7 +1439,7 @@ button.genre-tag:focus-visible,button.genre-badge:focus-visible{
     </ul>
     <div class="ft-bottom">
       <span class="visit-badge" id="visitBadge">觸擊人次 <b>…</b></span>
-      <span class="visit-badge ft-updated">網頁更新：115/12/29/21時</span>
+      <span class="visit-badge ft-updated">網頁更新：115/12/29/22時</span>
       <p class="ft-copy">© 2026 詹宗龍（臺中明道中學）</p>
     </div>
   </footer>
@@ -1860,9 +1860,16 @@ function spb(){return (current&&current.timed)?1:(scaledSpb||estSpb());}
    前奏約留影片長的6%（6–25秒）、尾奏約留4%（4–15秒），
    不再把前奏尾奏攤進每一句造成整首越唱越偏。 */
 function applyPlainScale(){
-  if(!current||current.timed||!durationSec||!timeline||syncCalibrated) return;
+  if(!current||current.timed||!timeline) return;
   const sumBeats=timeline.entries.reduce((sum,e)=>sum+e.beats,0);
   if(sumBeats<10) return;
+  if(current._plainSeg){ /* 逐首檢查烘入的人聲段（assets/lyrics-sync.json） */
+    const [start,end]=current._plainSeg;
+    scaledSpb=Math.max(0.3,(end-start)/sumBeats);
+    syncMap=[{from:0,off:start-timeline.intro*scaledSpb}];
+    return;
+  }
+  if(!durationSec||syncCalibrated) return;
   const firstAt=Math.min(25,Math.max(6,durationSec*0.06));
   const endAt=durationSec-Math.min(15,Math.max(4,durationSec*0.04));
   scaledSpb=Math.max(0.3,(endAt-firstAt)/sumBeats);
@@ -2698,6 +2705,55 @@ function loadGroupLyrics(){
   }
   return groupLyricsPromise;
 }
+/* 500 首逐首檢查跟播（2026/12/29）：每首對齊結果烘入 assets/lyrics-sync.json
+   （同步來源：YouTube 手動字幕軌／烘入字幕／LRCLIB 全部候選逐一對齊選最佳，
+   驗假間隔／落後／對齊失敗；212 首逐句同步、288 首無同步來源標約略
+   並映射人聲段）。點歌直接用檢查過的時間，不再即時抓 LRCLIB 猜對齊；
+   無烘入資料的歌（目錄點歌等）才走原即時路徑。 */
+let SYNC_BAKED=null, syncBakedPromise=null;
+function loadSyncBaked(){
+  if(SYNC_BAKED) return Promise.resolve(SYNC_BAKED);
+  if(!syncBakedPromise){
+    syncBakedPromise=fetch("assets/lyrics-sync.json")
+      .then(r=>{if(!r.ok)throw new Error(r.status);return r.json();})
+      .then(j=>{SYNC_BAKED=j.songs||{};return SYNC_BAKED;})
+      .catch(()=>{SYNC_BAKED={};return SYNC_BAKED;});
+  }
+  return syncBakedPromise;
+}
+function applyBakedSync(song){
+  const g=groupEntryOf(song);
+  const e=(song&&song.yt&&SYNC_BAKED)?SYNC_BAKED[song.yt.id]:null;
+  if(!g||!e||!g.lines||g.lines.length<2) return false;
+  song.code=g.code; song._bakedSync=true; song._plainSeg=null;
+  if(e.s&&Array.isArray(e.t)&&e.t.length===g.lines.length){
+    const n=g.lines.length;
+    song.lines=g.lines.map(([t,r],x)=>({t,r:r||"",at:e.t[x],
+      until:Math.min(x+1<n?Math.max(e.t[x]+1.2,e.t[x+1]):e.t[x]+4,e.t[x]+15)}));
+    song.repeatEntries=(e.r||[]).map(([lineIdx,at])=>({lineIdx,at,until:at+4}));
+    song.timed=true; song.lyricState="synced"; song.lyricSrc="group";
+  }else{
+    song.lines=g.lines.map(([t,r])=>({t,r:r||"",
+      beats:Math.max(4,Math.min(12,t.length*0.9))}));
+    song.repeatEntries=[];
+    song._plainSeg=Array.isArray(e.v)?e.v:null;
+    song.timed=false; song.lyricState="plain"; song.lyricSrc="group";
+  }
+  if(current===song){
+    syncMap=[{from:0,off:0}];
+    syncCalibrated=!!syncCalOf(song); /* 烘入時間已含校準，標籤照舊 */
+    updateSyncOut();
+    const nowSec=(ytLoadedId&&player&&player.getCurrentTime)
+      ?(()=>{try{return player.getCurrentTime()||0;}catch(err){return 0;}})():0;
+    timeline=buildTimeline(song);
+    applyPlainScale();
+    lastHighlight=-2;
+    renderLyricsList(song); updateStageMeta(song); renderStageHint(song);
+    applySubtitleMode();
+    renderStage(song.timed?secToBeat(nowSec):curBeat());
+  }
+  return true;
+}
 function groupEntryOf(song){
   return (song&&song.yt&&GROUP_LYRICS)?(GROUP_LYRICS[song.yt.id]||null):null;
 }
@@ -2810,6 +2866,15 @@ function alignTimes(group,scaf,pairs,S){
       for(let x=a.i;x<n;x++){times[x]=t;t+=Math.min(6,Math.max(2,weights[x]*0.45));}
     }
   });
+  /* 內插句若有配對時間且不破壞順序，拉回配對時間，不整段落後／超前 */
+  for(let x=0;x<n;x++){
+    const sj=pairs.get(x);
+    if(sj==null||times[x]==null) continue;
+    if(S&&S[x][sj]<=0.25) continue;
+    const t=scaf[sj].at,prev=x?times[x-1]:-1,
+      next=x+1<n&&times[x+1]!=null?times[x+1]:Infinity;
+    if(t>prev&&t<next) times[x]=t;
+  }
   for(let x=0;x<n;x++){
     if(times[x]==null) times[x]=x?times[x-1]+2.5:0;
     if(x&&times[x]<=times[x-1]) times[x]=times[x-1]+0.05;
@@ -2823,38 +2888,43 @@ function alignGroupLines(group,scaf){
   const n=group.length;
   const lines=group.map(([t,r],x)=>({t,r:r||"",at:times[x],
     until:Math.min(x+1<n?Math.max(times[x]+1.2,times[x+1]):times[x]+4,times[x]+15)}));
-  /* 未配到的同步句段（中段／尾段重複副歌）：再對齊社團歌詞，
-     強對齊的句做重複跟播，唱到重複段黃帶跳回該句 */
+  /* 未配到的同步句（中段／尾段重複副歌）：逐句找最像的社團句做重複跟播，
+     唱到重複段黃帶跳回該句。逐句配對不整段拉伸——整段 DP 會把重複副歌
+     配到最後一遍、中間整段沒人跟（假間隔，2026/12/29 500 首逐首檢查修正）。
+     拆句（社團一句拆兩句）連續句一起分這句的時間；同字重複句優先接續上一句。 */
   const used=new Set(main.pairs.values());
-  const segments=[]; let seg=[];
-  scaf.forEach((l,j)=>{ if(used.has(j)){if(seg.length)segments.push(seg);seg=[];}
-    else seg.push(l); });
-  if(seg.length)segments.push(seg);
-  const repeats=[];
-  for(const segment of segments){
-    let rest=segment,guard=0;
-    while(rest.length>1&&guard++<4){
-      const sub=alignDP(group,rest);
-      const strongPairs=[...sub.pairs.entries()]
-        .filter(([gi,sj])=>sub.S[gi][sj]>0.5).sort((x,y)=>x[0]-y[0]);
-      if(strongPairs.length<2) break;
-      const subTimes=alignTimes(group,rest,sub.pairs,sub.S);
-      const from=strongPairs[0][0],to=strongPairs[strongPairs.length-1][0];
-      for(let x=from;x<=to;x++)
-        repeats.push({lineIdx:x,at:subTimes[x],
-          until:Math.min(subTimes[x]+15,
-            x+1<=to?Math.max(subTimes[x]+1.2,subTimes[x+1]):subTimes[x]+4)});
-      const lastSj=sub.pairs.size?Math.max(...sub.pairs.values()):-1;
-      if(lastSj<0) break;
-      rest=rest.slice(lastSj+1);
+  const weights=group.map(x=>Math.max(2,alignNorm(x[0]).length));
+  const repeats=[]; let prevGi=-1;
+  scaf.forEach((l,j)=>{
+    if(used.has(j)) return;
+    let best=-1,bestSim=0;
+    for(let gi=0;gi<n;gi++){
+      const sim=main.S[gi][j];
+      if(sim>bestSim+0.001){bestSim=sim;best=gi;}
     }
-  }
+    if(best<0||bestSim<=0.5) return; /* 對白／雜句不跟 */
+    /* 同分附近優先接續上一句的下一句，避免同字句亂跳 */
+    if(prevGi>=0&&prevGi+1<n&&main.S[prevGi+1][j]>=bestSim-0.05) best=prevGi+1;
+    let from=best,to=best;
+    while(from>0&&main.S[from-1][j]>0.45&&main.S[from-1][j]>=bestSim-0.25) from--;
+    while(to+1<n&&main.S[to+1][j]>0.45&&main.S[to+1][j]>=bestSim-0.25) to++;
+    if(to-from>2){from=best;to=best;}
+    const end=j+1<scaf.length?scaf[j+1].at:l.at+4;
+    const span=Math.max(1.2,Math.min(15,end-l.at));
+    const total=weights.slice(from,to+1).reduce((sum,w)=>sum+w,0)||1;
+    let acc=0;
+    for(let x=from;x<=to;x++){
+      const at=l.at+span*(acc/total); acc+=weights[x];
+      repeats.push({lineIdx:x,at,until:Math.min(at+15,l.at+span)});
+    }
+    prevGi=to;
+  });
   repeats.sort((x,y)=>x.at-y.at);
   const clean=[];
   for(const r of repeats){
-    const nearMain=lines.some((l,x)=>x===r.lineIdx&&Math.abs(l.at-r.at)<4);
-    const nearPrev=clean.length&&Math.abs(clean[clean.length-1].at-r.at)<0.6;
-    if(!nearMain&&!nearPrev) clean.push(r);
+    const nearMain=Math.abs(lines[r.lineIdx].at-r.at)<4;
+    const dup=clean.some(c=>c.lineIdx===r.lineIdx&&Math.abs(c.at-r.at)<2);
+    if(!nearMain&&!dup) clean.push(r);
   }
   return {lines,repeats:clean};
 }
@@ -2941,8 +3011,11 @@ function maybeRepickLyrics(){
 }
 async function loadLyrics(song){
   const token=++lyricToken;
+  await Promise.all([loadGroupLyrics(),loadSyncBaked()]);
+  if(token!==lyricToken||current!==song) return;
+  if(applyBakedSync(song)) return; /* 500 首逐首檢查烘入結果優先 */
   if(song.plainFirst&&song.plainFallback){ /* MV劇情長、LRCLIB時間對不上：說明欄歌詞約略跟播 */
-    await Promise.all([loadTailo(),loadGroupLyrics()]);
+    await loadTailo();
     if(token!==lyricToken||current!==song) return;
     applyLyrics(song,null); return;
   }
@@ -3076,8 +3149,11 @@ function loadSong(song,autoplay){
 }
 /* 動漫／樂團烘入歌詞延後載入：影片先播，歌詞檔到再套上（仍是同一首才套） */
 async function loadBakedLyrics(song){
+  await Promise.all([loadGroupLyrics(),loadSyncBaked()]);
+  if(current!==song) return;
+  if(applyBakedSync(song)){song.needsBaked=false;return;} /* 逐首檢查烘入優先 */
   try{
-    await Promise.all([song.kind==="anime"?loadAnimeLyrics():loadBandLyrics(),loadTailo(),loadGroupLyrics()]);
+    await Promise.all([song.kind==="anime"?loadAnimeLyrics():loadBandLyrics(),loadTailo()]);
   }catch(e){
     if(current!==song) return;
     song.needsBaked=false; song.timed=false; song.lyricState="missing";
