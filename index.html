@@ -886,17 +886,17 @@ img,iframe,video,svg{max-width:100%}
   .rail-head .more-btn{padding:6px 13px;font-size:14px;min-height:40px}
 }
 
-/* ===== 跟播黃色帶固定位置：桌面第五行、手機第二行 =====
+/* ===== 跟播黃色帶固定位置：桌面第四行、手機第二行 =====
    黃色帶是固定在框內的色塊（不隨歌詞捲動），歌詞在它底下捲動：
    唱到哪一句，哪一句就上移到黃色帶裡；還沒開始前黃色帶空著顯示
    「等待開始」，第一句在黃色帶下方等待，開始唱才往上移入。
-   桌面（寬版面）黃帶在框內第五行（上方留四行），手機維持第二行
+   桌面（寬版面）黃帶在框內第四行（上方留三行），手機維持第二行
    （上方留一行）；帶子的上緣與高度由 JS 量測一行歌詞高度後寫入
    --band-top/--band-h，縮放／全螢幕／字幕模式改變時重新量測。 */
 .lyrics-wrap{background:var(--soft);border:2px solid var(--line-soft);border-radius:14px;
   --band-top:76px;--band-h:72px}
 @media(min-width:761px) and (min-height:521px){
-  .lyrics-wrap{--band-top:272px}/* JS 量測前的桌面預設（第五行），量測後覆寫 */
+  .lyrics-wrap{--band-top:206px}/* JS 量測前的桌面預設（第四行），量測後覆寫 */
 }
 .stage-lyrics .lyrics{background:transparent;border:0;position:relative;z-index:1}
 .lyric-band{position:absolute;left:10px;right:10px;top:var(--band-top);height:var(--band-h);
@@ -1920,7 +1920,7 @@ function renderStage(beat){
   const entries=timeline.entries;
   if(current.lines.length>1&&beat<timeline.intro
      ||current.lines.length>1&&beat<=0&&!playing&&!paused&&!finished){
-    /* 還沒開始唱：黃色帶固定位置空著（桌面第五行／手機第二行），第一句在帶子下方等待 */
+    /* 還沒開始唱：黃色帶固定位置空著（桌面第四行／手機第二行），第一句在帶子下方等待 */
     if(pendingSeekLine<0||Date.now()-pendingSeekAt>2500){
       const remain=timeline.intro-beat;
       $("passInfo").textContent=playing?(remain>4?"前奏中…（人聲約 "+Math.ceil(remain)+" 秒後）":"前奏中…"):"點影片播放";
@@ -1960,7 +1960,7 @@ function applySubtitleMode(){
 }
 let lastHighlight=-2;
 let pendingSeekLine=-1, pendingSeekAt=0; /* 點句跳播後短暫保留該句，避免播放器時間未跟上又跳回等待 */
-/* 固定黃色帶：桌面上緣固定在歌詞框第五行（上方留四行）、手機第二行
+/* 固定黃色帶：桌面上緣固定在歌詞框第四行（上方留三行）、手機第二行
    （上方留一行）；歌詞在帶子底下捲動，唱到的那一句上移到帶子裡，
    帶子永遠不離開框內。一行高度依字幕模式／螢幕即時量測；上下留白
    讓第一句能等在帶子下方、最後一句也能上移到帶子位置。等待開始、
@@ -1979,9 +1979,9 @@ function measureBand(){
   sample=Math.min(120,Math.max(40,sample));
   const padTop=parseFloat(getComputedStyle(box).paddingTop)||8;
   bandWaitH=sample+8;
-  /* 桌面（寬版面且非橫式矮螢幕）黃帶往下三格到第五行，上方留四行；
+  /* 桌面（寬版面且非橫式矮螢幕）黃帶在第四行，上方留三行；
      手機（含橫式全螢幕）維持第二行，上方留一行。 */
-  const rowsAbove=(window.innerWidth>760&&window.innerHeight>520)?4:1;
+  const rowsAbove=(window.innerWidth>760&&window.innerHeight>520)?3:1;
   bandTop=box.clientTop+padTop+sample*rowsAbove;
   /* 框太矮（橫式全螢幕等）時把帶子上移，確保整條帶子落在框內，
      不被框底裁掉一半；框夠高時維持固定位置不變。 */
