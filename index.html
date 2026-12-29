@@ -914,6 +914,33 @@ img,iframe,video,svg{max-width:100%}
 @media(max-width:760px){
   .overlay .stage-lyrics .lyrics{height:min(36dvh,340px);min-height:260px}
 }
+
+/* ===== 全螢幕黃色帶不外溢 =====
+   病因：全螢幕時歌詞框是 flex:1＋min-height:0，被下方進度條／控制列／
+   同步列／說明框擠到只剩一行高，絕對定位的黃色帶（top 在第二行）
+   就溢出框外、卡在進度條與暫停鈕上方。修法：
+   1. 歌詞框 overflow:hidden，黃色帶永遠被框裁切、只在框內；
+   2. 全螢幕收起同步列與說明框（校準回一般模式再做），空間全給歌詞；
+   3. 全螢幕歌詞框給最小高度，不再被擠扁；橫式矮螢幕再壓縮標題列與
+      控制列（只留播放／重唱／切歌），讓黃色帶完整落在框內。 */
+.lyrics-wrap{overflow:hidden}
+.overlay-panel:fullscreen .sync-bar,
+.overlay-panel:fullscreen .stage-hintbox{display:none}
+.overlay-panel:fullscreen .lyrics-wrap{flex:1 1 auto;min-height:200px}
+.overlay-panel:fullscreen .stage-lyrics .lyrics{flex:1 1 auto;min-height:0}
+@media(orientation:landscape) and (max-height:520px){
+  .overlay-panel:fullscreen .stage{padding:8px 12px}
+  .overlay-panel:fullscreen .stage-meta-row{display:none}
+  .overlay-panel:fullscreen .stage-title{font-size:19px}
+  .overlay-panel:fullscreen .btn-close{min-height:38px;padding:5px 16px}
+  .overlay-panel:fullscreen .video-bar{margin-top:8px;min-height:44px}
+  .overlay-panel:fullscreen .stage-split{margin-top:8px}
+  .overlay-panel:fullscreen .lyrics-wrap{min-height:150px}
+  .overlay-panel:fullscreen .time-row{display:none}
+  .overlay-panel:fullscreen .controls #btnPractice,
+  .overlay-panel:fullscreen .controls .stepper,
+  .overlay-panel:fullscreen .controls .ctl-label{display:none}
+}
 </style>
 </head>
 <body>
@@ -2424,8 +2451,15 @@ function measureBand(){
     :(active?Math.max(40,active.offsetHeight-8):64);
   sample=Math.min(120,Math.max(40,sample));
   const padTop=parseFloat(getComputedStyle(box).paddingTop)||8;
-  bandTop=box.clientTop+padTop+sample; /* 第二行上緣 */
   bandWaitH=sample+8;
+  bandTop=box.clientTop+padTop+sample; /* 第二行上緣 */
+  /* 框太矮（橫式全螢幕等）時把帶子上移，確保整條帶子落在框內，
+     不被框底裁掉一半；框夠高時維持第二行位置不變。 */
+  const wantH=active?active.offsetHeight:bandWaitH;
+  const maxTop=box.clientHeight-wantH-4;
+  bandTop=maxTop>box.clientTop+padTop
+    ?Math.min(bandTop,maxTop)
+    :box.clientTop+padTop;
   wrap.style.setProperty("--band-top",bandTop+"px");
   wrap.style.setProperty("--band-h",(active?active.offsetHeight:bandWaitH)+"px");
   const topSp=box.querySelector(".lyric-spacer-top");
@@ -2487,10 +2521,34 @@ function highlightLine(lineIdx,force){
       centerActiveLine("auto");
   },700);
 }
-/* 轉向／縮放／全螢幕進出後歌詞框高度改變，黃色帶重新量測、該句回到帶子裡 */
-window.addEventListener("resize",()=>{if(overlayOpen)setTimeout(()=>centerActiveLine("auto"),80);});
-window.addEventListener("orientationchange",()=>setTimeout(()=>centerActiveLine("auto"),120));
-document.addEventListener("fullscreenchange",()=>setTimeout(()=>centerActiveLine("auto"),120));
+/* 轉向／縮放／全螢幕進出後歌詞框高度改變，黃色帶重新量測、該句回到帶子裡。
+   手機進出全螢幕時網址列收放、dvh 分段改變，版面要幾百毫秒才定型，
+   只量一次會量到過渡高度、帶子就卡在錯的位置；改為連續重測幾次，
+   最後一次以定型後的框高定位。 */
+let bandRelayoutTimers=[];
+function relayoutBand(){
+  bandRelayoutTimers.forEach(clearTimeout);
+  bandRelayoutTimers=[0,120,350,700].map(ms=>setTimeout(()=>{
+    if(overlayOpen) centerActiveLine("auto");
+  },ms));
+}
+window.addEventListener("resize",relayoutBand);
+window.addEventListener("orientationchange",relayoutBand);
+document.addEventListener("fullscreenchange",relayoutBand);
+if(window.visualViewport)
+  window.visualViewport.addEventListener("resize",relayoutBand);
+/* 歌詞框尺寸一變（全螢幕／轉向／字幕模式）就重新定位，不靠事件猜時機 */
+if(window.ResizeObserver){
+  let lastBoxH=0,roRaf=0;
+  new ResizeObserver(entries=>{
+    const h=entries[0].contentRect.height;
+    if(Math.abs(h-lastBoxH)<2) return;
+    lastBoxH=h;
+    if(!overlayOpen) return;
+    cancelAnimationFrame(roRaf);
+    roRaf=requestAnimationFrame(()=>centerActiveLine("auto"));
+  }).observe($("lyricsList"));
+}
 
 /* ============ YouTube 影片 ============ */
 let player=null, ytApiReady=!!window.__ytApiReady, ytLoadedId="", pendingBeat=null, pendingLoad=null;
