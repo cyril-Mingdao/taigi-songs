@@ -1137,6 +1137,60 @@ button.genre-tag:focus-visible,button.genre-badge:focus-visible{
   .overlay .stage-hintbox{font-size:11.5px;gap:6px}
   .overlay .stage-hintbox a.btn{min-height:26px;padding:1px 8px;font-size:11.5px}
 }
+
+/* ===== 高度再縮減：頂部兩列、底部細列，空間給影片與字幕 =====
+   手機頂部黑區固定兩列：第一列歌名＋圖示＋✕（歌名可縮字不換列），
+   第二列徽章／風格／歌手句數／官方影片小字一列（歌手資訊可縮）。
+   底部進度細條、播放鈕小、同步列小、來源一行小字；
+   省下的高度全進歌詞框（flex 吃滿）與影片（桌面封頂放寬）。 */
+.overlay .progress-row{margin-top:6px;font-size:12px}
+.overlay .progress-row .progress{height:7px}
+.overlay .stage-lyrics .controls{margin-top:6px}
+.overlay .stage-lyrics .controls button{min-height:34px}
+.overlay .stage-lyrics .controls .stepper button{min-height:28px}
+.overlay .sync-bar{margin-top:6px}
+.overlay .sync-bar button{min-height:30px}
+.overlay .sync-bar output{padding:2px 6px}
+.overlay .stage-hintbox{margin-top:5px;font-size:12px}
+@media(min-width:761px){
+  .overlay .stage{padding:10px 14px}
+  .compact-bar{min-height:46px;padding:4px 6px 4px 12px}
+  .compact-bar .stage-title{font-size:clamp(19px,2.4vw,24px)}
+  .compact-bar .vb-btn{width:36px;height:36px}
+  .compact-bar .btn-close{width:36px;height:36px;min-width:36px;min-height:36px}
+  .overlay .stage-split{margin-top:8px}
+  .overlay .yt-frame{width:min(100%,max(280px,calc((100dvh - 238px)*16/9)))}
+}
+@media(max-width:760px){
+  .overlay .stage{padding:6px}
+  .compact-bar{row-gap:3px;column-gap:6px;padding:5px 6px 6px 10px}
+  .compact-bar .stage-title{order:1;flex:1 1 0;min-width:0;font-size:19px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .head-icons{order:2;flex:none;gap:0}
+  .compact-bar .vb-btn{width:34px;height:34px;font-size:18px}
+  .compact-bar .vb-btn svg{width:19px;height:19px}
+  .compact-bar .btn-close{width:34px;height:34px;min-width:34px;min-height:34px;
+    margin-left:2px}
+  .compact-bar .btn-close svg{width:17px;height:17px}
+  .compact-bar::after{order:3;content:"";flex-basis:100%;height:0}
+  .compact-bar .badge{order:4;font-size:11px;padding:1px 8px;line-height:1.5}
+  .compact-bar .genre-badge{order:5;font-size:11px;padding:0 7px;line-height:1.5}
+  .compact-bar .stage-meta{order:6;flex:1 1 0;min-width:0;font-size:11.5px}
+  .compact-bar .vb-label{order:7;font-size:11.5px}
+  .overlay .stage-split{gap:5px;margin-top:5px}
+  .overlay .lyrics-wrap{min-height:150px}
+  .copy-lyrics-btn{width:36px;height:36px;top:7px;right:7px}
+  .overlay .progress-row{margin-top:5px;font-size:11.5px;gap:6px}
+  .overlay .progress-row .progress{height:6px}
+  .overlay .stage-lyrics .controls{margin-top:5px;gap:4px}
+  .overlay .stage-lyrics .controls button{min-height:32px;font-size:12px}
+  .overlay .stage-lyrics .controls .stepper button{min-height:26px}
+  .overlay .sync-bar{margin-top:5px;gap:4px}
+  .overlay .sync-bar .sync-label{font-size:12.5px}
+  .overlay .sync-bar button{min-height:29px;font-size:12.5px}
+  .overlay .sync-bar output{min-width:42px;font-size:12px}
+  .overlay .stage-hintbox{margin-top:4px;font-size:11px}
+}
 </style>
 </head>
 <body>
@@ -2616,7 +2670,11 @@ function updateStageMeta(song){
   const badge=$("stageBadge").textContent;
   let origin=String(song.origin||"").replace(/^年輕人最愛\s*/,"");
   if(origin===badge||origin==="動漫翻唱") origin="";
-  const cat=(song.cat&&song.cat!==song.origin&&song.cat!==badge)?song.cat:"";
+  let cat=(song.cat&&song.cat!==song.origin&&song.cat!==badge)?song.cat:"";
+  /* 分類字與風格小標重複（如民謠＋民謠搖滾）就刪，頂部只留一處 */
+  const gz=(MUSIC_GENRES[song.music]||"").split(" ")[0];
+  if(gz&&cat.includes(gz)) cat="";
+  if(gz&&origin.includes(gz)) origin="";
   const parts=[song.singer,origin,cat,
     song.lines.length>1?song.lines.length+"\u00a0句"+(song.repeat>1?"（唱 "+song.repeat+" 遍）":""):""]
     .filter(Boolean);
@@ -2632,7 +2690,7 @@ function fitOneLine(el,minPx,fallbackPx){
   while(el.scrollWidth>el.clientWidth&&size>minPx){size-=0.5;el.style.fontSize=size+"px";}
 }
 function fitStageMeta(){
-  fitOneLine(document.querySelector(".stage-title"),15,24);
+  fitOneLine(document.querySelector(".stage-title"),13,24);
   fitOneLine($("stageMeta"),10,14);
 }
 window.addEventListener("resize",fitStageMeta);
