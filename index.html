@@ -1556,8 +1556,8 @@ const TOP100=[
    用 YouTube 手動字幕軌（漢字，愛我你會死字幕自帶台羅）；其餘先抓 LRCLIB，
    說明欄有歌詞者烘 BAND_PLAIN 備援（拍謝少年 MV 劇情長，直接用說明欄約略跟播）。 */
 const BAND=[
-["萬千花蕊慈母悲哀", "珂拉琪", "民謠搖滾", "kkUWlcjmOew", "官方影片"],
-["葬予規路火烌猶在", "珂拉琪", "民謠搖滾", "KSq5wxw9-9Q", "官方影片"],
+["萬千花蕊慈母悲哀", "珂拉琪", "抒情流行", "kkUWlcjmOew", "官方影片"],
+["葬予規路火烌猶在", "珂拉琪", "台語搖滾", "KSq5wxw9-9Q", "官方影片"],
 ["長途夜車", "滅火器", "台語龐克", "c9PEYJdwdwI", "官方歌詞版"],
 ["島嶼天光", "滅火器", "台語龐克", "riNecvPcmTE", "官方音檔影片"],
 ["晚安台灣", "滅火器", "台語龐克", "MaJYdrJP3uw", "官方音檔影片"],
@@ -2782,10 +2782,13 @@ const MUSIC_ALIAS={pop:"流行 liû-hîng liuhing",rock:"搖滾 iâu-kún iaukun
   jazz:"爵士 tsiok-sū tsioksu 藍調",folk:"民謠 bîn-iâu biniau"};
 const MUSIC_OVERRIDE={
   "勇敢":"rock",            /* 五月天（Top100 經典欄） */
+  "向前走":"rock","春風少年兄":"rock", /* 林強台語搖滾（新浪潮） */
   "總有一工":"pop","無眠":"pop","阿公":"pop", /* 樂團台語抒情曲歸流行 */
+  "萬千花蕊慈母悲哀":"pop",   /* 珂拉琪抒情流行，不是民謠（2026/12/29 定案） */
+  "揣啊揣":"folk",            /* 農村武裝青年台語民謠根基（民歌風） */
   "Bling-Bang-Bang-Born":"rap","Otonoke":"rap",        /* Creepy Nuts 嘻哈 */
   "紅蓮的弓矢":"rock","紅蓮華":"rock","好想大聲說喜歡你":"rock",
-  "Cha-La Head-Cha-La":"rock",                          /* 動漫搖滾原曲 */
+  "Cha-La Head-Cha-La":"rock","Departure!":"rock",      /* 動漫搖滾原曲 */
   "チキチキバンバン":"electronic","Get Over":"electronic" /* 動漫舞曲／電子原曲 */
 };
 function musicOf(title,base,hint){
@@ -2794,8 +2797,8 @@ function musicOf(title,base,hint){
   if(/爵士|藍調/.test(h)) return "jazz";
   if(/電音|電子|舞曲/.test(h)) return "electronic";
   if(/嘻哈|饒舌/.test(h)) return "rap";
-  if(/民謠/.test(h)) return "folk";       /* 民謠搖滾歸民謠 */
-  if(/搖滾|龐克|金屬/.test(h)) return "rock";
+  if(/搖滾|龐克|金屬/.test(h)) return "rock"; /* 民謠搖滾歸搖滾，民歌風例外見上表 */
+  if(/民謠/.test(h)) return "folk";       /* 民謠僅傳統民謠／民歌風 */
   if(base==="band") return "rock";
   if(base==="hiphop") return "rap";
   if(base==="folk") return "folk";
