@@ -857,6 +857,39 @@ img,iframe,video,svg{max-width:100%}
 .nf-fav:hover{background:var(--yellow-soft)}
 .nf-fav.fav-on{color:#e0245e}
 .queue-item .nf-fav{margin:0}
+
+/* ===== 類別標題去 emoji＋more 同行靠右（手機不換行、標題縮字） ===== */
+.rail-head{flex-wrap:nowrap;gap:8px}
+.rail-head h2{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis;font-size:clamp(17px,5vw,23px)}
+.rail-head .cnt{flex:none}
+.rail-head .more-btn{flex:none;margin-left:auto;white-space:nowrap}
+.rail-head .hint{flex:none;white-space:nowrap}
+@media(max-width:760px){
+  .rail-head{gap:6px}
+  .rail-head h2{gap:7px}
+  .rail-head h2::before{width:8px;height:20px}
+  .rail-head .cnt{padding:2px 9px;font-size:12px}
+  .rail-head .more-btn{padding:6px 13px;font-size:14px;min-height:40px}
+}
+
+/* ===== 跟播黃色帶固定在歌詞框第二行位置 =====
+   黃色帶是固定在框內的色塊（不隨歌詞捲動），歌詞在它底下捲動：
+   唱到哪一句，哪一句就上移到黃色帶裡；還沒開始前黃色帶空著顯示
+   「等待開始」，第一句在黃色帶下方等待，開始唱才往上移入。
+   帶子的上緣與高度由 JS 量測一行歌詞高度後寫入 --band-top/--band-h，
+   手機／桌面／全螢幕／字幕模式改變時重新量測，位置永遠在框內第二行。 */
+.lyrics-wrap{background:var(--soft);border:2px solid var(--line-soft);border-radius:14px;
+  --band-top:76px;--band-h:72px}
+.stage-lyrics .lyrics{background:transparent;border:0;position:relative;z-index:1}
+.lyric-band{position:absolute;left:10px;right:10px;top:var(--band-top);height:var(--band-h);
+  background:var(--yellow);border-radius:10px;z-index:0;pointer-events:none;
+  display:flex;align-items:center;padding:0 14px;transition:height .3s ease}
+.lyric-band span{display:none;color:#111;font-weight:900;font-size:17px}
+.lyrics-wrap.waiting .lyric-band span{display:block}
+.lyric-line.active,.lyric-line.active:hover{background:transparent}
+.lyric-spacer{flex:none;pointer-events:none}
+.lyrics .lyric-line:first-of-type{padding-right:64px}
 </style>
 </head>
 <body>
@@ -927,6 +960,7 @@ img,iframe,video,svg{max-width:100%}
       </div>
       <div class="stage-lyrics">
         <div class="lyrics-wrap">
+          <div class="lyric-band" id="lyricBand" aria-hidden="true"><span>♪ 等待開始</span></div>
           <div class="lyrics" id="lyricsList" aria-label="逐行歌詞，點一句跳播"></div>
           <button type="button" class="copy-lyrics-btn" id="btnCopyLyrics"
             aria-label="複製字幕（漢字＋台羅全文）" title="複製字幕（漢字＋台羅全文）">
@@ -1022,7 +1056,7 @@ img,iframe,video,svg{max-width:100%}
     </ul>
     <div class="ft-bottom">
       <span class="visit-badge" id="visitBadge">觸擊人次 <b>…</b></span>
-      <span class="visit-badge ft-updated">網頁更新：115/12/29/08時</span>
+      <span class="visit-badge ft-updated">網頁更新：115/12/29/09時</span>
       <p class="ft-copy">© 2026 詹宗龍（臺中明道中學）</p>
     </div>
   </footer>
@@ -2307,10 +2341,16 @@ function renderStage(beat){
   $("timeNow").textContent=fmt(nowSec);
   $("timeTotal").textContent=fmt(totalSec);
   const entries=timeline.entries;
-  if(beat<timeline.intro&&current.lines.length>1){
-    const remain=timeline.intro-beat;
-    $("passInfo").textContent=playing?(remain>4?"前奏中…（人聲約 "+Math.ceil(remain)+" 秒後）":"前奏中…"):"點影片播放";
-    highlightLine(0); /* 前奏先亮第一句，方便準備跟唱 */
+  if(current.lines.length>1&&beat<timeline.intro
+     ||current.lines.length>1&&beat<=0&&!playing&&!paused&&!finished){
+    /* 還沒開始唱：黃色帶固定在第二行空著，第一句在帶子下方等待 */
+    if(pendingSeekLine<0||Date.now()-pendingSeekAt>2500){
+      const remain=timeline.intro-beat;
+      $("passInfo").textContent=playing?(remain>4?"前奏中…（人聲約 "+Math.ceil(remain)+" 秒後）":"前奏中…"):"點影片播放";
+      highlightLine(-1);
+      return;
+    }
+    highlightLine(pendingSeekLine); /* 點句跳播中：先停在該句，等播放器時間跟上 */
     return;
   }
   let idx=0;
@@ -2342,30 +2382,60 @@ function applySubtitleMode(){
   requestAnimationFrame(()=>centerActiveLine("auto"));
 }
 let lastHighlight=-2;
-/* 黃色跟播行置中於歌詞框（首尾行受捲動上限自然貼齊）：
-   用 getBoundingClientRect 即時量測，不用 offsetTop——
-   offsetParent 在捲動框外時 offsetTop 會被目前捲動位置干擾，高亮就貼在框底。 */
+let pendingSeekLine=-1, pendingSeekAt=0; /* 點句跳播後短暫保留該句，避免播放器時間未跟上又跳回等待 */
+/* 固定黃色帶：上緣固定在歌詞框第二行（框頂留一行給上一句），
+   歌詞在帶子底下捲動，唱到的那一句上移到帶子裡，帶子永遠不離開框內。
+   一行高度依字幕模式／螢幕即時量測；上下留白讓第一句能等在帶子下方、
+   最後一句也能上移到帶子位置。 */
+let bandTop=76, bandWaitH=72;
+function measureBand(){
+  const box=$("lyricsList"), wrap=box?box.parentElement:null;
+  if(!box||!wrap||!box.clientHeight) return;
+  const lines=[...box.querySelectorAll(".lyric-line")];
+  if(!lines.length) return;
+  const inactive=lines.filter(el=>!el.classList.contains("active"))
+    .map(el=>el.offsetHeight).filter(h=>h>0).sort((a,b)=>a-b);
+  const active=box.querySelector(".lyric-line.active");
+  let sample=inactive.length?inactive[Math.floor(inactive.length/2)]
+    :(active?Math.max(40,active.offsetHeight-8):64);
+  sample=Math.min(120,Math.max(40,sample));
+  const padTop=parseFloat(getComputedStyle(box).paddingTop)||8;
+  bandTop=box.clientTop+padTop+sample; /* 第二行上緣 */
+  bandWaitH=sample+8;
+  wrap.style.setProperty("--band-top",bandTop+"px");
+  wrap.style.setProperty("--band-h",(active?active.offsetHeight:bandWaitH)+"px");
+  const topSp=box.querySelector(".lyric-spacer-top");
+  if(topSp) topSp.style.height=Math.max(0,bandTop+bandWaitH+2-box.clientTop-padTop)+"px";
+  const botSp=box.querySelector(".lyric-spacer-bottom");
+  if(botSp) botSp.style.height=Math.max(0,box.clientHeight-bandTop-sample)+"px";
+}
 function centerActiveLine(behavior){
   const box=$("lyricsList");
-  const active=box?box.querySelector(".lyric-line.active"):null;
-  if(!box||!active||!box.clientHeight) return;
-  const br=box.getBoundingClientRect(), ar=active.getBoundingClientRect();
+  if(!box||!box.clientHeight) return;
+  measureBand();
+  const active=box.querySelector(".lyric-line.active");
   const max=Math.max(0,box.scrollHeight-box.clientHeight);
-  const top=Math.min(max,Math.max(0,
-    box.scrollTop+(ar.top-br.top-box.clientTop)
-    -box.clientHeight/2+active.clientHeight/2));
-  box.scrollTo({top,behavior:behavior||"smooth"});
+  let top=0; /* 等待狀態：捲回頂，第一句停在黃色帶下方 */
+  if(active){
+    const br=box.getBoundingClientRect(), ar=active.getBoundingClientRect();
+    top=Math.min(max,Math.max(0,box.scrollTop+(ar.top-br.top)-bandTop));
+  }
+  if(Math.abs(box.scrollTop-top)>1)
+    box.scrollTo({top,behavior:behavior||"smooth"});
 }
 function highlightLine(lineIdx,force){
   if(lineIdx===lastHighlight&&!force) return;
   lastHighlight=lineIdx;
+  const box=$("lyricsList");
   document.querySelectorAll(".lyric-line").forEach((el,i)=>{
     el.classList.toggle("active",i===lineIdx);
     el.classList.toggle("done",lineIdx>=0&&i<lineIdx);
   });
+  if(box&&box.parentElement)
+    box.parentElement.classList.toggle("waiting",lineIdx<0);
   centerActiveLine();
 }
-/* 轉向／縮放／全螢幕進出後歌詞框高度改變，同句也要重新置中 */
+/* 轉向／縮放／全螢幕進出後歌詞框高度改變，黃色帶重新量測、該句回到帶子裡 */
 window.addEventListener("resize",()=>{if(overlayOpen)setTimeout(()=>centerActiveLine("auto"),80);});
 window.addEventListener("orientationchange",()=>setTimeout(()=>centerActiveLine("auto"),120));
 document.addEventListener("fullscreenchange",()=>setTimeout(()=>centerActiveLine("auto"),120));
@@ -2820,7 +2890,10 @@ async function loadLyrics(song){
   }
 }
 function renderLyricsList(song){
-  const list=$("lyricsList"); list.innerHTML="";
+  const list=$("lyricsList"); list.innerHTML=""; list.scrollTop=0;
+  const spTop=document.createElement("div");
+  spTop.className="lyric-spacer lyric-spacer-top"; spTop.setAttribute("aria-hidden","true");
+  list.append(spTop);
   song.lines.forEach((line,i)=>{
     const b=document.createElement("button");
     b.className="lyric-line"; b.type="button";
@@ -2832,6 +2905,11 @@ function renderLyricsList(song){
     b.onclick=()=>seekToLine(i,true);
     list.append(b);
   });
+  const spBot=document.createElement("div");
+  spBot.className="lyric-spacer lyric-spacer-bottom"; spBot.setAttribute("aria-hidden","true");
+  list.append(spBot);
+  if(list.parentElement) list.parentElement.classList.add("waiting");
+  requestAnimationFrame(()=>centerActiveLine("auto"));
 }
 function updateStageMeta(song){
   $("stageMeta").textContent=[song.singer,song.origin,song.cat,
@@ -2904,8 +2982,9 @@ function seekToLine(i,autoplay){
   const e=timeline.entries.find(e=>e.lineIdx===i);
   if(!e) return;
   loopRange=null; $("loopInfo").textContent="";
+  pendingSeekLine=i; pendingSeekAt=Date.now();
   seekBeat(e.start,autoplay);
-  highlightLine(i,true); /* 點句跳播後該句置中 */
+  highlightLine(i,true); /* 點句跳播後該句上移到固定黃色帶 */
 }
 function currentEntry(){
   const beat=curBeat();
@@ -3073,13 +3152,13 @@ function renderTop100(q){
   const anime=ANIME.map(x=>({title:x[0],singer:x[1],anime:x[2],ytId:x[3],ytLabel:x[4]})).filter(match);
   const band=BAND.map(x=>({title:x[0],singer:x[1],note:x[2],ytId:x[3],ytLabel:x[4]})).filter(match);
   const rails=[
-    ["🔥 年輕人最愛 Top 100",all,"top"],
-    ["🎌 動漫神曲翻唱",anime,"anime"],
-    ["🎸 台灣樂團",band,"band"],
-    ["🎸 樂團搖滾",all.filter(x=>x.genre==="band"),"top"],
-    ["🎤 嘻哈派對",all.filter(x=>x.genre==="hiphop"),"top"],
-    ["💛 抒情金曲",all.filter(x=>x.genre==="pop"),"top"],
-    ["🏆 經典必點",all.filter(x=>x.genre==="classic"),"top"]
+    ["年輕人最愛 Top 100",all,"top"],
+    ["動漫神曲翻唱",anime,"anime"],
+    ["台灣樂團",band,"band"],
+    ["樂團搖滾",all.filter(x=>x.genre==="band"),"top"],
+    ["嘻哈派對",all.filter(x=>x.genre==="hiphop"),"top"],
+    ["抒情金曲",all.filter(x=>x.genre==="pop"),"top"],
+    ["經典必點",all.filter(x=>x.genre==="classic"),"top"]
   ];
   railData=rails;
   const box=$("rails"); box.innerHTML="";
@@ -3102,7 +3181,7 @@ function renderTop100(q){
     if(!key&&items.length>10){
       const more=document.createElement("button");
       more.type="button"; more.className="more-btn";
-      more.textContent="觀看更多 →";
+      more.textContent="more →";
       more.onclick=()=>openCategory(ri);
       head.append(more);
     }else{
