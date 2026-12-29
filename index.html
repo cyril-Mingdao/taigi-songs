@@ -1092,13 +1092,58 @@ button.genre-tag:focus-visible,button.genre-badge:focus-visible{
 }
 /* 導覽 12 格：桌面一列、手機兩排等寬（置於最後確保不被前面的規則覆蓋） */
 @media(max-width:760px){.nav-in{grid-template-columns:repeat(6,minmax(0,1fr))}}
+
+/* ===== 控制區重排壓高度：高度全給影片 =====
+   進度條＋時間／句數一列細條；播放／重唱／切歌／練習／字幕一列小鈕；
+   歌詞同步緊湊一列（去大黃框）；字幕來源一行小字。歌詞框不縮，
+   省下高度給影片（桌面封頂放寬、手機內距收窄讓影片變寬變高）。 */
+.overlay .progress-row{display:flex;align-items:center;gap:8px;margin-top:8px;
+  min-width:0;color:var(--muted);font-size:12.5px;font-weight:700;
+  font-variant-numeric:tabular-nums;white-space:nowrap}
+.overlay .progress-row .progress{flex:1 1 auto;min-width:0;height:8px;margin:0}
+.overlay .progress-row #passInfo{flex:none}
+.overlay .stage-lyrics .controls{display:flex;flex-wrap:nowrap;gap:6px;margin-top:7px}
+.overlay .stage-lyrics .controls button{flex:1 1 auto;width:auto;min-width:0;
+  min-height:38px;padding:4px 8px;font-size:14px;border-width:2px;white-space:nowrap}
+.overlay .stage-lyrics .controls .ctl-label{display:none}
+.overlay .stage-lyrics .controls .stepper{flex:none;width:auto;padding:2px}
+.overlay .stage-lyrics .controls .stepper button{flex:none;min-height:32px;
+  min-width:0;padding:2px 10px;font-size:13.5px}
+.overlay .sync-bar{flex-wrap:nowrap;gap:6px;margin-top:7px;background:transparent;
+  border:0;border-radius:0;padding:0}
+.overlay .sync-bar .sync-label{flex:none;width:auto;font-size:13.5px}
+.overlay .sync-bar button{flex:1 1 auto;min-width:0;min-height:34px;
+  padding:3px 8px;font-size:13.5px;border-width:2px;white-space:nowrap}
+.overlay .sync-bar output{flex:none;min-width:48px;padding:3px 6px;font-size:13px}
+.overlay .stage-hintbox{margin-top:6px;background:transparent;border:0;
+  border-radius:0;padding:0;font-size:12.5px;line-height:1.5;color:var(--muted);
+  flex-wrap:nowrap}
+.overlay .stage-hintbox span{flex:1 1 auto;min-width:0;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis}
+.overlay .stage-hintbox a.btn{flex:none;min-height:30px;padding:2px 10px;
+  font-size:12.5px;border-width:2px}
+@media(min-width:761px){
+  .overlay .stage-split{grid-template-rows:minmax(0,1fr) repeat(5,auto)}
+  .overlay .yt-frame{width:min(100%,max(280px,calc((100dvh - 290px)*16/9)))}
+}
+@media(max-width:760px){
+  .overlay .stage{padding:8px}
+  .overlay .stage-split{gap:6px;margin-top:6px}
+  .overlay .stage-lyrics .controls{gap:5px}
+  .overlay .stage-lyrics .controls button{font-size:12px;padding:4px 1px}
+  .overlay .stage-lyrics .controls #btnPlay{flex:1.25 1 auto}
+  .overlay .stage-lyrics .controls .stepper button{padding:2px 5px;font-size:12px}
+  .overlay .sync-bar button{font-size:13px;padding:3px 4px}
+  .overlay .stage-hintbox{font-size:11.5px;gap:6px}
+  .overlay .stage-hintbox a.btn{min-height:26px;padding:1px 8px;font-size:11.5px}
+}
 </style>
 </head>
 <body>
 
 <nav aria-label="主要導覽">
   <div class="nav-in" id="mainNav">
-    <a href="#homeView" class="on">首頁</a><a href="#top100" title="年輕人最愛 Top 100" aria-label="年輕人最愛 Top 100">熱門</a><a href="#anime" title="動漫神曲翻唱" aria-label="動漫神曲翻唱">動漫</a><a href="#band" title="台灣樂團" aria-label="台灣樂團">樂團</a><a href="#rail-rock" title="樂團搖滾" aria-label="樂團搖滾">搖滾</a><a href="#rail-hiphop" title="嘻哈派對" aria-label="嘻哈派對">嘻哈</a><a href="#rail-ballad" title="抒情金曲" aria-label="抒情金曲">抒情</a><a href="#rail-classic" title="經典必點" aria-label="經典必點">經典</a><a href="#favorites">最愛</a><button type="button" class="nav-icon" id="navHome" aria-label="回首頁" title="回首頁"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 8h-3v9h-4.5v-6h-3v6H6v-9H3z"/></svg></button><button type="button" class="nav-icon" id="navQr" aria-label="顯示本站 QR Code" title="QR Code"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h8v8H3zM5 5v4h4V5zM13 3h8v8h-8zM15 5v4h4V5zM3 13h8v8H3zM5 15v4h4v-4zM13 13h3v3h-3zM18 13h3v3h-3zM13 18h3v3h-3zM18 18h3v3h-3z"/></svg></button><button type="button" class="nav-icon" id="navFs" aria-label="全螢幕" title="全螢幕"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    <a href="#homeView" class="on">首頁</a><a href="#top100" title="年輕人最愛" aria-label="年輕人最愛">熱門</a><a href="#anime" title="動漫神曲翻唱" aria-label="動漫神曲翻唱">動漫</a><a href="#band" title="台灣樂團" aria-label="台灣樂團">樂團</a><a href="#rail-rock" title="樂團搖滾" aria-label="樂團搖滾">搖滾</a><a href="#rail-hiphop" title="嘻哈派對" aria-label="嘻哈派對">嘻哈</a><a href="#rail-ballad" title="抒情金曲" aria-label="抒情金曲">抒情</a><a href="#rail-classic" title="經典必點" aria-label="經典必點">經典</a><a href="#favorites">最愛</a><button type="button" class="nav-icon" id="navHome" aria-label="回首頁" title="回首頁"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 8h-3v9h-4.5v-6h-3v6H6v-9H3z"/></svg></button><button type="button" class="nav-icon" id="navQr" aria-label="顯示本站 QR Code" title="QR Code"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h8v8H3zM5 5v4h4V5zM13 3h8v8h-8zM15 5v4h4V5zM3 13h8v8H3zM5 15v4h4v-4zM13 13h3v3h-3zM18 13h3v3h-3zM13 18h3v3h-3zM18 18h3v3h-3z"/></svg></button><button type="button" class="nav-icon" id="navFs" aria-label="全螢幕" title="全螢幕"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
   </div>
 </nav>
 
@@ -1122,7 +1167,7 @@ button.genre-tag:focus-visible,button.genre-badge:focus-visible{
   </form>
 
   <!-- Netflix 式橫向列：Top 100 與分類，點縮圖進二分頁 -->
-  <section class="top100" id="top100" aria-label="年輕人最愛台語歌 Top 100">
+  <section class="top100" id="top100" aria-label="年輕人最愛台語歌">
     <div id="rails"></div>
   </section>
 
@@ -1171,12 +1216,11 @@ button.genre-tag:focus-visible,button.genre-badge:focus-visible{
             </svg>
           </button>
         </div>
-        <div class="progress" id="progressBar" role="slider" aria-label="播放進度" tabindex="0"><i id="progressFill"></i></div>
-        <div class="time-row"><span id="timeNow">0:00</span><span id="passInfo"></span><span id="timeTotal">0:00</span></div>
+        <div class="progress-row"><span id="timeNow">0:00</span><div class="progress" id="progressBar" role="slider" aria-label="播放進度" tabindex="0"><i id="progressFill"></i></div><span id="passInfo"></span><span id="timeTotal">0:00</span></div>
         <div class="controls">
-          <button class="primary" id="btnPlay" style="min-width:104px">▶ 播放</button>
+          <button class="primary" id="btnPlay">▶ 播放</button>
           <button id="btnRestart">↺ 重唱</button>
-          <button id="btnNext">切歌 ⏭</button>
+          <button id="btnNext">⏭ 切歌</button>
           <button id="btnPractice" aria-pressed="false">🎓 練習</button>
           <span class="ctl-label">字幕</span>
           <span class="stepper" role="group" aria-label="字幕顯示">
@@ -1186,10 +1230,10 @@ button.genre-tag:focus-visible,button.genre-badge:focus-visible{
           </span>
         </div>
         <div class="sync-bar" aria-label="歌詞同步校準">
-          <span class="sync-label">🎯 歌詞同步</span>
-          <button id="syncDown" title="歌詞比人聲慢，按了提早0.5秒">太慢，提早</button>
+          <span class="sync-label">🎯 同步</span>
+          <button id="syncDown" title="歌詞比人聲慢，按了提早0.5秒">太慢</button>
           <output id="syncOut" title="目前校準">0秒</output>
-          <button id="syncUp" class="primary" title="歌詞比人聲快，按了延後0.5秒">太快，延後</button>
+          <button id="syncUp" class="primary" title="歌詞比人聲快，按了延後0.5秒">太快</button>
           <button id="btnAlign" title="人聲唱到這一句時按，歌詞立刻對齊">本句對齊</button>
           <button id="syncReset" title="回到預設校準">重設</button>
         </div>
@@ -1245,12 +1289,12 @@ button.genre-tag:focus-visible,button.genre-badge:focus-visible{
 
   <footer>
     <ul class="ft-notes">
-      <li>Top 100 綜合評估：<a href="https://www.gvm.com.tw/article/135100" target="_blank" rel="noopener">Spotify 台灣榜</a>・<a href="https://nightdeptt.com/guides/ktv-songs/" target="_blank" rel="noopener">好樂迪／錢櫃點播</a>・KKBOX 台語榜（2026/12）</li>
+      <li>本站只收台語歌（以台語為主；華語／日文／英文歌不收）・年輕人最愛綜合評估：<a href="https://www.gvm.com.tw/article/135100" target="_blank" rel="noopener">Spotify 台灣榜</a>・<a href="https://nightdeptt.com/guides/ktv-songs/" target="_blank" rel="noopener">好樂迪／錢櫃點播</a>・KKBOX 台語榜（2026/12）</li>
       <li>官方 MV・歌詞逐句跟播，快慢可用「歌詞同步」微調</li>
-      <li>動漫神曲翻唱：字幕抓 YouTube 字幕軌（手動繁中 11 首・日文自動 1 首），台羅自動轉換；4 首無可用字幕、說明欄也無歌詞，暫無同步歌詞</li>
+      <li>動漫神曲翻唱：只收台語翻唱，字幕抓 YouTube 字幕軌（手動繁中 11 首），台羅自動轉換；4 首無可用字幕、說明欄也無歌詞，暫無同步歌詞</li>
       <li>台灣樂團：官方 MV／歌詞版 29 首，歌詞抓 YouTube 字幕軌・說明欄漢字台羅，其餘 LRCLIB 跟播</li>
       <li>取得正字歌詞：開<a href="https://docs.google.com/spreadsheets/u/1/d/1Ymv6n10Gp4kQHA8ewqCYCbgd01J9aTSjnYMHsErDQj4/htmlview#gid=0" target="_blank" rel="noopener">歌單試算表（30,300 首）</a>找歌名，點連結到<a href="https://www.facebook.com/groups/922800454445724/" target="_blank" rel="noopener">正字歌詞社團</a>看漢字＋台羅歌詞</li>
-      <li>字幕一律台語漢字＋台羅：簡體／華語用字轉正字，台羅依<a href="http://tts001.ivoice.tw:8804/" target="_blank" rel="noopener">陽明交大台語 TTS</a>批次轉換（未收錄句 taibun 詞典即時轉換）；日文原句保留原字幕</li>
+      <li>字幕一律台語漢字＋台羅：簡體／華語用字轉正字，台羅依<a href="http://tts001.ivoice.tw:8804/" target="_blank" rel="noopener">陽明交大台語 TTS</a>批次轉換（未收錄句 taibun 詞典即時轉換）；動漫原曲名保留原名</li>
       <li>影片：YouTube（版權屬原上傳者）</li>
       <li>音樂風格：流行 liû-hîng 情感豐富、反映台灣生活；搖滾 iâu-kún 節奏緊、電吉他／電貝斯／鼓組團；弄舌 lāng-tsih 邊唱邊唸、節奏快（嘻哈饒舌）；電子 tiān-tsú 電子舞曲與實驗音樂；爵士 tsiok-sū 自由隨性、即興演奏；民謠 bîn-iâu 簡單純樸、真摯感人。點風格小標看說明，搜尋也可打風格（如「搖滾」）</li>
       <li>我的最愛：本次開啟期間保存</li>
@@ -1405,14 +1449,16 @@ const ALIAS={"天黑黑":"thinn","天烏烏":"thinn","丟丟銅":"tiu","丟丟�
 const SHEET_URL="https://docs.google.com/spreadsheets/u/1/d/1Ymv6n10Gp4kQHA8ewqCYCbgd01J9aTSjnYMHsErDQj4/htmlview#gid=0";
 const GROUP_URL="https://www.facebook.com/groups/922800454445724/";
 
-/* ============ 年輕人最愛台語歌 Top 100（綜合評估，2026/12/28） ============
+/* ============ 年輕人最愛台語歌（綜合評估，2026/12/28；2026/12/29 移除非台語6首，剩94首） ============
+   原則：本站只收台語歌——以台語為主才收，華語／日文／英文為主者移除
+   （已移除：愛情的大壞蛋、水哥、逆風、九彎十八拐、超級巨星、打鐵；
+   動漫類移除日文翻唱〈革命道中〉，只留台語翻唱）。台華混唱以台語為主者保留。
    [歌名, 演唱者, 分類, 榜單證據, YouTube影片ID, 影片標籤]；影片經 oEmbed 查證可嵌入，點縮圖直接播放 */
 const TOP100=[
 ["若無你我欲去佗位", "黃奇斌", "pop", "Spotify 在地歌 #3 · 好樂迪／錢櫃台語 #1", "785sf7xodmY", "官方MV"],
 ["閣愛妳一擺", "茄子蛋", "band", "Spotify 在地歌 #8 · KTV 台語前十", "PJJhHihvDpo", "官方MV"],
 ["必巡", "曾瑋中", "pop", "好樂迪／錢櫃台語 #2 · KKBOX 台語榜常勝軍", "X06y7ZuT7_Y", "官方MV"],
 ["運轉人生", "邱軍", "pop", "KTV 台語前五 · KKBOX 台語榜前段", "x-OinY-8bxc", "官方MV"],
-["愛情的大壞蛋", "美秀集團", "band", "Spotify 在地歌 #10 · 美秀年度專輯入榜", "mRma6NkHwWU", "官方MV"],
 ["浪流連", "茄子蛋", "band", "好樂迪台語 #6 · 年輕人合唱神曲", "3Y0Ut5ozaKs", "官方MV"],
 ["愛情你比我想的閣較偉大", "茄子蛋", "band", "電影《當男人戀愛時》主題曲 · KTV 必點", "0rp3pP2Xwhs", "官方MV"],
 ["我喜歡你", "芒果醬 Mango Jump", "band", "銀櫃 KTV 台語前十 · 青春龐克告白歌", "Q-Y-C_S5HFY", "官方MV"],
@@ -1451,11 +1497,9 @@ const TOP100=[
 ["做你的格", "玖壹壹", "hiphop", "好樂迪台語 #9（2026/12）", "sA9GwtXFKYg", "官方MV"],
 ["明天再擱來", "玖壹壹", "hiphop", "派對必備 · 台客嘻哈", "D3cLm-AuMU0", "官方MV"],
 ["癡情玫瑰花", "玖壹壹、Under Lover", "hiphop", "帶動氣氛的派對歌", "lKe0k2pF9pc", "官方MV"],
-["水哥", "李英宏", "hiphop", "都會台語嘻哈 · 社群熱門", "FYsZd9v853U", "官方MV"],
 ["愛河", "芒果醬 Mango Jump", "band", "青春直白告白歌 · KTV 竄升", "bl_SCkq6m8Q", "官方MV"],
 ["若是明仔載", "?te 壞特、曹雅雯", "pop", "爵士 R&B 跨界台語歌", "1nFImzIyYCw", "官方MV"],
 ["總有一工", "理想混蛋", "band", "KKBOX 台語週榜入榜（2026/09）", "GeLTLpaxGkA", "官方MV"],
-["逆風", "玖壹壹", "hiphop", "KKBOX 台語週榜入榜 · 電競主題曲", "1ucixlONluM", "官方MV"],
 ["家後", "江蕙", "classic", "KKBOX 台語週榜入榜 · 經典長青", "SnEko_SIf3U", "官方音檔影片"],
 ["勇敢", "五月天", "classic", "KKBOX 台語週榜入榜 · 跨世代合唱", "3wrto8oJu5A", "官方MV"],
 ["愛情限時批", "伍佰、萬芳", "band", "台語搖滾對唱經典 · KTV 必點", "JJhlRIN90YY", "官方MV"],
@@ -1468,7 +1512,6 @@ const TOP100=[
 ["Happy!!! 運將情歌", "茄子蛋", "band", "輕快台味情歌", "ulKrn-3GraI", "官方MV"],
 ["晚安台灣", "滅火器", "band", "熱血合唱代表作", "MaJYdrJP3uw", "官方音檔影片"],
 ["無名英雄", "滅火器", "band", "台語龐克熱血歌", "nnkrwMBK6lQ", "官方音檔影片"],
-["九彎十八拐", "芒果醬 Mango Jump", "band", "青春龐克熱門", "xX1FYlFEANs", "官方MV"],
 ["敢有人愛我", "芒果醬 Mango Jump", "band", "青春告白歌", "ra6FtwuNMVU", "官方歌詞版"],
 ["香菜", "琳誼 Ring", "pop", "清新台語小品", "N-Qe9GvGKNI", "官方MV"],
 ["會記得喔", "許富凱", "pop", "金曲歌王抒情作", "l5VtOPVif1o", "官方MV"],
@@ -1481,8 +1524,6 @@ const TOP100=[
 ["BROMAN", "玖壹壹", "hiphop", "台客嘻哈派對歌", "niTLq6CJAFk", "官方MV"],
 ["嘻哈庄腳情", "玖壹壹", "hiphop", "台語嘻哈代表作", "JvkqZrYJUe8", "官方MV"],
 ["男子漢的浪漫", "玖壹壹", "hiphop", "台客浪漫情歌", "imksLPHX1ZM", "官方MV"],
-["超級巨星", "玖壹壹", "hiphop", "派對氣氛歌", "XVyIR3qsA68", "官方MV"],
-["打鐵", "玖壹壹", "hiphop", "台語嘻哈熱門", "EZkW_75NK0c", "官方音檔影片"],
 ["少年家", "草屯囝仔", "hiphop", "江湖氣台語嘻哈", "qu7PteBRKOM", "官方MV"],
 ["放蕩不羈", "草屯囝仔、臭屁嬰仔", "hiphop", "台語嘻哈合作曲", "EjdvI22Bmuo", "官方MV"],
 ["什麼時候她", "李英宏", "hiphop", "都會台語嘻哈", "4TundgWpJA4", "官方MV"],
@@ -1558,9 +1599,9 @@ function loadBandLyrics(){
 }
 let BAND_PLAIN={}; /* 與 BAND_LYRICS 同檔 assets/lyrics-band.json，載入後填入 */
 const BAND_PLAIN_FIRST=new Set(["Roxj9OR6ufk", "IQoXh8eaOHo", "WzedDxXnPCs"]);
-/* ============ 動漫神曲翻唱（台語翻唱為主，2026/12/29 蒐集） ============
+/* ============ 動漫神曲翻唱（只收台語翻唱，2026/12/29 蒐集） ============
    [歌名, 演唱者, 作品, YouTube影片ID, 影片標籤]；逐支經 oEmbed 查證可嵌入。
-   字幕逐支抓 YouTube 字幕軌（2026/12/29）：手動繁中 11 首、日文自動 1 首（〈革命道中〉），
+   字幕逐支抓 YouTube 字幕軌（2026/12/29）：手動繁中 11 首，
    時間軸照 SRT、漢字照原字幕、台羅以 taibun 詞典自動轉換，烘在 ANIME_LYRICS。
    〈Anytime Anywhere〉〈Cha-La Head-Cha-La〉自動字幕誤判韓文為亂碼不採用，
    〈紅蓮華〉〈Get Over〉無字幕軌；4 首說明欄皆無歌詞，標暫無、不編造。 */
@@ -1573,7 +1614,6 @@ const ANIME=[
 ["紅蓮的弓矢", "柏慎", "進擊的巨人 OP1（重製版）", "qaBgeqEcWB4", "台語改編"],
 ["紅蓮華", "落雨生", "鬼滅之刃 OP", "0S8hIuKSspI", "台語填詞翻唱"],
 ["Otonoke", "柏慎 ft. 藝級玩家", "膽大黨 OP", "jEiGSEkNTI8", "台語翻唱"],
-["革命道中", "柏慎", "膽大黨第二季 OP", "4teY_E_cD38", "日文翻唱"],
 ["Departure!", "柏慎 ft. 藝級玩家", "獵人 OP", "5hbU3ulE0-8", "台語改編"],
 ["好想大聲說喜歡你", "柏慎 ft. 藝級玩家", "灌籃高手 OP1（重製版）", "6Z5JR9LODfo", "台語改編"],
 ["Cha-La Head-Cha-La", "柏慎", "七龍珠Z OP", "vo7cLogL4Xc", "台語改編"],
@@ -1613,7 +1653,6 @@ const SYNC_CAL={
  "PJJhHihvDpo":{firstAt:43.41,seg:[[0,0]]},           /* 閣愛妳一擺：MV版歌詞，人聲43.4秒 */
  "X06y7ZuT7_Y":{firstAt:19.38,seg:[[0,0]]},           /* 必巡：人聲19.4秒，已對齊 */
  "x-OinY-8bxc":{firstAt:15.41,seg:[[0,0]]},           /* 運轉人生：已對齊 */
- "mRma6NkHwWU":{firstAt:11.97,seg:[[0,26.1]]},        /* 愛情的大壞蛋：劇情前奏26秒 */
  "3Y0Ut5ozaKs":{firstAt:0.39,seg:[[0,28.1],[219.55,74.6]]}, /* 浪流連：尾段劇情插入，末段副歌294.2秒 */
  "0rp3pP2Xwhs":{firstAt:26.40,seg:[[0,13.4]]},        /* 愛情你比我想的閣較偉大 */
  "Q-Y-C_S5HFY":{firstAt:0.48,seg:[[0,5.4]]},          /* 我喜歡你 */
@@ -2567,7 +2606,7 @@ function renderLyricsList(song){
 }
 function updateStageMeta(song){
   const badge=$("stageBadge").textContent;
-  let origin=String(song.origin||"").replace(/^Top 100\s*/,"");
+  let origin=String(song.origin||"").replace(/^年輕人最愛\s*/,"");
   if(origin===badge||origin==="動漫翻唱") origin="";
   const cat=(song.cat&&song.cat!==song.origin&&song.cat!==badge)?song.cat:"";
   const parts=[song.singer,origin,cat,
@@ -2607,7 +2646,7 @@ function renderStageHint(song){
       :"字幕：YouTube 手動字幕轉台語漢字＋台羅，逐句同步・點句跳播。";
   else if(song.lyricState==="missing") text=song.kind==="anime"?"這首 YouTube 無可用字幕、說明欄也無歌詞，暫無同步歌詞，先跟影片唱。":"這首暫無同步歌詞，先跟影片唱。";
   else {hint.hidden=true;return;}
-  hint.hidden=false; hint.innerHTML="";
+  hint.hidden=false; hint.title=text; hint.innerHTML="";
   const sp=document.createElement("span"); sp.textContent=text; hint.append(sp);
   if(song.lyricState==="missing"&&song.code){
     const a=document.createElement("a"); a.className="btn"; a.textContent="正字歌詞 ↗";
@@ -2624,7 +2663,7 @@ function loadSong(song,autoplay){
   if(player&&player.stopVideo){try{player.stopVideo();}catch(e){}}
   ytLoadedId="";
   $("stageTitle").textContent=song.title;
-  $("stageBadge").textContent=song.kind==="builtin"?"可直接唱":song.kind==="top"?"年輕人 Top 100":song.kind==="anime"?"動漫神曲翻唱":song.kind==="band"?"台灣樂團":"歌單點歌";
+  $("stageBadge").textContent=song.kind==="builtin"?"可直接唱":song.kind==="top"?"年輕人最愛":song.kind==="anime"?"動漫神曲翻唱":song.kind==="band"?"台灣樂團":"歌單點歌";
   $("stageGenre").textContent=MUSIC_GENRES[song.music]||"";
   $("stageGenre").dataset.genre=song.music||"";
   $("stageGenre").hidden=!MUSIC_GENRES[song.music];
@@ -2768,7 +2807,7 @@ let topGenre="all", topExpanded=false;
 function topSong(rank,title,singer,tag,ytId,ytLabel,music){
   const lines=[{t:"歌詞載入中…",r:"",beats:8}];
   return {kind:"top",id:"top"+rank,title,singer,music:music||musicOf(title,"pop",tag),
-    origin:"Top 100 #"+rank,
+    origin:"年輕人最愛 #"+rank,
     cat:"",bpm:88,repeat:1,color:"#ffd60a",lines,vocab:[],
     needsLyrics:true,lyricState:"loading",timed:false,code:findCatalogCode(title,singer),
     yt:ytId?{id:ytId,label:ytLabel||"官方MV"}:null};
@@ -2920,7 +2959,7 @@ function renderTop100(q){
   const band=BAND.map(x=>({title:x[0],singer:x[1],note:x[2],ytId:x[3],ytLabel:x[4],
       music:musicOf(x[0],"band",x[2])})).filter(match);
   const rails=[
-    ["年輕人最愛 Top 100",all,"top"],
+    ["年輕人最愛",all,"top"],
     ["動漫神曲翻唱",anime,"anime"],
     ["台灣樂團",band,"band"],
     ["樂團搖滾",all.filter(x=>x.genre==="band"),"top","rail-rock"],
