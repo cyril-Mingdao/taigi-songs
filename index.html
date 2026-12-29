@@ -37,12 +37,12 @@ input,select,textarea{font:inherit;color:var(--ink);background:var(--surface);
   border:2.5px solid var(--line);border-radius:12px;padding:10px 14px;min-height:48px;min-width:0}
 input:focus,textarea:focus,select:focus{outline:3px solid var(--yellow);outline-offset:1px}
 [hidden]{display:none!important}
-.wrap{width:100%;max-width:1080px;margin:0 auto;padding:0 clamp(14px,4vw,24px)}
+.wrap{width:100%;max-width:none;margin:0;padding:0 clamp(8px,1.2vw,14px)}
 section,.stage{scroll-margin-top:66px}
 
 /* 凍結壓扁導覽：黑底＋黃底線，兩字格磚，選中黃底 */
 nav{position:sticky;top:0;z-index:50;background:var(--black);border-bottom:4px solid var(--yellow)}
-.nav-in{max-width:1080px;margin:0 auto;padding:6px clamp(10px,3vw,16px);
+.nav-in{max-width:none;margin:0;padding:6px clamp(6px,1vw,12px);
   display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
 .nav-in a{display:flex;align-items:center;justify-content:center;min-height:40px;padding:5px 4px;
   color:#fff;text-decoration:none;font-weight:800;font-size:16px;white-space:nowrap;
@@ -512,11 +512,14 @@ body{padding-bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom
 }
 
 /* ===== Netflix 排版：大縮圖橫向列，點圖進二分頁 ===== */
-.nav-in{grid-template-columns:repeat(4,minmax(0,1fr))}
-.home-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:18px 0 12px}
-.home-sub{display:inline-block;background:var(--black);color:var(--yellow);border:2.5px solid var(--line);border-radius:999px;padding:2px 14px;font-weight:900;font-size:15px;letter-spacing:.14em;margin-bottom:8px}
-.home-head h1{margin:0;font-size:clamp(27px,5.5vw,40px);line-height:1.25;font-weight:900}
-.home-head h1 .y{background:var(--yellow);border:3px solid var(--line);border-radius:10px;padding:0 10px;box-shadow:3px 3px 0 var(--line)}
+.nav-in{grid-template-columns:repeat(7,minmax(0,1fr))}
+.home-head{background:var(--black);color:#fff;border-radius:20px;
+  padding:clamp(18px,3.5vw,36px);margin:12px 0 4px}
+.home-sub{color:var(--yellow);font-weight:900;font-size:clamp(14px,2vw,17px);
+  letter-spacing:.1em;margin-bottom:6px;overflow-wrap:break-word}
+.home-head h1{margin:0;color:#fff;font-size:clamp(36px,8.5vw,78px);line-height:1.18;
+  font-weight:900;letter-spacing:.01em;overflow-wrap:break-word}
+.home-head h1 .y{color:var(--yellow)}
 .home-head .hero-stats{margin:0 0 0 auto}
 .billboard{position:relative;border:3px solid var(--line);border-radius:20px;overflow:hidden;
   box-shadow:var(--shadow);background:var(--black);aspect-ratio:16/9;max-height:540px}
@@ -566,12 +569,12 @@ body{padding-bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom
 .result .thumb .tinit{font-size:30px}
 .result .thumb .tplay{width:34px;height:34px;font-size:13px;border-width:2px}
 @media(max-width:760px){
-  .home-head{margin:14px 0 10px}
+  .home-head{margin:10px 0 4px;padding:18px 16px}
   .home-head .hero-stats{margin-left:0}
   .billboard{aspect-ratio:4/3;border-radius:16px}
   .billboard-in{padding:16px}
   .billboard-in .row button{min-height:48px;padding:8px 20px;font-size:16px}
-  .rail{gap:13px;padding-bottom:14px;margin:0 -14px;padding-left:14px;padding-right:14px}
+  .rail{gap:13px;padding-bottom:14px;margin:0;padding-left:2px;padding-right:2px}
   .nf-card{flex-basis:min(78vw,320px)}
   .rail-head .hint{display:none}
   .rail-sec{margin-top:26px}
@@ -795,13 +798,59 @@ img,iframe,video,svg{max-width:100%}
   .overlay-panel{height:100%;max-height:100%}
   .overlay .stage{padding:10px 12px}
 }
+
+/* ===== 導覽圖示鈕／橫列箭頭／觀看更多／分類全部／QR ===== */
+.nav-in .nav-icon{display:flex;align-items:center;justify-content:center;min-height:40px;
+  padding:5px 4px;background:#262626;color:#fff;border:2px solid transparent;border-radius:12px}
+.nav-in .nav-icon:hover{background:#383838}
+.nav-in .nav-icon svg{width:22px;height:22px;fill:currentColor;flex:none}
+.rail-wrap{position:relative}
+.rail-arrow{position:absolute;top:50%;transform:translateY(-58%);z-index:30;
+  width:46px;height:84px;min-height:44px;padding:0;border:0;border-radius:14px;
+  background:rgba(17,17,17,.45);color:#fff;font-size:30px;font-weight:900;line-height:1;
+  display:flex;align-items:center;justify-content:center;backdrop-filter:blur(2px);
+  transition:opacity .2s}
+.rail-arrow:hover{background:rgba(17,17,17,.68)}
+.rail-arrow:active{transform:translateY(-58%)}
+.rail-arrow.left{left:2px}
+.rail-arrow.right{right:2px}
+.rail-arrow.off{opacity:.18}
+.rail-arrow[hidden]{display:none}
+.rail-head .more-btn{margin-left:auto;background:var(--yellow);color:#111;
+  border:2.5px solid var(--line);border-radius:999px;padding:7px 18px;min-height:44px;
+  font-weight:900;font-size:15px;white-space:nowrap}
+.cat-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:18px 0 14px}
+.cat-head h2{margin:0}
+.cat-head .cnt{background:var(--black);color:var(--yellow);border-radius:999px;
+  padding:2px 12px;font-size:13px;font-weight:900;white-space:nowrap}
+.cat-head button{min-height:48px;padding:9px 20px;border-width:3px;font-size:16px}
+.cat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:16px}
+.cat-grid .nf-card{flex:none;width:auto}
+.qr-modal{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.62);
+  display:flex;align-items:center;justify-content:center;padding:18px}
+.qr-modal[hidden]{display:none}
+.qr-panel{background:#fff;border:3px solid var(--line);border-radius:22px;
+  box-shadow:var(--shadow);padding:22px;text-align:center;max-width:min(92vw,380px);width:100%}
+.qr-title{font-size:21px;font-weight:900;margin-bottom:14px}
+.qr-img svg{display:block;width:min(64vw,260px);height:auto;margin:0 auto;
+  border:2.5px solid var(--line);border-radius:14px}
+.qr-url{margin:14px 0 4px;font-weight:800;font-size:15px;overflow-wrap:anywhere;user-select:all}
+.qr-row{display:flex;gap:10px;margin-top:14px}
+.qr-row button{flex:1;min-height:50px;border-width:3px;font-size:16px}
+@media(max-width:760px){
+  .nav-in .nav-icon{min-height:38px;border-radius:10px}
+  .nav-in .nav-icon svg{width:20px;height:20px}
+  .rail-arrow{width:40px;height:72px;font-size:26px}
+  .rail-head .more-btn{font-size:14px;padding:7px 14px}
+  .cat-grid{gap:13px}
+}
 </style>
 </head>
 <body>
 
 <nav aria-label="主要導覽">
   <div class="nav-in" id="mainNav">
-    <a href="#homeView" class="on">首頁</a><a href="#top100">熱門</a><a href="#anime">動漫</a><a href="#favorites">最愛</a>
+    <a href="#homeView" class="on">首頁</a><a href="#top100">熱門</a><a href="#anime">動漫</a><a href="#favorites">最愛</a><button type="button" class="nav-icon" id="navHome" aria-label="回首頁" title="回首頁"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 8h-3v9h-4.5v-6h-3v6H6v-9H3z"/></svg></button><button type="button" class="nav-icon" id="navQr" aria-label="顯示本站 QR Code" title="QR Code"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h8v8H3zM5 5v4h4V5zM13 3h8v8h-8zM15 5v4h4V5zM3 13h8v8H3zM5 15v4h4v-4zM13 13h3v3h-3zM18 13h3v3h-3zM13 18h3v3h-3zM18 18h3v3h-3z"/></svg></button><button type="button" class="nav-icon" id="navFs" aria-label="全螢幕" title="全螢幕"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
   </div>
 </nav>
 
@@ -809,7 +858,7 @@ img,iframe,video,svg{max-width:100%}
 
 <div id="homeView">
   <div class="home-head">
-    <div class="home-title"><div class="home-sub">唱歌學台語</div>
+    <div class="home-title"><div class="home-sub">唱歌學台語・Top 100＋動漫神曲</div>
     <h1>我欲推薦的<span class="y">台語歌</span></h1></div>
   </div>
 
@@ -937,6 +986,15 @@ img,iframe,video,svg{max-width:100%}
 
 </div><!-- /homeView 下半 -->
 
+  <!-- 分類全部：觀看更多後格狀瀏覽（照原排序） -->
+  <div id="catView" hidden>
+    <div class="cat-head">
+      <button type="button" id="btnCatBack" class="primary">← 回首頁</button>
+      <h2 id="catTitle"></h2><span class="cnt" id="catCnt"></span>
+    </div>
+    <div class="cat-grid" id="catGrid"></div>
+  </div>
+
   <footer>
     <ul class="ft-notes">
       <li>Top 100 綜合評估：<a href="https://www.gvm.com.tw/article/135100" target="_blank" rel="noopener">Spotify 台灣榜</a>・<a href="https://nightdeptt.com/guides/ktv-songs/" target="_blank" rel="noopener">好樂迪／錢櫃點播</a>・KKBOX 台語榜（2026/12）</li>
@@ -954,6 +1012,18 @@ img,iframe,video,svg{max-width:100%}
     </div>
   </footer>
 </main>
+
+<div class="qr-modal" id="qrModal" hidden role="dialog" aria-modal="true" aria-label="本站 QR Code">
+  <div class="qr-panel">
+    <div class="qr-title">掃描開啟本站</div>
+    <div class="qr-img"><svg viewBox="0 0 37 37" role="img" aria-label="本站網址 QR Code"><rect width="37" height="37" fill="#fff"/><path d="M2 2h7v1h-7zM10 2h2v1h-2zM13 2h6v1h-6zM20 2h2v1h-2zM25 2h2v1h-2zM28 2h7v1h-7zM2 3h1v1h-1zM8 3h1v1h-1zM11 3h3v1h-3zM15 3h2v1h-2zM20 3h1v1h-1zM22 3h2v1h-2zM26 3h1v1h-1zM28 3h1v1h-1zM34 3h1v1h-1zM2 4h1v1h-1zM4 4h3v1h-3zM8 4h1v1h-1zM12 4h2v1h-2zM15 4h2v1h-2zM18 4h1v1h-1zM20 4h5v1h-5zM28 4h1v1h-1zM30 4h3v1h-3zM34 4h1v1h-1zM2 5h1v1h-1zM4 5h3v1h-3zM8 5h1v1h-1zM11 5h2v1h-2zM15 5h1v1h-1zM17 5h2v1h-2zM20 5h2v1h-2zM25 5h2v1h-2zM28 5h1v1h-1zM30 5h3v1h-3zM34 5h1v1h-1zM2 6h1v1h-1zM4 6h3v1h-3zM8 6h1v1h-1zM10 6h1v1h-1zM14 6h2v1h-2zM17 6h1v1h-1zM19 6h2v1h-2zM25 6h1v1h-1zM28 6h1v1h-1zM30 6h3v1h-3zM34 6h1v1h-1zM2 7h1v1h-1zM8 7h1v1h-1zM10 7h2v1h-2zM13 7h3v1h-3zM17 7h1v1h-1zM19 7h1v1h-1zM22 7h3v1h-3zM28 7h1v1h-1zM34 7h1v1h-1zM2 8h7v1h-7zM10 8h1v1h-1zM12 8h1v1h-1zM14 8h1v1h-1zM16 8h1v1h-1zM18 8h1v1h-1zM20 8h1v1h-1zM22 8h1v1h-1zM24 8h1v1h-1zM26 8h1v1h-1zM28 8h7v1h-7zM11 9h3v1h-3zM20 9h6v1h-6zM3 10h7v1h-7zM15 10h1v1h-1zM19 10h1v1h-1zM21 10h1v1h-1zM24 10h1v1h-1zM26 10h1v1h-1zM29 10h2v1h-2zM34 10h1v1h-1zM2 11h1v1h-1zM9 11h2v1h-2zM15 11h1v1h-1zM17 11h6v1h-6zM25 11h1v1h-1zM28 11h2v1h-2zM31 11h2v1h-2zM34 11h1v1h-1zM2 12h1v1h-1zM4 12h1v1h-1zM7 12h2v1h-2zM10 12h1v1h-1zM12 12h3v1h-3zM16 12h4v1h-4zM22 12h3v1h-3zM27 12h2v1h-2zM30 12h1v1h-1zM32 12h2v1h-2zM2 13h2v1h-2zM7 13h1v1h-1zM13 13h1v1h-1zM17 13h4v1h-4zM23 13h2v1h-2zM26 13h3v1h-3zM30 13h3v1h-3zM2 14h1v1h-1zM7 14h2v1h-2zM10 14h1v1h-1zM13 14h2v1h-2zM17 14h2v1h-2zM24 14h3v1h-3zM29 14h3v1h-3zM33 14h1v1h-1zM2 15h2v1h-2zM5 15h2v1h-2zM9 15h2v1h-2zM16 15h6v1h-6zM24 15h2v1h-2zM28 15h1v1h-1zM33 15h2v1h-2zM2 16h1v1h-1zM5 16h5v1h-5zM12 16h1v1h-1zM16 16h1v1h-1zM19 16h1v1h-1zM22 16h3v1h-3zM27 16h2v1h-2zM32 16h2v1h-2zM4 17h2v1h-2zM10 17h2v1h-2zM14 17h1v1h-1zM16 17h2v1h-2zM20 17h2v1h-2zM23 17h2v1h-2zM26 17h7v1h-7zM2 18h7v1h-7zM14 18h3v1h-3zM18 18h2v1h-2zM24 18h4v1h-4zM29 18h3v1h-3zM34 18h1v1h-1zM2 19h2v1h-2zM5 19h3v1h-3zM12 19h1v1h-1zM14 19h1v1h-1zM17 19h1v1h-1zM20 19h4v1h-4zM25 19h1v1h-1zM28 19h2v1h-2zM31 19h4v1h-4zM5 20h1v1h-1zM7 20h3v1h-3zM12 20h1v1h-1zM15 20h1v1h-1zM26 20h5v1h-5zM32 20h2v1h-2zM2 21h2v1h-2zM6 21h1v1h-1zM9 21h2v1h-2zM12 21h1v1h-1zM14 21h1v1h-1zM16 21h4v1h-4zM22 21h12v1h-12zM2 22h1v1h-1zM5 22h1v1h-1zM8 22h1v1h-1zM11 22h1v1h-1zM13 22h1v1h-1zM16 22h1v1h-1zM18 22h1v1h-1zM20 22h1v1h-1zM22 22h1v1h-1zM24 22h1v1h-1zM26 22h2v1h-2zM29 22h3v1h-3zM34 22h1v1h-1zM2 23h2v1h-2zM11 23h5v1h-5zM18 23h1v1h-1zM21 23h2v1h-2zM25 23h1v1h-1zM27 23h2v1h-2zM31 23h2v1h-2zM34 23h1v1h-1zM2 24h1v1h-1zM4 24h1v1h-1zM8 24h1v1h-1zM10 24h1v1h-1zM13 24h5v1h-5zM19 24h1v1h-1zM22 24h2v1h-2zM29 24h5v1h-5zM2 25h1v1h-1zM6 25h2v1h-2zM10 25h1v1h-1zM12 25h1v1h-1zM14 25h1v1h-1zM16 25h2v1h-2zM21 25h4v1h-4zM26 25h3v1h-3zM30 25h3v1h-3zM2 26h1v1h-1zM6 26h6v1h-6zM18 26h2v1h-2zM24 26h1v1h-1zM26 26h5v1h-5zM33 26h2v1h-2zM10 27h2v1h-2zM13 27h1v1h-1zM15 27h1v1h-1zM19 27h1v1h-1zM21 27h2v1h-2zM25 27h2v1h-2zM30 27h1v1h-1zM32 27h1v1h-1zM34 27h1v1h-1zM2 28h7v1h-7zM10 28h1v1h-1zM13 28h3v1h-3zM17 28h2v1h-2zM20 28h1v1h-1zM22 28h1v1h-1zM24 28h3v1h-3zM28 28h1v1h-1zM30 28h1v1h-1zM32 28h2v1h-2zM2 29h1v1h-1zM8 29h1v1h-1zM10 29h1v1h-1zM12 29h3v1h-3zM16 29h1v1h-1zM19 29h1v1h-1zM21 29h6v1h-6zM30 29h5v1h-5zM2 30h1v1h-1zM4 30h3v1h-3zM8 30h1v1h-1zM10 30h1v1h-1zM12 30h1v1h-1zM14 30h2v1h-2zM17 30h2v1h-2zM24 30h1v1h-1zM26 30h6v1h-6zM33 30h1v1h-1zM2 31h1v1h-1zM4 31h3v1h-3zM8 31h1v1h-1zM10 31h2v1h-2zM17 31h6v1h-6zM25 31h3v1h-3zM30 31h1v1h-1zM32 31h1v1h-1zM34 31h1v1h-1zM2 32h1v1h-1zM4 32h3v1h-3zM8 32h1v1h-1zM10 32h1v1h-1zM13 32h2v1h-2zM16 32h1v1h-1zM24 32h1v1h-1zM27 32h3v1h-3zM2 33h1v1h-1zM8 33h1v1h-1zM10 33h1v1h-1zM12 33h1v1h-1zM14 33h1v1h-1zM19 33h1v1h-1zM21 33h3v1h-3zM27 33h1v1h-1zM30 33h1v1h-1zM32 33h1v1h-1zM2 34h7v1h-7zM11 34h4v1h-4zM17 34h1v1h-1zM21 34h1v1h-1zM24 34h3v1h-3zM29 34h1v1h-1zM33 34h1v1h-1z" fill="#111"/></svg></div>
+    <p class="qr-url">https://cyril-mingdao.github.io/taigi-songs/</p>
+    <div class="qr-row">
+      <button type="button" id="btnCopyUrl" class="primary">複製網址</button>
+      <button type="button" id="btnQrClose">關閉</button>
+    </div>
+  </div>
+</div>
 
 <div class="toast" id="toast"></div>
 
@@ -2585,6 +2655,25 @@ function nfCard(rank,title,singer,tag,ytId,ytLabel,onPlay,buttons){
   card.append(th,body);
   return card;
 }
+let railData=[];
+function makeCard(x,type){
+  if(type==="anime")
+    return nfCard(0,x.title,x.singer,x.anime+" · "+x.ytLabel,x.ytId,x.ytLabel,
+      ()=>animePlay(x),animeButtons(x));
+  return nfCard(x.rank,x.title,x.singer,x.tag,x.ytId,x.ytLabel,
+    ()=>topPlay(x.rank,x.title,x.singer,x.tag,x.ytId,x.ytLabel),
+    topButtons(x.rank,x.title,x.singer,x.tag,x.ytId,x.ytLabel));
+}
+function paintArrows(rail){
+  const wrap=rail.parentElement; if(!wrap) return;
+  const L=wrap.querySelector(".rail-arrow.left"), R=wrap.querySelector(".rail-arrow.right");
+  if(!L||!R) return;
+  const max=rail.scrollWidth-rail.clientWidth;
+  const none=max<=4;
+  L.hidden=none; R.hidden=none;
+  L.classList.toggle("off",rail.scrollLeft<=4);
+  R.classList.toggle("off",rail.scrollLeft>=max-4);
+}
 function renderTop100(q){
   const key=(q||"").trim().replace(/\s+/g,"");
   const match=x=>!key||x.title.replace(/\s+/g,"").includes(key)||x.singer.replace(/\s+/g,"").includes(key)
@@ -2600,6 +2689,7 @@ function renderTop100(q){
     ["💛 抒情金曲",all.filter(x=>x.genre==="pop"),"top"],
     ["🏆 經典必點",all.filter(x=>x.genre==="classic"),"top"]
   ];
+  railData=rails;
   const box=$("rails"); box.innerHTML="";
   if(key&&!all.length&&!anime.length){box.innerHTML='<p class="empty">找不到，換個關鍵字。</p>';return;}
   rails.forEach(([name,items,type],ri)=>{
@@ -2607,24 +2697,72 @@ function renderTop100(q){
     const sec=document.createElement("div"); sec.className="rail-sec";
     if(type==="anime") sec.id="anime";
     if(ri===0) sec.style.marginTop="6px";
-    sec.innerHTML="<div class='rail-head'><h2></h2><span class='cnt'></span>"+
-      "<span class='hint'>點縮圖開唱 · 左右滑看更多 →</span></div><div class='rail'></div>";
+    /* 首頁每類最多10張；搜尋時不受限 */
+    const shown=key?items:items.slice(0,10);
+    sec.innerHTML="<div class='rail-head'><h2></h2><span class='cnt'></span></div>"+
+      "<div class='rail-wrap'><button type='button' class='rail-arrow left' aria-label='向左捲動'>〈</button>"+
+      "<div class='rail'></div>"+
+      "<button type='button' class='rail-arrow right' aria-label='向右捲動'>〉</button></div>";
     sec.querySelector("h2").textContent=name;
     sec.querySelector(".cnt").textContent=items.length+" 首";
+    const head=sec.querySelector(".rail-head");
+    if(!key&&items.length>10){
+      const more=document.createElement("button");
+      more.type="button"; more.className="more-btn";
+      more.textContent="觀看更多（共 "+items.length+" 首）→";
+      more.onclick=()=>openCategory(ri);
+      head.append(more);
+    }else{
+      const hint=document.createElement("span");
+      hint.className="hint"; hint.textContent="點縮圖開唱";
+      head.append(hint);
+    }
     const rail=sec.querySelector(".rail");
-    items.forEach(x=>{
-      if(type==="anime")
-        rail.append(nfCard(0,x.title,x.singer,x.anime+" · "+x.ytLabel,x.ytId,x.ytLabel,
-          ()=>animePlay(x),animeButtons(x)));
-      else
-        rail.append(nfCard(x.rank,x.title,x.singer,x.tag,x.ytId,x.ytLabel,
-          ()=>topPlay(x.rank,x.title,x.singer,x.tag,x.ytId,x.ytLabel),
-          topButtons(x.rank,x.title,x.singer,x.tag,x.ytId,x.ytLabel)));
-    });
+    shown.forEach(x=>rail.append(makeCard(x,type)));
+    const page=()=>Math.max(280,rail.clientWidth*0.9);
+    sec.querySelector(".rail-arrow.left").onclick=()=>
+      rail.scrollBy({left:-page(),behavior:"smooth"});
+    sec.querySelector(".rail-arrow.right").onclick=()=>
+      rail.scrollBy({left:page(),behavior:"smooth"});
+    rail.addEventListener("scroll",()=>paintArrows(rail),{passive:true});
     box.append(sec);
+    requestAnimationFrame(()=>paintArrows(rail));
   });
 }
-
+/* 分類全部頁：格狀、照原排序，可返回首頁 */
+let catOpen=false, catPushed=false, catScrollY=0, catSuppressRestore=false;
+function openCategory(ri){
+  const entry=railData[ri]; if(!entry) return;
+  const [name,items,type]=entry;
+  catScrollY=window.scrollY;
+  $("catTitle").textContent=name;
+  $("catCnt").textContent=items.length+" 首";
+  const grid=$("catGrid"); grid.innerHTML="";
+  items.forEach(x=>grid.append(makeCard(x,type)));
+  $("homeView").hidden=true; $("homeView2").hidden=true;
+  $("catView").hidden=false; catOpen=true;
+  if(!catPushed){
+    try{history.pushState({cat:true},"","#cat");catPushed=true;}catch(e){}
+  }
+  window.scrollTo({top:0});
+}
+function closeCategory(restore){
+  if(!catOpen) return;
+  catOpen=false; catPushed=false;
+  $("catView").hidden=true;
+  $("homeView").hidden=false; $("homeView2").hidden=false;
+  document.querySelectorAll(".rail").forEach(paintArrows);
+  if(restore&&!catSuppressRestore) window.scrollTo({top:catScrollY});
+  catSuppressRestore=false;
+}
+function leaveCategory(){
+  if(!catOpen) return;
+  catSuppressRestore=true;
+  if(catPushed){history.back();setTimeout(()=>closeCategory(false),400);}
+  else closeCategory(false);
+}
+window.addEventListener("resize",()=>
+  document.querySelectorAll(".rail").forEach(paintArrows));
 function builtinSong(s){return Object.assign({},s,{kind:"builtin"});}
 let overlayOpen=false, overlayPushed=false, lastTrigger=null;
 function scrollStage(){ /* 點縮圖彈出：上影片／下字幕 */
@@ -2913,9 +3051,10 @@ $("btnFavRandom").onclick=playRandomFavorite;
 $("btnClearQueue").onclick=()=>{favorites.clear();updateFavUI();toast("我的最愛已清空");};
 $("btnHomeRandom").onclick=playRandomSong;
 $("btnHomeFav").onclick=()=>{
+  leaveCategory();
   document.querySelectorAll("#mainNav a").forEach(x=>
     x.classList.toggle("on",x.getAttribute("href")==="#favorites"));
-  $("favorites").scrollIntoView({behavior:"smooth",block:"start"});
+  setTimeout(()=>$("favorites").scrollIntoView({behavior:"smooth",block:"start"}),60);
 };
 $("btnFavToggle").onclick=()=>{const item=currentFavItem();if(item)toggleFavorite(item);};
 $("btnRandomSong").onclick=playRandomSong;
@@ -2930,11 +3069,12 @@ $("playerView").addEventListener("click",e=>{if(e.target.id==="playerView")reque
 document.addEventListener("keydown",e=>{
   if(e.key==="Escape"&&overlayOpen&&!document.fullscreenElement) requestClose();
 });
-window.addEventListener("popstate",()=>{if(overlayOpen)closeOverlay();});
+window.addEventListener("popstate",()=>{if(overlayOpen)closeOverlay();else if(catOpen)closeCategory(true);});
 $("searchForm").onsubmit=e=>{
   e.preventDefault();
+  leaveCategory();
   renderTop100($("searchInput").value);
-  $("top100").scrollIntoView({behavior:"smooth"});
+  setTimeout(()=>$("top100").scrollIntoView({behavior:"smooth"}),60);
 };
 let searchTimer=null;
 $("searchInput").oninput=e=>{
@@ -2948,14 +3088,51 @@ loadSong(builtinSong(SONGS[0]),false);
 updateFavUI();
 loadCatalog();
 /* 導覽選中黃底 */
+function goNavTarget(href){
+  if(href==="#homeView"){window.scrollTo({top:0,behavior:"smooth"});return;}
+  const t=document.querySelector(href);
+  if(t)t.scrollIntoView({behavior:"smooth",block:"start"});
+}
 document.querySelectorAll("#mainNav a").forEach(a=>a.onclick=e=>{
   document.querySelectorAll("#mainNav a").forEach(x=>x.classList.toggle("on",x===a));
-  if(overlayOpen){
-    e.preventDefault(); closeOverlay();
-    const t=document.querySelector(a.getAttribute("href"));
-    setTimeout(()=>{if(t)t.scrollIntoView({behavior:"smooth",block:"start"});},60);
+  if(overlayOpen||catOpen){
+    e.preventDefault();
+    if(overlayOpen) closeOverlay();
+    leaveCategory();
+    setTimeout(()=>goNavTarget(a.getAttribute("href")),80);
+  }else if(a.getAttribute("href")==="#homeView"){
+    e.preventDefault(); goNavTarget("#homeView");
   }
 });
+/* 導覽三鈕：房子回首頁／QR彈窗／全螢幕（仿英文學習站） */
+$("navHome").onclick=()=>{
+  document.querySelectorAll("#mainNav a").forEach(x=>
+    x.classList.toggle("on",x.getAttribute("href")==="#homeView"));
+  if(overlayOpen) closeOverlay();
+  leaveCategory();
+  setTimeout(()=>window.scrollTo({top:0,behavior:"smooth"}),80);
+};
+$("navQr").onclick=()=>{$("qrModal").hidden=false;$("btnQrClose").focus({preventScroll:true});};
+$("btnQrClose").onclick=()=>{$("qrModal").hidden=true;};
+$("qrModal").addEventListener("click",e=>{if(e.target.id==="qrModal")$("qrModal").hidden=true;});
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"&&!$("qrModal").hidden) $("qrModal").hidden=true;
+});
+$("btnCopyUrl").onclick=async()=>{
+  const url="https://cyril-mingdao.github.io/taigi-songs/";
+  try{await navigator.clipboard.writeText(url);toast("網址已複製");}
+  catch(e){toast(url);}
+};
+$("navFs").onclick=async()=>{
+  try{
+    if(document.fullscreenElement) await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen();
+  }catch(e){toast("全螢幕被瀏覽器擋下"); }
+};
+$("btnCatBack").onclick=()=>{
+  if(catPushed){history.back();setTimeout(()=>closeCategory(true),400);}
+  else closeCategory(true);
+};
 /* 頁尾觸擊人次：外部計數服務累計（與英文學習網站同款）；失敗顯示「—」 */
 (function(){
   var badge=$("visitBadge"); if(!badge) return;
