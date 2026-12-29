@@ -1834,7 +1834,11 @@ function lineBeats(line){
 function buildTimeline(song){
   if(song.timed&&song.lines.length&&song.lines[0].at!=null){
     const entries=song.lines.map((line,i)=>({lineIdx:i,pass:0,start:line.at,
-      beats:Math.max(1.2,(line.until||line.at+4)-line.at)}));
+      beats:Math.min(15,Math.max(1.2,(line.until||line.at+4)-line.at))}));
+    /* 重複段跟播：副歌再唱時黃帶跳回該句（社團歌詞只寫一遍時靠這個） */
+    (song.repeatEntries||[]).forEach(r=>entries.push({lineIdx:r.lineIdx,pass:0,
+      start:r.at,beats:Math.min(15,Math.max(1.2,(r.until||r.at+4)-r.at))}));
+    entries.sort((a,b)=>a.start-b.start);
     const last=entries[entries.length-1];
     return {entries,total:Math.max(durationSec||0,last.start+last.beats+2),intro:entries[0].start};
   }
@@ -1852,6 +1856,18 @@ let timeline=null, startBeat=0, loopRange=null, pollId=null;
 let timerStartMs=0, scaledSpb=0, durationSec=0;
 function estSpb(){return 60/(current?current.bpm:88);}
 function spb(){return (current&&current.timed)?1:(scaledSpb||estSpb());}
+/* 約略跟播（無同步時間軸）：把歌詞段映射到影片的人聲段，
+   前奏約留影片長的6%（6–25秒）、尾奏約留4%（4–15秒），
+   不再把前奏尾奏攤進每一句造成整首越唱越偏。 */
+function applyPlainScale(){
+  if(!current||current.timed||!durationSec||!timeline||syncCalibrated) return;
+  const sumBeats=timeline.entries.reduce((sum,e)=>sum+e.beats,0);
+  if(sumBeats<10) return;
+  const firstAt=Math.min(25,Math.max(6,durationSec*0.06));
+  const endAt=durationSec-Math.min(15,Math.max(4,durationSec*0.04));
+  scaledSpb=Math.max(0.3,(endAt-firstAt)/sumBeats);
+  syncMap=[{from:0,off:firstAt-timeline.intro*scaledSpb}];
+}
 function beatToSec(b){
   let seg=syncMap[0];
   for(const m of syncMap){ if(b>=m.from) seg=m; else break; }
@@ -1874,7 +1890,7 @@ function curBeat(){
     try{return secToBeat(player.getCurrentTime()||0);}catch(e){}
   }
   if(playing&&!current.yt)
-    return startBeat+(performance.now()-timerStartMs)/1000/estSpb()*speedFactor;
+    return startBeat+(performance.now()-timerStartMs)/1000/spb()*speedFactor;
   return startBeat;
 }
 function startPoll(){
@@ -1886,7 +1902,7 @@ function startPoll(){
         const d=player.getDuration()||0;
         if(d>0&&!durationSec){durationSec=d;
           if(current.timed) timeline.total=Math.max(timeline.total,d);
-          else scaledSpb=d/timeline.total;
+          else applyPlainScale();
           maybeRepickLyrics();}
       }catch(e){}
     }
@@ -1955,7 +1971,7 @@ function renderStage(beat){
   const nowSec=(ytLoadedId&&player&&player.getCurrentTime)
     ?(()=>{try{return player.getCurrentTime()||0;}catch(e){return beatToSec(beat);}})()
     :beatToSec(beat);
-  const pct=Math.min(100,Math.max(0,(ytLoadedId?nowSec:beat*spb())/Math.max(1,totalSec)*100));
+  const pct=Math.min(100,Math.max(0,nowSec/Math.max(1,totalSec)*100));
   $("progressFill").style.width=pct+"%";
   $("timeNow").textContent=fmt(nowSec);
   $("timeTotal").textContent=fmt(totalSec);
@@ -1964,7 +1980,7 @@ function renderStage(beat){
      ||current.lines.length>1&&beat<=0&&!playing&&!paused&&!finished){
     /* 還沒開始唱：黃色帶固定位置空著（桌面第四行／手機第二行），第一句在帶子下方等待 */
     if(pendingSeekLine<0||Date.now()-pendingSeekAt>2500){
-      const remain=timeline.intro-beat;
+      const remain=(timeline.intro-beat)*spb();
       $("passInfo").textContent=playing?(remain>4?"前奏中…（人聲約 "+Math.ceil(remain)+" 秒後）":"前奏中…"):"點影片播放";
       highlightLine(-1);
       return;
@@ -1980,7 +1996,7 @@ function renderStage(beat){
   const p=Math.min(1,Math.max(0,(beat-e.start)/sweep));
   const nextE=entries[idx+1];
   const gapSec=nextE?beatToSec(nextE.start)-nowSec:0;
-  $("passInfo").textContent=((nextE&&gapSec>9&&p>=1)?"間奏中　":"")
+  $("passInfo").textContent=((nextE&&gapSec>9&&p>=1&&nowSec-e.start>sweep+3)?"間奏中　":"")
     +(current.repeat>1?("第 "+(e.pass+1)+" / "+current.repeat+" 遍　"):"")
     +"第 "+(e.lineIdx+1)+" / "+current.lines.length+" 句";
   highlightLine(e.lineIdx);
@@ -2232,7 +2248,7 @@ function createPlayer(id,autoplay,beat){
           const d=e.target.getDuration()||0;
           if(d>0){durationSec=d;
             if(current&&current.timed&&timeline) timeline.total=Math.max(timeline.total,d);
-            else if(timeline) scaledSpb=d/timeline.total;
+            else applyPlainScale();
             maybeRepickLyrics();}
           e.target.setPlaybackRate(speedFactor);
           if(beat) e.target.seekTo(beatToSec(beat),true);
@@ -2575,7 +2591,7 @@ async function lrclibSearch(params){
 async function fetchCandidates(song){
   const title=cleanTitle(song.title), singer=firstSinger(song.singer);
   const nt=normTitle(title);
-  const queries=[{track_name:title,artist_name:singer},{q:title}];
+  const queries=[{track_name:title,artist_name:singer},{q:title},{q:title+" "+singer}];
   if(title.includes("台")) queries.push({q:title.replace(/台/g,"臺")});
   if(title.includes("癡")) queries.push({q:title.replace(/癡/g,"痴")});
   const seen=new Set(), cands=[];
@@ -2595,7 +2611,7 @@ async function fetchCandidates(song){
 }
 function candFirstAt(d){
   if(!d||!d.syncedLyrics) return null;
-  for(const row of String(d.syncedLyrics).split(/\n+/)){
+  for(const row of String(d.syncedLyrics).split(/\r\n|\r|\n/)){
     const m=row.match(/\[(\d+):(\d+(?:\.\d+)?)\]\s*(.*)$/);
     if(!m) continue;
     const t=m[3].replace(/\[[^\]]*\]/g,"").trim();
@@ -2608,7 +2624,8 @@ function candidateScore(d,song){
   const nt=normTitle(cleanTitle(song.title)), fs=normTitle(firstSinger(song.singer));
   const dur=durationSec||0, cal=syncCalOf(song);
   let sc=d.syncedLyrics?0:500;
-  if(dur&&d.duration) sc+=Math.min(150,Math.abs(d.duration-dur))*3;
+  if(dur&&d.duration){const dd=dur-d.duration; /* 影片較長多半是劇情前奏，可平移；較短是不同版本，扣重些 */
+    sc+=dd>0?Math.min(60,dd):Math.min(150,-dd)*3;}
   else sc+=30;
   const na=normTitle(d.artistName);
   if(!(fs&&(na.includes(fs)||fs.includes(na)))) sc+=40;
@@ -2621,19 +2638,20 @@ function candidateScore(d,song){
 }
 function pickCandidate(cands,song){
   if(!cands.length) return null;
-  const dur=durationSec||0;
-  const sorted=[...cands].sort((a,b)=>candidateScore(a,song)-candidateScore(b,song));
-  const best=sorted[0];
-  if(!syncCalOf(song)&&dur&&best.syncedLyrics&&best.duration&&Math.abs(best.duration-dur)>45){
-    const plain=sorted.find(d=>!d.syncedLyrics&&d.plainLyrics&&d.duration&&Math.abs(d.duration-dur)<20);
-    if(plain) return plain;
-  }
-  return best;
+  return [...cands].sort((a,b)=>candidateScore(a,song)-candidateScore(b,song))[0];
+}
+/* 官方MV常比音檔版長（劇情前奏／對白）：同步歌詞整體平移差值（留5秒給片尾），
+   人聲才不會整首提早。已校準或歌詞本身已含前奏（首句>35秒）者不平移。 */
+function syncShiftFor(song,cand,firstAt){
+  if(!cand||!cand.syncedLyrics||!cand.duration||!durationSec) return 0;
+  if(syncCalOf(song)||firstAt==null||firstAt>35) return 0;
+  const diff=durationSec-cand.duration;
+  return diff>=12?Math.min(60,diff-5):0;
 }
 const CREDIT_RE=/^(作詞|作曲|編曲|製作人|詞曲|詞|曲|演唱|主唱|和聲|吉他|貝斯|鼓|鍵盤|錄音|混音|母帶|出品|發行)\s*[:：]/;
 function parseSynced(lrc){
   const raw=[];
-  for(const row of String(lrc||"").split(/\n+/)){
+  for(const row of String(lrc||"").split(/\r\n|\r|\n/)){
     const m=row.match(/\[(\d+):(\d+(?:\.\d+)?)\]\s*(.*)$/);
     if(!m) continue;
     const at=parseInt(m[1],10)*60+parseFloat(m[2]);
@@ -2656,7 +2674,7 @@ function parseSynced(lrc){
   return lines;
 }
 function parsePlain(text){
-  return String(text||"").split(/\n+/).map(s=>s.trim())
+  return String(text||"").split(/\r\n|\r|\n/).map(s=>s.trim())
     .filter(t=>t&&!/^\[.*\]$/.test(t)&&!CREDIT_RE.test(t))
     .map(t=>{const han=toTaigiHan(t);return {t:han,r:tailoFor(han),beats:Math.max(4,Math.min(12,han.length*0.9))};});
 }
@@ -2683,9 +2701,10 @@ function loadGroupLyrics(){
 function groupEntryOf(song){
   return (song&&song.yt&&GROUP_LYRICS)?(GROUP_LYRICS[song.yt.id]||null):null;
 }
-const ALIGN_VAR={"妳":"你","臺":"台","裏":"裡","囝":"囡","擱":"閣","乎":"予","給":"予",
+const ALIGN_VAR={"妳":"你","臺":"台","裏":"裡","囝":"子","擱":"閣","乎":"予","給":"予",
 "毋":"不","袂":"未","著":"着","麼":"麽","們":"们","這":"这","個":"个","愛":"爱",
-"無":"无","來":"来","時":"时","還":"还","裡":"里","麼":"麽","裡":"里","麼":"麽"};
+"無":"无","來":"来","時":"时","還":"还","裡":"里","說":"講","釋":"講","痛":"疼","倆":"兩",
+"啥":"什","嘸":"無","咧":"佇","叨":"佗","甲":"佮","卡":"較","嘜":"莫","麥":"莫"};
 function alignNorm(t){
   return String(t||"").replace(/【[^】]*】/g,"").replace(/（[^）]*）/g,"")
     .replace(/\([^)]*\)/g,"").toLowerCase()
@@ -2702,71 +2721,142 @@ function alignSim(a,b){
       ndp.push(a[i]===b[j]?dp[j]+1:Math.max(dp[j+1],ndp[j]));
     dp=ndp;
   }
-  return dp[b.length]/Math.max(a.length,b.length);
+  const lcs=dp[b.length];
+  let sim=2*lcs/(a.length+b.length); /* Dice：拆句半句對整句約0.67，不被句長懲罰 */
+  const mn=Math.min(a.length,b.length);
+  if(mn>=4&&(a.includes(b)||b.includes(a)))
+    sim=Math.max(sim,0.85*Math.min(1,mn/5)); /* 半句完整包含在整句裡 */
+  return sim;
 }
-/* 社團歌詞句數與同步歌詞常不同（一句拆兩句、合併、重複段）：
-   動態規劃逐句對齊（可多句對同一同步句），再依字數把時間
-   分配到每句；對不上的段落（對白／間奏大間隔）不拉長攤開。 */
-function alignGroupLines(group,scaf){
+/* 社團歌詞句數與同步歌詞常不同（一句拆兩句、合併、重複段只寫一遍）：
+   動態規劃逐句對齊。assign＝社團句配同步句（k=已共用句數，拆句共用同一句，
+   最多3句）；跳過同步句依其時間長度計價；結尾同步句可自由剩餘——
+   重複副歌不強迫消耗，否則歌詞會被拉去配後面的重複段而整段落後
+   （必巡第9句停住顯示間奏中即此因，2026/12/29 全面檢查修正）。 */
+function alignDP(group,scaf){
   const n=group.length,m=scaf.length;
   const gn=group.map(x=>alignNorm(x[0])),sn=scaf.map(x=>alignNorm(x.t));
-  const S=gn.map(a=>sn.map(b=>alignSim(a,b)));
+  const S=gn.map(x=>sn.map(y=>alignSim(x,y)));
   const NEG=-1e9,dp=[],bt=[];
-  for(let i=0;i<=n;i++){dp.push(new Array(m+1).fill(NEG));bt.push(new Array(m+1).fill(null));}
-  dp[0][0]=0;
-  const relax=(ni,nj,v,k,i,j)=>{
-    if(v>dp[ni][nj]){dp[ni][nj]=v;bt[ni][nj]=[k,i,j];}
+  for(let i=0;i<=n;i++){dp.push([]);bt.push([]);
+    for(let j=0;j<=m;j++){dp[i].push([NEG,NEG,NEG,NEG]);bt[i].push([null,null,null,null]);}}
+  dp[0][0][0]=0;
+  const relax=(ni,nj,nk,v,rec)=>{
+    if(v>dp[ni][nj][nk]){dp[ni][nj][nk]=v;bt[ni][nj][nk]=rec;}
   };
-  for(let i=0;i<=n;i++)for(let j=0;j<=m;j++){
-    const cur=dp[i][j]; if(cur===NEG) continue;
-    if(i<n&&j<m){
-      relax(i+1,j+1,cur+S[i][j]*2-0.55,"m",i,j);   /* 對齊並消耗同步句 */
-      relax(i+1,j,cur+S[i][j]*2-0.95,"t",i,j);     /* 拆句：多句共用同步句 */
+  for(let i=0;i<=n;i++)for(let j=0;j<=m;j++)for(let k=0;k<4;k++){
+    const cur=dp[i][j][k]; if(cur===NEG) continue;
+    if(i<n&&j<m&&k<3)
+      relax(i+1,j,k+1,cur+S[i][j]*2-(k?0.95:0.55),["a",i,j,k]);
+    if(j<m){
+      const dur=j+1<m?Math.max(0,scaf[j+1].at-scaf[j].at):4;
+      relax(i,j+1,0,cur-(k?0:0.15+Math.min(25,dur)*0.035),["s",i,j,k]);
     }
-    if(j<m) relax(i,j+1,cur-0.04,"s",i,j);          /* 同步句多出（間奏／重複） */
-    if(i<n) relax(i+1,j,cur-0.35,"g",i,j);          /* 社團句對不上，之後內插 */
+    if(i<n) relax(i+1,j,k,cur-0.55,["g",i,j,k]); /* 社團句對不上，之後內插 */
   }
-  const pairs=new Map(); let i=n,j=m,strong=0;
-  while(i||j){
-    const b=bt[i][j]; if(!b) break;
-    const [k,pi,pj]=b;
-    if(k==="m"||k==="t"){pairs.set(pi,pj); if(S[pi][pj]>0.45) strong++;}
-    i=pi;j=pj;
+  let best=NEG,bj=0,bk=0;
+  for(let j=0;j<=m;j++)for(let k=0;k<4;k++)
+    if(dp[n][j][k]>best){best=dp[n][j][k];bj=j;bk=k;}
+  const pairs=new Map(); let i=n,j=bj,k=bk,strong=0;
+  while(i||j||k){
+    const rec=bt[i][j][k]; if(!rec) break;
+    const [kind,pi,pj,pk]=rec;
+    if(kind==="a"){pairs.set(pi,pj); if(S[pi][pj]>0.45) strong++;}
+    i=pi;j=pj;k=pk;
   }
-  if(strong<Math.max(3,n*0.3)) return null; /* 對齊太差：改約略跟播，不硬湊時間 */
-  let anchors=[...pairs.entries()].map(([gi,sj])=>({i:gi,t:scaf[sj].at}))
-    .sort((a,b)=>a.i-b.i);
-  anchors=anchors.filter((a,idx)=>idx===0||a.t>anchors[idx-1].t+0.01);
+  return {pairs,strong,S};
+}
+function alignTimes(group,scaf,pairs,S){
+  const n=group.length;
+  let anchors=[...pairs.entries()].filter(([gi,sj])=>!S||S[gi][sj]>0.4)
+    .map(([gi,sj])=>({i:gi,t:scaf[sj].at,sj})).sort((x,y)=>x.i-y.i);
+  if(!anchors.length)
+    anchors=[...pairs.entries()].map(([gi,sj])=>({i:gi,t:scaf[sj].at,sj}))
+      .sort((x,y)=>x.i-y.i);
+  const kept=[];
+  for(const a of anchors){ if(!kept.length||a.t>kept[kept.length-1].t+0.01) kept.push(a); }
+  anchors=kept;
   const weights=group.map(x=>Math.max(2,alignNorm(x[0]).length));
   const times=new Array(n).fill(null);
   const spread=(from,to,start,end)=>{
-    const total=weights.slice(from,to).reduce((a,b)=>a+b,0)||1;
+    const total=weights.slice(from,to).reduce((sum,w)=>sum+w,0)||1;
     let acc=0;
-    for(let k=from;k<to;k++){
-      times[k]=start+(end-start)*(acc/total); acc+=weights[k];
-    }
+    for(let x=from;x<to;x++){times[x]=start+(end-start)*(acc/total);acc+=weights[x];}
   };
   const first=anchors[0];
-  if(first.i>0){
+  if(first&&first.i>0){
     const start=scaf[0].at<first.t?scaf[0].at:Math.max(0,first.t-first.i*2.5);
     spread(0,first.i,start,Math.max(start+0.1,first.t));
   }
   anchors.forEach((a,idx)=>{
     const next=anchors[idx+1];
     if(next){
-      const span=Math.min(next.t-a.t,Math.max(10,(next.i-a.i)*7));
-      spread(a.i,next.i,a.t,a.t+Math.max(0.1,span));
+      const gap=next.t-a.t,di=next.i-a.i;
+      const span=Math.min(gap,Math.max(8,di*5.5)); /* 大間隔不攤開：間奏不爬字 */
+      let start=a.t;
+      if(gap>span+6&&di>1){
+        /* 間奏前後的句看配到哪邊：配到下一句的靠下一句排，不攤在間奏中間 */
+        let toNext=0,toPrev=0;
+        for(let x=a.i+1;x<next.i;x++){
+          const sj=pairs.get(x);
+          if(sj===next.sj)toNext++; else if(sj===a.sj)toPrev++;
+        }
+        if(toNext>toPrev) start=Math.max(a.t,next.t-span);
+      }
+      spread(a.i,next.i,start,start+Math.max(0.1,span));
+      times[a.i]=a.t;
     }else{
       let t=a.t;
-      for(let k=a.i;k<n;k++){times[k]=t;t+=Math.min(6,Math.max(2,weights[k]*0.45));}
+      for(let x=a.i;x<n;x++){times[x]=t;t+=Math.min(6,Math.max(2,weights[x]*0.45));}
     }
   });
-  for(let k=0;k<n;k++){
-    if(times[k]==null) times[k]=k?times[k-1]+2.5:0;
-    if(k&&times[k]<=times[k-1]) times[k]=times[k-1]+0.05;
+  for(let x=0;x<n;x++){
+    if(times[x]==null) times[x]=x?times[x-1]+2.5:0;
+    if(x&&times[x]<=times[x-1]) times[x]=times[x-1]+0.05;
   }
-  return group.map(([t,r],k)=>({t,r:r||"",at:times[k],
-    until:k+1<n?Math.max(times[k]+1.2,times[k+1]):times[k]+4}));
+  return times;
+}
+function alignGroupLines(group,scaf){
+  const main=alignDP(group,scaf);
+  if(main.strong<Math.max(3,group.length*0.25)) return null; /* 對齊太差：改約略跟播 */
+  const times=alignTimes(group,scaf,main.pairs,main.S);
+  const n=group.length;
+  const lines=group.map(([t,r],x)=>({t,r:r||"",at:times[x],
+    until:Math.min(x+1<n?Math.max(times[x]+1.2,times[x+1]):times[x]+4,times[x]+15)}));
+  /* 未配到的同步句段（中段／尾段重複副歌）：再對齊社團歌詞，
+     強對齊的句做重複跟播，唱到重複段黃帶跳回該句 */
+  const used=new Set(main.pairs.values());
+  const segments=[]; let seg=[];
+  scaf.forEach((l,j)=>{ if(used.has(j)){if(seg.length)segments.push(seg);seg=[];}
+    else seg.push(l); });
+  if(seg.length)segments.push(seg);
+  const repeats=[];
+  for(const segment of segments){
+    let rest=segment,guard=0;
+    while(rest.length>1&&guard++<4){
+      const sub=alignDP(group,rest);
+      const strongPairs=[...sub.pairs.entries()]
+        .filter(([gi,sj])=>sub.S[gi][sj]>0.5).sort((x,y)=>x[0]-y[0]);
+      if(strongPairs.length<2) break;
+      const subTimes=alignTimes(group,rest,sub.pairs,sub.S);
+      const from=strongPairs[0][0],to=strongPairs[strongPairs.length-1][0];
+      for(let x=from;x<=to;x++)
+        repeats.push({lineIdx:x,at:subTimes[x],
+          until:Math.min(subTimes[x]+15,
+            x+1<=to?Math.max(subTimes[x]+1.2,subTimes[x+1]):subTimes[x]+4)});
+      const lastSj=sub.pairs.size?Math.max(...sub.pairs.values()):-1;
+      if(lastSj<0) break;
+      rest=rest.slice(lastSj+1);
+    }
+  }
+  repeats.sort((x,y)=>x.at-y.at);
+  const clean=[];
+  for(const r of repeats){
+    const nearMain=lines.some((l,x)=>x===r.lineIdx&&Math.abs(l.at-r.at)<4);
+    const nearPrev=clean.length&&Math.abs(clean[clean.length-1].at-r.at)<0.6;
+    if(!nearMain&&!nearPrev) clean.push(r);
+  }
+  return {lines,repeats:clean};
 }
 /* 社團有歌詞就完全引用：有同步時間軸就對齊，沒有就約略跟播；
    回傳是否套用了社團歌詞（來源標示與原貼文連結用）。 */
@@ -2776,19 +2866,21 @@ function applyGroupLyrics(song){
   song.code=g.code;
   const scaf=(song.lines||[]).filter(l=>l.at!=null&&!/間奏/.test(l.t));
   if(song.timed&&scaf.length>2){
-    const lines=alignGroupLines(g.lines,scaf);
-    if(lines){
-      song.lines=lines;song.timed=true;
+    const aligned=alignGroupLines(g.lines,scaf);
+    if(aligned){
+      song.lines=aligned.lines;song.repeatEntries=aligned.repeats;song.timed=true;
       song.lyricState="synced";song.lyricSrc="group";return true;
     }
   }
   song.lines=g.lines.map(([t,r])=>({t,r:r||"",
     beats:Math.max(4,Math.min(12,t.length*0.9))}));
+  song.repeatEntries=[];
   song.timed=false;song.lyricState="plain";song.lyricSrc="group";
   return true;
 }
 function applyLyrics(song,cand){
-  song._appliedId=cand?cand.id:null;
+  song._appliedId=cand?cand.id:null; song._appliedCand=cand||null;
+  song.repeatEntries=[];
   if(!cand&&song.plainFallback){
     const lines=parsePlain(song.plainFallback);
     if(lines.length>1){song.timed=false;song.lyricState="plain";song.lines=lines;}
@@ -2798,6 +2890,9 @@ function applyLyrics(song,cand){
     song.lines=[{t:"♪ 跟著影片唱 ♪",r:"",beats:8}];
   }else if(cand.syncedLyrics){
     const lines=parseSynced(cand.syncedLyrics);
+    const shift=syncShiftFor(song,cand,lines.length?lines[0].at:null);
+    song._syncShift=shift;
+    if(shift) lines.forEach(l=>{l.at+=shift;if(l.until!=null)l.until+=shift;});
     if(lines.length>1){song.timed=true;song.lyricState="synced";song.lines=lines;}
     else{song.timed=false;song.lyricState="missing";song.lines=[{t:"♪ 跟著影片唱 ♪",r:"",beats:8}];}
   }else{
@@ -2824,7 +2919,7 @@ function applyLyrics(song,cand){
   const nowSec=(ytLoadedId&&player&&player.getCurrentTime)
     ?(()=>{try{return player.getCurrentTime()||0;}catch(e){return 0;}})():0;
   timeline=buildTimeline(song);
-  if(durationSec&&!song.timed) scaledSpb=durationSec/timeline.total;
+  applyPlainScale();
   lastHighlight=-2;
   renderLyricsList(song); updateStageMeta(song); renderStageHint(song);
   applySubtitleMode();
@@ -2834,6 +2929,11 @@ function maybeRepickLyrics(){
   const song=current;
   if(!song||!song._cands||!song._cands.length||!durationSec) return;
   const best=pickCandidate(song._cands,song);
+  if(best&&best.id===song._appliedId&&best.syncedLyrics&&!song._syncShift){
+    const firstAt=candFirstAt(best);
+    if(syncShiftFor(song,best,firstAt)) applyLyrics(song,best); /* 影片長度到手才知要平移 */
+    return;
+  }
   if(best&&best.id!==song._appliedId){
     const cur=song._cands.find(d=>d.id===song._appliedId);
     if(!cur||candidateScore(best,song)<candidateScore(cur,song)-8) applyLyrics(song,best);
@@ -3001,11 +3101,12 @@ async function loadBakedLyrics(song){
     song.timed=false; song.lyricState="missing";
     song.lines=[{t:"♪ 跟著影片唱 ♪",r:"",beats:8}];
   }
+  song.repeatEntries=[];
   applyGroupLyrics(song); /* 社團有正字歌詞就完全引用（動漫無字幕者改約略跟播） */
   const nowSec=(ytLoadedId&&player&&player.getCurrentTime)
     ?(()=>{try{return player.getCurrentTime()||0;}catch(e){return 0;}})():0;
   timeline=buildTimeline(song);
-  if(durationSec&&!song.timed) scaledSpb=durationSec/timeline.total;
+  applyPlainScale();
   lastHighlight=-2;
   renderLyricsList(song); updateStageMeta(song); renderStageHint(song);
   applySubtitleMode();
