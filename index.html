@@ -1204,6 +1204,25 @@ button.genre-tag:focus-visible,button.genre-badge:focus-visible{
   .overlay .sync-bar output{min-width:42px;font-size:12px}
   .overlay .stage-hintbox{margin-top:4px;font-size:11px}
 }
+
+/* ===== 彈窗頂端異常修復（手機歌名列被裁／上方空白／黑條只剩一半） =====
+   病因：面板是可捲動容器（overflow-y:auto，下方還有重點詞彙），
+   開啟後歌詞／詞彙非同步載入改變內容高度，瀏覽器捲動錨定會
+   自動調整面板捲動位置，把頂部兩列黑區推到面板上緣外裁掉；
+   Android Chrome 同時出現頂部未重繪的白塊／花屏。
+   修法：1. 面板關閉捲動錨定，內容高度變化不再移動捲動位置；
+   2. 頂部黑區黏在面板頂端（sticky），面板捲到詞彙時歌名列與
+   第二列仍完整顯示、✕ 永遠按得到，不被裁切；
+   3. 面板與黑區提升為獨立圖層，開啟／捲動後強制正確重繪，
+   不再留白塊；黑區 flex:none 不被舞台高度壓縮。 */
+.overlay-panel{overflow-anchor:none;transform:translateZ(0)}
+.overlay .compact-bar{position:sticky;top:0;z-index:8;flex:none;
+  transform:translateZ(0)}
+@media(max-width:760px){
+  /* 手機面板底部安全內距已由外層 overlay 處理，面板本身不再加，
+     避免舞台 height:100% 之外多出一小段可捲高度 */
+  .overlay-panel{padding-bottom:0}
+}
 </style>
 </head>
 <body>
@@ -3158,7 +3177,11 @@ function scrollStage(){ /* 點縮圖彈出：上影片／下字幕 */
     try{history.pushState({player:true},"","#sing");overlayPushed=true;}catch(e){}
   }
   fitStageMeta();
-  requestAnimationFrame(()=>centerActiveLine("auto"));
+  /* 版面／歌詞載入後再歸零一次，頂部兩列完整貼齊面板上緣 */
+  requestAnimationFrame(()=>{
+    $("overlayPanel").scrollTop=0;
+    centerActiveLine("auto");
+  });
   $("btnClosePlayer").focus({preventScroll:true});
 }
 function closeOverlay(){
