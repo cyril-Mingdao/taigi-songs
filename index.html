@@ -285,6 +285,9 @@ footer a{font-weight:800;text-decoration:underline;text-underline-offset:3px}
 .ft-notes{list-style:none;margin:0;padding:0}
 .ft-notes li{position:relative;padding-left:18px;margin:2px 0}
 .ft-notes li::before{content:"•";position:absolute;left:2px;font-weight:900;color:var(--black)}
+.ft-sub{list-style:none;margin:2px 0 4px;padding:0}
+.ft-sub li{padding-left:16px;margin:1px 0}
+.ft-sub li::before{content:"–";left:2px;color:var(--muted)}
 .ft-bottom{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
   align-items:center;gap:6px;margin-top:18px}
 .ft-bottom .visit-badge{justify-self:start}
@@ -1350,7 +1353,16 @@ button.genre-tag:focus-visible,button.genre-badge:focus-visible{
       <li>取得正字歌詞：開<a href="https://docs.google.com/spreadsheets/u/1/d/1Ymv6n10Gp4kQHA8ewqCYCbgd01J9aTSjnYMHsErDQj4/htmlview#gid=0" target="_blank" rel="noopener">歌單試算表（30,300 首）</a>找歌名，點連結到<a href="https://www.facebook.com/groups/922800454445724/" target="_blank" rel="noopener">正字歌詞社團</a>看漢字＋台羅歌詞</li>
       <li>字幕一律台語漢字＋台羅：簡體／華語用字轉正字，台羅依<a href="http://tts001.ivoice.tw:8804/" target="_blank" rel="noopener">陽明交大台語 TTS</a>批次轉換（未收錄句 taibun 詞典即時轉換）；動漫原曲名保留原名</li>
       <li>影片：YouTube（版權屬原上傳者）</li>
-      <li>音樂風格：流行 liû-hîng 情感豐富、反映台灣生活；搖滾 iâu-kún 節奏緊、電吉他／電貝斯／鼓組團；弄舌 lāng-tsih 邊唱邊唸、節奏快（嘻哈饒舌）；電子 tiān-tsú 電子舞曲與實驗音樂；爵士 tsiok-sū 自由隨性、即興演奏；民謠 bîn-iâu 簡單純樸、真摯感人。點風格小標看說明，搜尋也可打風格（如「搖滾」）</li>
+      <li>音樂風格：點風格小標看說明，搜尋也可打風格（如「搖滾」）
+        <ul class="ft-sub">
+          <li>流行 liû-hîng：情感豐富、反映台灣生活</li>
+          <li>搖滾 iâu-kún：節奏緊、電吉他／電貝斯／鼓組團</li>
+          <li>弄舌 lāng-tsih：邊唱邊唸、節奏快（嘻哈饒舌）</li>
+          <li>電子 tiān-tsú：電子舞曲與實驗音樂</li>
+          <li>爵士 tsiok-sū：自由隨性、即興演奏</li>
+          <li>民謠 bîn-iâu：簡單純樸、真摯感人</li>
+        </ul>
+      </li>
       <li>我的最愛：本次開啟期間保存</li>
     </ul>
     <div class="ft-bottom">
