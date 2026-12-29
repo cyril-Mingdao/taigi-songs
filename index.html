@@ -844,6 +844,17 @@ img,iframe,video,svg{max-width:100%}
   .rail-head .more-btn{font-size:14px;padding:7px 14px}
   .cat-grid{gap:13px}
 }
+
+/* ===== 最愛只留圖示：歌名同列右上角，卡片變矮 ===== */
+.nf-body{padding-bottom:12px}
+.nf-title-row{display:flex;align-items:flex-start;gap:6px;min-width:0}
+.nf-title-row h3{flex:1 1 auto;min-width:0}
+.nf-fav{flex:none;width:44px;height:44px;min-height:44px;padding:0;margin:-7px -7px 0 0;
+  display:grid;place-items:center;background:transparent;border:0;border-radius:50%;
+  font-size:27px;line-height:1;color:#111}
+.nf-fav:hover{background:var(--yellow-soft)}
+.nf-fav.fav-on{color:#e0245e}
+.queue-item .nf-fav{margin:0}
 </style>
 </head>
 <body>
@@ -976,7 +987,7 @@ img,iframe,video,svg{max-width:100%}
   <!-- 播放清單 -->
   <section class="panel" id="favorites" style="margin-top:34px" aria-label="我的最愛">
     <h3>♥ 我的最愛</h3>
-    <div id="queueList"><p class="empty">還沒加入最愛，點歌曲卡的「♡ 最愛」加入。</p></div>
+    <div id="queueList"><p class="empty">還沒加入最愛，點歌曲卡右上角的「♡」加入。</p></div>
     <div class="controls">
       <button id="btnPlayQueue" class="primary">▶ 從第一首唱</button>
       <button id="btnFavRandom">🔀 隨機播放</button>
@@ -1007,7 +1018,7 @@ img,iframe,video,svg{max-width:100%}
     </ul>
     <div class="ft-bottom">
       <span class="visit-badge" id="visitBadge">觸擊人次 <b>…</b></span>
-      <span class="visit-badge ft-updated">網頁更新：115/12/29/07時</span>
+      <span class="visit-badge ft-updated">網頁更新：115/12/29/08時</span>
       <p class="ft-copy">© 2026 詹宗龍（臺中明道中學）</p>
     </div>
   </footer>
@@ -2004,21 +2015,36 @@ function applySubtitleMode(){
     }
   });
   if(current&&timeline) renderStage(curBeat());
+  requestAnimationFrame(()=>centerActiveLine("auto"));
 }
 let lastHighlight=-2;
-function highlightLine(lineIdx){
-  if(lineIdx===lastHighlight) return;
+/* 黃色跟播行置中於歌詞框（首尾行受捲動上限自然貼齊）：
+   用 getBoundingClientRect 即時量測，不用 offsetTop——
+   offsetParent 在捲動框外時 offsetTop 會被目前捲動位置干擾，高亮就貼在框底。 */
+function centerActiveLine(behavior){
+  const box=$("lyricsList");
+  const active=box?box.querySelector(".lyric-line.active"):null;
+  if(!box||!active||!box.clientHeight) return;
+  const br=box.getBoundingClientRect(), ar=active.getBoundingClientRect();
+  const max=Math.max(0,box.scrollHeight-box.clientHeight);
+  const top=Math.min(max,Math.max(0,
+    box.scrollTop+(ar.top-br.top-box.clientTop)
+    -box.clientHeight/2+active.clientHeight/2));
+  box.scrollTo({top,behavior:behavior||"smooth"});
+}
+function highlightLine(lineIdx,force){
+  if(lineIdx===lastHighlight&&!force) return;
   lastHighlight=lineIdx;
   document.querySelectorAll(".lyric-line").forEach((el,i)=>{
     el.classList.toggle("active",i===lineIdx);
     el.classList.toggle("done",lineIdx>=0&&i<lineIdx);
   });
-  const active=document.querySelector(".lyric-line.active");
-  if(active){
-    const box=$("lyricsList");
-    box.scrollTo({top:active.offsetTop-box.clientHeight/2+active.clientHeight/2,behavior:"smooth"});
-  }
+  centerActiveLine();
 }
+/* 轉向／縮放／全螢幕進出後歌詞框高度改變，同句也要重新置中 */
+window.addEventListener("resize",()=>{if(overlayOpen)setTimeout(()=>centerActiveLine("auto"),80);});
+window.addEventListener("orientationchange",()=>setTimeout(()=>centerActiveLine("auto"),120));
+document.addEventListener("fullscreenchange",()=>setTimeout(()=>centerActiveLine("auto"),120));
 
 /* ============ YouTube 影片 ============ */
 let player=null, ytApiReady=!!window.__ytApiReady, ytLoadedId="", pendingBeat=null, pendingLoad=null;
@@ -2544,6 +2570,7 @@ function seekToLine(i,autoplay){
   if(!e) return;
   loopRange=null; $("loopInfo").textContent="";
   seekBeat(e.start,autoplay);
+  highlightLine(i,true); /* 點句跳播後該句置中 */
 }
 function currentEntry(){
   const beat=curBeat();
@@ -2611,10 +2638,10 @@ function topPlay(rank,title,singer,tag,ytId,ytLabel){
 function topButtons(rank,title,singer,tag,ytId,ytLabel){
   const frag=document.createDocumentFragment();
   const item={kind:"top",rank,title,singer,tag,ytId,ytLabel,sub:singer+" · Top "+rank};
-  const bq=document.createElement("button"); bq.type="button";
-  bq.dataset.favKey=favKeyOf(item);
+  const bq=document.createElement("button"); bq.type="button"; bq.className="nf-fav";
+  bq.dataset.favKey=favKeyOf(item); bq.dataset.favTitle=title;
   paintFavBtn(bq,item);
-  bq.onclick=()=>toggleFavorite(item);
+  bq.onclick=e=>{e.stopPropagation();toggleFavorite(item);};
   frag.append(bq);
   return frag;
 }
@@ -2634,10 +2661,10 @@ function animeButtons(x){
   const frag=document.createDocumentFragment();
   const item={kind:"anime",title:x.title,singer:x.singer,anime:x.anime,
     ytId:x.ytId,ytLabel:x.ytLabel,sub:x.singer+" · "+x.anime};
-  const bq=document.createElement("button"); bq.type="button";
-  bq.dataset.favKey=favKeyOf(item);
+  const bq=document.createElement("button"); bq.type="button"; bq.className="nf-fav";
+  bq.dataset.favKey=favKeyOf(item); bq.dataset.favTitle=x.title;
   paintFavBtn(bq,item);
-  bq.onclick=()=>toggleFavorite(item);
+  bq.onclick=e=>{e.stopPropagation();toggleFavorite(item);};
   frag.append(bq);
   return frag;
 }
@@ -2647,11 +2674,11 @@ function nfCard(rank,title,singer,tag,ytId,ytLabel,onPlay,buttons){
   if(rank){const rk=document.createElement("span"); rk.className="rank"; rk.textContent="#"+rank; th.append(rk);}
   th.onclick=onPlay;
   const body=document.createElement("div"); body.className="nf-body";
-  body.innerHTML="<h3></h3><div class='singer'></div><div class='tag'></div><div class='row'></div>";
+  body.innerHTML="<div class='nf-title-row'><h3></h3></div><div class='singer'></div><div class='tag'></div>";
   body.querySelector("h3").textContent=title;
   body.querySelector(".singer").textContent=singer;
   body.querySelector(".tag").textContent=tag||"";
-  if(buttons) body.querySelector(".row").append(buttons);
+  if(buttons) body.querySelector(".nf-title-row").append(buttons);
   card.append(th,body);
   return card;
 }
@@ -2709,7 +2736,7 @@ function renderTop100(q){
     if(!key&&items.length>10){
       const more=document.createElement("button");
       more.type="button"; more.className="more-btn";
-      more.textContent="觀看更多（共 "+items.length+" 首）→";
+      more.textContent="觀看更多 →";
       more.onclick=()=>openCategory(ri);
       head.append(more);
     }else{
@@ -2775,6 +2802,7 @@ function scrollStage(){ /* 點縮圖彈出：上影片／下字幕 */
     try{history.pushState({player:true},"","#sing");overlayPushed=true;}catch(e){}
   }
   fitStageMeta();
+  requestAnimationFrame(()=>centerActiveLine("auto"));
   $("btnClosePlayer").focus({preventScroll:true});
 }
 function closeOverlay(){
@@ -2842,7 +2870,8 @@ function currentFavItem(){
 }
 function paintFavBtn(btn,item){
   const on=favorites.has(favKeyOf(item));
-  btn.textContent=on?"♥ 已最愛":"♡ 最愛";
+  btn.textContent=on?"♥":"♡";
+  btn.title=on?"取消最愛":"加入我的最愛";
   btn.classList.toggle("fav-on",on);
   btn.setAttribute("aria-pressed",on);
   btn.setAttribute("aria-label",(on?"取消最愛《":"加入我的最愛《")+item.title+"》");
@@ -2852,9 +2881,11 @@ function updateFavUI(){
   document.querySelectorAll("[data-fav-key]").forEach(btn=>{
     const item={ytId:btn.dataset.favKey,title:""};
     const on=favorites.has(btn.dataset.favKey);
-    btn.textContent=on?"♥ 已最愛":"♡ 最愛";
+    btn.textContent=on?"♥":"♡";
+    btn.title=on?"取消最愛":"加入我的最愛";
     btn.classList.toggle("fav-on",on);
     btn.setAttribute("aria-pressed",on);
+    if(btn.dataset.favTitle) btn.setAttribute("aria-label",(on?"取消最愛《":"加入我的最愛《")+btn.dataset.favTitle+"》");
   });
   const cur=currentFavItem();
   const on=!!(cur&&favorites.has(favKeyOf(cur)));
@@ -2874,7 +2905,7 @@ function toggleFavorite(item){
 function renderFavorites(){
   const box=$("queueList"); if(!box) return; box.innerHTML="";
   if(!favorites.size){
-    box.innerHTML='<p class="empty">還沒加入最愛，點歌曲卡的「♡ 最愛」加入。</p>';
+    box.innerHTML='<p class="empty">還沒加入最愛，點歌曲卡右上角的「♡」加入。</p>';
     return;
   }
   [...favorites.values()].forEach((item,i)=>{
@@ -2884,7 +2915,9 @@ function renderFavorites(){
     row.querySelector("span").textContent=item.sub||item.singer||"";
     const bp=document.createElement("button"); bp.className="primary"; bp.textContent="▶ 唱這首";
     bp.onclick=()=>playFavoriteItem(item);
-    const bd=document.createElement("button"); bd.textContent="♥ 取消";
+    const bd=document.createElement("button"); bd.className="nf-fav fav-on";
+    bd.textContent="♥"; bd.title="取消最愛";
+    bd.setAttribute("aria-label","取消最愛《"+item.title+"》");
     bd.onclick=()=>toggleFavorite(item);
     row.append(bp,bd); box.append(row);
   });
