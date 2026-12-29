@@ -716,7 +716,8 @@ body.overlay-open{overflow:hidden}
   background:transparent;color:#fff;border:0;border-radius:50%;font-size:21px;line-height:1;text-decoration:none}
 .vb-btn:hover{background:rgba(255,255,255,.16)}
 .vb-btn.fav-on{color:var(--yellow)}
-.overlay .yt-frame{border-radius:0 0 14px 14px;border-top:0;width:100%}
+.overlay .yt-frame{border-radius:14px;overflow:hidden;width:100%}
+.overlay .yt-frame iframe,.overlay .yt-frame .yt-player-wrap,.overlay .yt-frame .yt-facade{border-radius:inherit}
 .overlay .stage-split{flex:1;min-height:0;display:grid;
   grid-template-columns:minmax(0,1.08fr) minmax(320px,.92fr);gap:18px;margin-top:14px}
 .overlay .stage-video{min-width:0}
