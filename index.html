@@ -1329,12 +1329,168 @@ button.genre-tag:focus-visible,button.genre-badge:focus-visible{
   .nav-in>*{grid-column:span 6;margin:0 2px}.nav-in>:nth-child(-n+6){grid-column:span 7}
   .nav-in .nav-icon{padding:5px 0}}
 </style>
+<style id="plus-css">
+/* ===== v5：控制列移到下方、等級系統、項目循環（plus.css，由 tools/plus/build_plus.py 併入） ===== */
+.overlay .deck{min-width:0;width:100%;flex:none}
+.overlay .deck svg{width:20px;height:20px;flex:none;display:block}
+.overlay .deck .ic{display:flex;align-items:center;justify-content:center;gap:5px}
+.overlay .deck #btnLoop[aria-pressed="true"]{background:#111;color:var(--yellow);border-color:#111}
+@media(max-width:760px){
+  .overlay .deck .ic .lb{display:none}
+  .overlay .stage-lyrics .controls .ic,.overlay .stage-lyrics .controls #btnPlay{flex:1 1 0;padding:4px 0}
+  .overlay .deck svg{width:18px;height:18px}
+}
+@media(min-width:761px),(orientation:landscape) and (min-width:560px){
+  .overlay{padding:8px;--deck:98px}
+  .overlay-panel,.overlay-panel:fullscreen{width:100%;height:100%;max-height:100%}
+  .overlay .stage,.overlay-panel:fullscreen .stage{height:100%;min-height:0;padding:8px 10px}
+  .compact-bar{flex-wrap:nowrap;min-height:46px;padding:4px 6px 4px 12px}
+  .compact-bar::after{display:none}
+  .head-icons{order:9}
+  .overlay .stage-split,.overlay-panel:fullscreen .stage-split{flex:1;min-height:0;margin-top:8px;display:grid;
+    grid-template-columns:auto minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:8px 12px;align-items:stretch}
+  .overlay .stage-lyrics{display:contents}
+  .overlay .stage-video{grid-column:1;grid-row:1;align-self:stretch;width:auto;height:100%;
+    display:flex;flex-direction:row;align-items:center;background:#111;border-radius:14px;overflow:hidden}
+  .overlay .stage-video .yt-box{width:auto;height:auto;min-height:0;flex:none;align-self:center;margin:0}
+  .overlay .stage-video .yt-frame.yt-frame{width:min(64vw,calc((100dvh - 94px - var(--deck))*16/9))!important;margin:0}
+  .overlay .stage-lyrics>.lyrics-wrap{grid-column:2;grid-row:1;min-height:0!important;height:auto;display:flex}
+  .overlay .stage-lyrics .lyrics{position:absolute;inset:0;height:auto!important;min-height:0;max-height:none}
+  .overlay .stage-lyrics>.deck{grid-column:1/-1;grid-row:2;display:flex;flex-wrap:wrap;align-items:center;gap:3px 14px}
+  .overlay .deck::after{content:"";order:2;flex:0 0 100%;height:0}
+  .overlay .deck>*{margin:0!important}
+  .overlay .deck .progress-row{order:1;flex:1 1 55%;font-size:13px}
+  .overlay .deck .progress-row .progress{height:9px}
+  .overlay .deck .stage-hintbox:not([hidden]){order:2;flex:0 1 auto;width:auto;max-width:42%}
+  .overlay .deck .controls{order:3;flex:1 1 100%;width:auto}
+  .overlay .deck .sync-bar{order:4;flex:1 1 100%;width:auto}
+  .overlay .deck #linePractice{order:5;flex:1 1 100%}
+  .overlay .deck #linePractice[hidden]{display:none}
+  .overlay:has(#linePractice:not([hidden])){--deck:138px}
+  .overlay .deck .controls button,.overlay .deck .sync-bar button{min-height:34px}
+}
+@media(min-width:1180px){
+  .overlay{--deck:62px}
+  .overlay:has(#linePractice:not([hidden])){--deck:104px}
+  .overlay .deck .controls{flex:1.35 1 0}
+  .overlay .deck .sync-bar{flex:1 1 0}
+}
+@media(min-width:1180px) and (min-height:600px){
+  .overlay{--deck:78px}
+  .overlay:has(#linePractice:not([hidden])){--deck:132px}
+  .overlay .deck .progress-row{font-size:15px}
+  .overlay .deck .stage-hintbox{font-size:13.5px}
+  .overlay .deck .controls button,.overlay .deck .sync-bar button{min-height:46px;font-size:16px}
+  .overlay .deck .controls .stepper button{min-height:38px;font-size:15px}
+}
+@media(min-width:1180px){.overlay .stage-video .yt-frame.yt-frame{width:min(71vw,calc((100dvh - 94px - var(--deck))*16/9))!important}}
+body.overlay-open .toast{bottom:auto;top:calc(70px + env(safe-area-inset-top,0px))}
+/* 矮橫式（手機橫放）：一行放歌名，按鈕壓扁 */
+@media(orientation:landscape) and (max-height:520px) and (min-width:560px){
+  .overlay{padding:4px;--deck:86px}
+  .overlay .stage,.overlay-panel:fullscreen .stage{padding:4px 6px}
+  .compact-bar,.overlay-panel:fullscreen .compact-bar{min-height:36px;padding:1px 4px 1px 10px}
+  .compact-bar .vb-btn,.compact-bar .btn-close{width:32px!important;height:32px!important;min-width:32px!important;min-height:32px!important}
+  .compact-bar .badge,.compact-bar .genre-badge{display:none}
+  .overlay .stage-split,.overlay-panel:fullscreen .stage-split{margin-top:4px;gap:4px 8px}
+  .overlay .stage-video .yt-frame.yt-frame{width:min(56vw,calc((100dvh - 62px - var(--deck))*16/9))!important}
+  .overlay .stage-lyrics>.deck{gap:2px 8px}
+  .overlay .deck .progress-row,.overlay .deck .stage-hintbox{font-size:11px}
+  .overlay .deck .controls button,.overlay .deck .sync-bar button{min-height:29px;padding:2px 4px;font-size:12.5px}
+  .overlay .deck .controls .stepper button{min-height:24px;padding:1px 7px}
+  .overlay .deck svg{width:16px;height:16px}
+}
+/* 平板直式：影片在上、歌詞在中、控制列在下 */
+@media(min-width:761px) and (max-aspect-ratio:1/1){
+  .compact-bar .badge{display:none}
+  .overlay .stage-split,.overlay-panel:fullscreen .stage-split{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}
+  .overlay .stage-video{height:auto;justify-content:center}
+  .overlay .stage-video .yt-frame.yt-frame{width:min(calc(100vw - 42px),calc(46dvh*16/9))!important}
+  .overlay .stage-lyrics>.lyrics-wrap{grid-column:1;grid-row:2}
+  .overlay .stage-lyrics>.deck{grid-row:3}
+}
+/* 標題列上的等級小標 */
+.lvchip{flex:none;display:flex;align-items:center;gap:5px;font-weight:900;font-size:14px;color:var(--yellow);white-space:nowrap}
+.lvchip .bird{width:34px;height:34px;border-radius:9px}
+@media(max-width:760px){.lvchip{order:7;font-size:11.5px;gap:3px}.lvchip .bird{width:20px;height:20px;border-radius:5px}.compact-bar .vb-label{order:8}}
+@media(max-width:760px) and (orientation:portrait){.compact-bar .vb-label{display:none}}
+@media(max-width:400px){.compact-bar .badge{display:none}}
+@media(orientation:landscape) and (max-height:520px) and (min-width:560px){.lvchip .bird{width:26px;height:26px}}
+
+/* 類別標題的循環隨機鈕 */
+.rail-head .loop-btn{flex:none;margin-left:auto;display:flex;align-items:center;gap:5px;background:#111;color:var(--yellow);
+  border:2.5px solid var(--black);border-radius:999px;font-size:13px;font-weight:900;line-height:1.4;padding:2px 12px;min-height:0;white-space:nowrap}
+.rail-head .loop-btn svg,.cat-head .loop-btn svg{width:18px;height:18px;flex:none}
+.rail-head .loop-btn+.more-btn,.rail-head .loop-btn+.hint{margin-left:0}
+.cat-head .loop-btn{display:flex;align-items:center;gap:6px;background:#111;color:var(--yellow);border-color:#111;margin-left:auto}
+@media(max-width:760px){.rail-head .loop-btn{font-size:12px;padding:2px 9px}}
+@media(max-width:480px){.rail-head .loop-btn .lb{display:none}.rail-head .loop-btn{padding:2px 10px}.rail-head .hint,.rail-head .cnt{display:none}}
+
+/* ===== 等級系統（比照「練出台語好工夫」） ===== */
+.bird{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;background:var(--yellow-soft)}
+.lbar{height:14px;border:2.5px solid #111;border-radius:99px;background:#444;overflow:hidden}
+.lbar i{display:block;height:100%;background:var(--yellow);border-radius:9px;transition:width .45s}
+.lvc{display:flex;align-items:center;gap:14px;background:#2a2a2a;border:3px solid #555;border-radius:18px;padding:12px 16px;color:#fff;text-align:left}
+.lvc .bd{flex:none;width:clamp(92px,7.6vw,132px);border-radius:16px;overflow:hidden;border:3px solid var(--yellow);background:var(--yellow);color:#111;text-align:center;font-size:0}
+.lvc .bd b{font-size:clamp(17px,1.4vw,22px);line-height:1.35}
+.lvc .mn{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:7px}
+.lvc .lt{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline;justify-content:space-between}
+.lvc .lt b{font-size:clamp(19px,1.8vw,28px);white-space:nowrap}.lvc .lt span{font-weight:800;font-size:15px;color:#d8d8cc;white-space:nowrap}
+.lvc small{font-size:15px;color:#d8d8cc}.lvc small span{white-space:nowrap}
+.st4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;text-align:center;color:#fff}
+.st4 div{background:#2a2a2a;border-radius:12px;padding:8px 2px}
+.st4 b{display:block;font-size:clamp(21px,2.2vw,36px);line-height:1.2;color:var(--yellow);font-weight:900}
+.st4 span{font-size:14px;color:#ddd;white-space:nowrap}
+.home-head{display:flex;flex-wrap:wrap;align-items:center;gap:16px 28px}
+.home-title{flex:1 1 440px;min-width:0}
+.home-lv{flex:1 1 440px;min-width:0;max-width:720px;display:flex;flex-direction:column;gap:10px}
+.home-lv .lvc{width:100%;min-height:0;border-radius:18px;cursor:pointer;font-weight:inherit;line-height:1.5}
+.home-lv .lvc:hover{border-color:var(--yellow)}
+@media(min-width:961px){.home-head h1{font-size:clamp(36px,4.6vw,78px);white-space:nowrap}.home-tagline{font-size:clamp(15px,1.5vw,24px);white-space:nowrap}}
+@media(max-width:960px){.home-lv{max-width:none}}
+@media(max-width:480px){.lvc{gap:10px;padding:9px 10px}.lvc .bd{width:84px}.lvc small{font-size:13px}.lvc small .k{display:none}.lvc .lt span{font-size:13.5px}.st4{gap:5px}.st4 span{font-size:12.5px}}
+.lv-sheet{position:fixed;inset:0;z-index:95;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;padding:0 clamp(10px,1.6vw,26px) calc(30px + env(safe-area-inset-bottom,0px))}
+.lv-sheet[hidden]{display:none}
+.lv-top{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:10px;background:#111;color:var(--yellow);margin:0 calc(clamp(10px,1.6vw,26px)*-1) 16px;padding:8px clamp(10px,1.6vw,26px);border-bottom:4px solid var(--yellow)}
+.lv-top b{flex:1;font-size:clamp(20px,2.4vw,30px)}
+.lv-top .btn-close{background:var(--yellow);color:#111;border-color:var(--yellow);width:42px;height:42px;min-width:42px;min-height:42px}
+.lv-sheet h2{margin:24px 0 10px;font-size:clamp(20px,2vw,28px)}
+.lv-sheet .st4 div{background:#111}.lv-sheet .st4{margin-top:10px}.lv-sheet .lvc{background:#111;border-color:#111}
+.lvs{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:10px}
+.lvs>div{container-type:inline-size;border:2.5px solid #111;border-radius:14px;overflow:hidden;padding:0 0 8px;display:flex;flex-direction:column;align-items:center;text-align:center;background:#fff;line-height:1.4}
+.lvs>div:not(.ok):not(.now)>*{opacity:.6}
+.lvs .now{background:var(--yellow)}.lvs .bird{border-bottom:2.5px solid #111;margin-bottom:4px}
+.lvs b{font-size:clamp(17px,15cqw,30px)}.lvs span{font-weight:800;white-space:nowrap;font-size:clamp(14px,14cqw,24px)}.lvs small{font-size:clamp(13px,10cqw,18px)}
+@media(max-width:1199px){.lvs{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:640px){.lvs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.xpw{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
+.xpw div{background:#fff;border:2.5px solid #111;border-radius:14px;padding:8px 4px;text-align:center}
+.xpw b{display:block;font-size:clamp(22px,2.2vw,32px);line-height:1.3}.xpw span{font-weight:800;font-size:clamp(14px,1.2vw,18px);white-space:nowrap}
+@media(max-width:1000px){.xpw{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:640px){.xpw{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.lv-sheet .lnote{margin:12px 0 0;padding-left:1.3em;font-weight:700}
+.lv-sheet .row{display:flex;gap:10px;flex-wrap:wrap}.lv-sheet .row button{border-width:3px;min-height:48px;padding:9px 22px}
+.xp-pop{position:fixed;left:50%;top:calc(64px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:140;pointer-events:none;background:var(--yellow);color:#111;border:2.5px solid #111;border-radius:99px;padding:4px 16px;font-weight:900;font-size:18px;box-shadow:3px 3px 0 #111;white-space:nowrap;animation:xpp 1.8s ease-out forwards}
+@keyframes xpp{0%{opacity:0;margin-top:14px}15%,75%{opacity:1;margin-top:0}100%{opacity:0;margin-top:-14px}}
+.lv-toast{position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:141;width:min(560px,calc(100% - 28px));display:flex;align-items:center;gap:14px;text-align:left;background:#111;color:#fff;border:3px solid var(--yellow);border-radius:18px;padding:12px 18px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.lv-toast .bird{flex:none;width:clamp(70px,20vw,120px);border-radius:14px}
+.lv-toast b{display:block;font-size:19px;line-height:1.4;color:var(--yellow)}.lv-toast b span{white-space:nowrap}.lv-toast small{font-size:15px;color:#e8e8e0;font-weight:700}
+@media(max-height:460px){.lv-toast{padding:3px 12px;top:2px}.lv-toast .bird{width:46px}}
+@media(prefers-reduced-motion:reduce){.xp-pop{animation:none}}
+/* 導覽 14 格：電腦一列、手機兩列各 7 格 */
+.nav-in{grid-template-columns:repeat(14,minmax(0,1fr))}
+@media(max-width:760px){.nav-in{grid-template-columns:repeat(7,minmax(0,1fr));column-gap:4px}
+  .nav-in>*,.nav-in>:nth-child(-n+6){grid-column:auto;margin:0}}
+#btnHomeRandom,#btnFavRandom{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+#btnHomeRandom svg,#btnFavRandom svg{width:22px;height:22px;flex:none}
+@media(max-width:480px){.home-head h1{font-size:10vw;white-space:nowrap}}
+</style>
 </head>
 <body>
 
 <nav aria-label="主要導覽">
   <div class="nav-in" id="mainNav">
-    <a href="#homeView" class="on">首頁</a><a href="#top100" title="年輕人最愛 Top 100" aria-label="年輕人最愛 Top 100">熱門</a><a href="#anime" title="動漫神曲翻唱" aria-label="動漫神曲翻唱">動漫</a><a href="#band" title="台灣樂團" aria-label="台灣樂團">樂團</a><a href="#rail-rock" title="樂團搖滾" aria-label="樂團搖滾">搖滾</a><a href="#rail-hiphop" title="嘻哈派對" aria-label="嘻哈派對">嘻哈</a><a href="#rail-ballad" title="抒情金曲" aria-label="抒情金曲">抒情</a><a href="#rail-classic" title="經典必點" aria-label="經典必點">經典</a><a href="#favorites">最愛</a><button type="button" class="nav-icon" id="navHome" aria-label="回首頁" title="回首頁"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 8h-3v9h-4.5v-6h-3v6H6v-9H3z"/></svg></button><button type="button" class="nav-icon" id="navQr" aria-label="顯示本站 QR Code" title="QR Code"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h8v8H3zM5 5v4h4V5zM13 3h8v8h-8zM15 5v4h4V5zM3 13h8v8H3zM5 15v4h4v-4zM13 13h3v3h-3zM18 13h3v3h-3zM13 18h3v3h-3zM18 18h3v3h-3z"/></svg></button><button type="button" class="nav-icon" id="navFs" aria-label="全螢幕" title="全螢幕"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button type="button" class="nav-icon" id="thkb" title="下載學思達講義" aria-label="學思達講義：預覽與下載 PDF"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M12 3v12M7 10.5l5 5 5-5M4 16.5V20h16v-3.5"/></svg></button>
+    <a href="#homeView" class="on">首頁</a><a href="#top100" title="年輕人最愛 Top 100" aria-label="年輕人最愛 Top 100">熱門</a><a href="#anime" title="動漫神曲翻唱" aria-label="動漫神曲翻唱">動漫</a><a href="#band" title="台灣樂團" aria-label="台灣樂團">樂團</a><a href="#rail-rock" title="樂團搖滾" aria-label="樂團搖滾">搖滾</a><a href="#rail-hiphop" title="嘻哈派對" aria-label="嘻哈派對">嘻哈</a><a href="#rail-ballad" title="抒情金曲" aria-label="抒情金曲">抒情</a><a href="#rail-classic" title="經典必點" aria-label="經典必點">經典</a><a href="#favorites">最愛</a><a href="#level" id="navLv" title="我的等級">等級</a><button type="button" class="nav-icon" id="navHome" aria-label="回首頁" title="回首頁"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 8h-3v9h-4.5v-6h-3v6H6v-9H3z"/></svg></button><button type="button" class="nav-icon" id="navQr" aria-label="顯示本站 QR Code" title="QR Code"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h8v8H3zM5 5v4h4V5zM13 3h8v8h-8zM15 5v4h4V5zM3 13h8v8H3zM5 15v4h4v-4zM13 13h3v3h-3zM18 13h3v3h-3zM13 18h3v3h-3zM18 18h3v3h-3z"/></svg></button><button type="button" class="nav-icon" id="navFs" aria-label="全螢幕" title="全螢幕"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button type="button" class="nav-icon" id="thkb" title="下載學思達講義" aria-label="學思達講義：預覽與下載 PDF"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M12 3v12M7 10.5l5 5 5-5M4 16.5V20h16v-3.5"/></svg></button>
   </div>
 </nav>
 
@@ -1345,11 +1501,12 @@ button.genre-tag:focus-visible,button.genre-badge:focus-visible{
     <div class="home-title"><div class="home-sub">唱歌學台語</div>
     <h1>我欲推薦的<span class="y">台語歌</span></h1>
     <p class="home-tagline">從一首歌開始，聽懂台語、唱出台語。</p></div>
+    <div class="home-lv" id="lvHome"></div>
   </div>
 
   <div class="home-actions">
     <button type="button" id="btnHomeFav">♥ 我的最愛<span class="fav-count" id="favCount">0</span></button>
-    <button type="button" id="btnHomeRandom" class="primary">🔀 隨機播放</button>
+    <button type="button" id="btnHomeRandom" class="primary">🔀 循環隨機</button>
   </div>
 
   <form class="searchbar" id="searchForm">
@@ -1375,6 +1532,7 @@ button.genre-tag:focus-visible,button.genre-badge:focus-visible{
       <button type="button" class="genre-badge" id="stageGenre" aria-label="看音樂風格說明" title="點看風格說明"></button>
       <div class="stage-meta" id="stageMeta"></div>
       <span class="vb-label" id="videoBarLabel">▶ 官方MV</span>
+      <span class="lvchip" id="lvChip"></span>
       <div class="head-icons">
         <button type="button" class="vb-btn" id="btnFavToggle" aria-label="最愛這首歌" aria-pressed="false" title="我的最愛">♡</button>
         <button type="button" class="vb-btn" id="btnRandomSong" aria-label="隨機換一首" title="隨機播放"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 18h4l10-12h4"/><path d="m18 4 2 2-2 2"/><path d="M2 6h4l2.5 3"/><path d="m13.5 15 2.5 3h4"/><path d="m18 16 2 2-2 2"/></svg></button>
@@ -1407,12 +1565,15 @@ button.genre-tag:focus-visible,button.genre-badge:focus-visible{
             </svg>
           </button>
         </div>
+        <div class="deck">
         <div class="progress-row"><span id="timeNow">0:00</span><div class="progress" id="progressBar" role="slider" aria-label="播放進度" tabindex="0"><i id="progressFill"></i></div><span id="passInfo"></span><span id="timeTotal">0:00</span></div>
         <div class="controls">
           <button class="primary" id="btnPlay">▶ 播放</button>
-          <button id="btnRestart">↺ 重唱</button>
-          <button id="btnNext">⏭ 切歌</button>
-          <button id="btnPractice" aria-pressed="false">🎓 練習</button>
+          <button id="btnRestart" class="ic" aria-label="重唱" title="重唱"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v6h6M4.500 10A8.300 8.300 0 1 1 4 14"/></svg><span class="lb">重唱</span></button>
+          <button id="btnPrev" class="ic" aria-label="上一首" title="上一首"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 4h3v16H5zM20 4v16L9 12z"/></svg><span class="lb">上一首</span></button>
+          <button id="btnNext" class="ic" aria-label="下一首" title="下一首"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 4h3v16h-3zM4 4l11 8L4 20z"/></svg><span class="lb">下一首</span></button>
+          <button id="btnLoop" class="ic" aria-label="循環隨機播放" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2.500l4 4-4 4M3 11.500V10a3.500 3.500 0 0 1 3.500-3.500H21M7 21.500l-4-4 4-4M21 12.500V14a3.500 3.500 0 0 1-3.500 3.500H3"/></svg><span class="lb">循環</span></button>
+          <button id="btnPractice" class="ic" aria-pressed="false" aria-label="練習模式" title="練習模式"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4L1.500 9 12 14l10.500-5zM6 11.500V17c3.500 2.500 8.500 2.500 12 0v-5.500M22.500 9v6"/></svg><span class="lb">練習</span></button>
           <span class="ctl-label">字幕</span>
           <span class="stepper" role="group" aria-label="字幕顯示">
             <button data-sub="both" class="on">雙行</button>
@@ -1441,6 +1602,7 @@ button.genre-tag:focus-visible,button.genre-badge:focus-visible{
           <span class="ctl-label" id="loopInfo"></span>
         </div>
         <div class="stage-hintbox" id="stageHint" hidden></div>
+        </div>
       </div>
     </div>
   </div>
@@ -1462,7 +1624,7 @@ button.genre-tag:focus-visible,button.genre-badge:focus-visible{
     <div id="queueList"><p class="empty">還沒加入最愛，點歌曲卡右上角的「♡」加入。</p></div>
     <div class="controls">
       <button id="btnPlayQueue" class="primary">▶ 從第一首唱</button>
-      <button id="btnFavRandom">🔀 隨機播放</button>
+      <button id="btnFavRandom">🔀 循環隨機</button>
       <button id="btnClearQueue" class="ghost">清空</button>
     </div>
   </section>
@@ -1508,11 +1670,12 @@ button.genre-tag:focus-visible,button.genre-badge:focus-visible{
         </ul>
       </li>
       <li>我的最愛：本次開啟保存</li>
+      <li>等級：唱歌累積 XP，進度只存在這個瀏覽器</li>
       <li>字型：<a href="https://tauhu.tw/ji-hing/" target="_blank" rel="noopener">Tauhu Oo 豆腐烏</a>（子集分片載入，台羅聲調與台語漢字完整顯示）</li>
     </ul>
     <div class="ft-bottom">
       <span class="visit-badge" id="visitBadge">觸擊人次 <b>…</b></span>
-      <span class="visit-badge ft-updated">網頁更新：115/12/30/10時</span>
+      <span class="visit-badge ft-updated">網頁更新：115/12/30/21時</span>
       <p class="ft-copy">© 2026 詹宗龍（臺中明道中學）</p>
     </div>
   </footer>
@@ -1538,6 +1701,7 @@ button.genre-tag:focus-visible,button.genre-badge:focus-visible{
   </div>
 </div>
 
+<div class="lv-sheet" id="lvSheet" hidden role="dialog" aria-modal="true" aria-label="我的等級"><div class="lv-top"><b>我的等級</b><button type="button" class="btn-close" id="btnLvClose" aria-label="關閉" title="關閉"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div><div id="lvBody"></div></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -2345,7 +2509,7 @@ function createPlayer(id,autoplay,beat){
       onStateChange:e=>onPlayerState(e.data),
       onError:()=>{
         playing=false; paused=false; updatePlayBtn(); renderYtFacade();
-        toast("這支影片無法嵌入，請按 ↗ 原影片觀看");
+        toast("這支影片無法嵌入，請按 ↗ 原影片觀看"); onSongFail();
       }
     }
   });
@@ -2776,7 +2940,7 @@ let GROUP_LYRICS=null, groupLyricsPromise=null;
 function loadGroupLyrics(){
   if(GROUP_LYRICS) return Promise.resolve(GROUP_LYRICS);
   if(!groupLyricsPromise){
-    groupLyricsPromise=fetch("assets/lyrics-group.json?v=12302145")
+    groupLyricsPromise=fetch("assets/lyrics-group.json?v=12302158")
       .then(r=>{if(!r.ok)throw new Error(r.status);return r.json();})
       .then(j=>{GROUP_LYRICS=j.lyrics||{};return GROUP_LYRICS;})
       .catch(()=>{GROUP_LYRICS={};return GROUP_LYRICS;});
@@ -2792,7 +2956,7 @@ let SYNC_BAKED=null, syncBakedPromise=null;
 function loadSyncBaked(){
   if(SYNC_BAKED) return Promise.resolve(SYNC_BAKED);
   if(!syncBakedPromise){
-    syncBakedPromise=fetch("assets/lyrics-sync.json?v=12302145")
+    syncBakedPromise=fetch("assets/lyrics-sync.json?v=12302158")
       .then(r=>{if(!r.ok)throw new Error(r.status);return r.json();})
       .then(j=>{SYNC_BAKED=j.songs||{};return SYNC_BAKED;})
       .catch(()=>{SYNC_BAKED={};return SYNC_BAKED;});
@@ -3595,6 +3759,7 @@ function renderTop100(q){
     sec.querySelector("h2").textContent=name;
     sec.querySelector(".cnt").textContent=items.length+" 首";
     const head=sec.querySelector(".rail-head");
+    head.append(loopBtn(name,items,type));
     if(!key&&items.length>10){
       const more=document.createElement("button");
       more.type="button"; more.className="more-btn";
@@ -3607,7 +3772,7 @@ function renderTop100(q){
       head.append(hint);
     }
     const rail=sec.querySelector(".rail");
-    shown.forEach(x=>rail.append(makeCard(x,x._type||type)));
+    shown.forEach(x=>rail.append(qCard(makeCard(x,x._type||type),name,items,x,type)));
     const page=()=>Math.max(280,rail.clientWidth*0.9);
     sec.querySelector(".rail-arrow.left").onclick=()=>
       rail.scrollBy({left:-page(),behavior:"smooth"});
@@ -3628,8 +3793,10 @@ function openCategoryEntry(name,items,type){
   if(!catOpen) catScrollY=window.scrollY;
   $("catTitle").textContent=name;
   $("catCnt").textContent=items.length+" 首";
+  document.querySelectorAll(".cat-head .loop-btn").forEach(b=>b.remove());
+  if(items.length) document.querySelector(".cat-head").append(loopBtn(name,items,type));
   const grid=$("catGrid"); grid.innerHTML="";
-  if(items.length) items.forEach(x=>grid.append(makeCard(x,x._type||type)));
+  if(items.length) items.forEach(x=>grid.append(qCard(makeCard(x,x._type||type),name,items,x,type)));
   else grid.innerHTML='<p class="empty">這類暫無歌曲。</p>';
   $("homeView").hidden=true; $("homeView2").hidden=true;
   $("catView").hidden=false; catOpen=true;
@@ -4011,6 +4178,303 @@ $("searchInput").oninput=e=>{
   searchTimer=setTimeout(()=>renderTop100(e.target.value),250);
 };
 
+/*plus-start*/
+/* ============ v5：項目循環隨機、汽車上下首、等級系統（tools/plus/plus.js） ============ */
+const SHUF_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2.5l4 4-4 4M3 11.500V10a3.500 3.500 0 0 1 3.500-3.500H21M7 21.500l-4-4 4-4M21 12.500V14a3.500 3.500 0 0 1-3.500 3.500H3"/></svg>';
+/* 播放鈕：圖示＋文字，手機只留圖示 */
+updatePlayBtn=function(){
+  const t=playing?"暫停":(paused?"繼續":"播放"), b=$("btnPlay");
+  if(b.dataset.t===t) return; b.dataset.t=t; b.title=t; b.setAttribute("aria-label",t);
+  b.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="'+(playing?"M6 4h4v16H6zM14 4h4v16h-4z":"M6 3l15 9-15 9z")+'"/></svg><span class="lb">'+t+"</span>";
+};
+$("btnPlay").classList.add("ic"); updatePlayBtn();
+/* ---- 播放佇列：從哪個項目點的歌，上一首／下一首就在那個項目裡走 ---- */
+const Q={name:"",items:[],order:[],pos:-1};
+let loopOn=false, loopFails=0, endTimer=null;
+const qId=x=>x?(x.ytId||x.title):"";
+function qAll(){
+  return [
+    ...TOP100.map((x,i)=>({_type:"top",rank:i+1,title:x[0],singer:x[1],tag:x[3],ytId:x[4]||"",ytLabel:x[5]||"",music:musicOf(x[0],x[2],x[3])})),
+    ...ANIME.map(x=>({_type:"anime",title:x[0],singer:x[1],anime:x[2],ytId:x[3],ytLabel:x[4],music:musicOf(x[0],"anime",x[2])})),
+    ...BAND.map(x=>({_type:"band",title:x[0],singer:x[1],note:x[2],ytId:x[3],ytLabel:x[4],music:musicOf(x[0],"band",x[2])})),
+    ...EXTRA.map(x=>({_type:"extra",title:x[0],singer:x[1],cat:x[2],ytId:x[3],ytLabel:x[4],music:x[5],code:x[6]}))
+  ];
+}
+function qShuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function qSet(name,items,type){
+  const seen=new Set();
+  Q.name=name;
+  Q.items=items.map(x=>x._type||x.kind?x:Object.assign({_type:type},x))
+    .filter(x=>x.ytId&&!seen.has(x.ytId)&&seen.add(x.ytId));
+  Q.order=Q.items.slice(); Q.pos=-1;
+}
+function qArrange(cur){ /* cur 放第一（隨機）或停在原位（照順序） */
+  const c=Q.items.find(x=>qId(x)===qId(cur));
+  if(loopOn){Q.order=(c?[c]:[]).concat(qShuffle(Q.items.filter(x=>x!==c)));Q.pos=c?0:-1;}
+  else{Q.order=Q.items.slice();Q.pos=c?Q.order.indexOf(c):-1;}
+}
+function qPlay(x){
+  const t=x._type||x.kind;
+  if(t==="anime") animePlay(x);
+  else if(t==="band") bandPlay(x);
+  else if(t==="extra") extraPlay(x);
+  else if(t==="top") topPlay(x.rank,x.title,x.singer,x.tag,x.ytId,x.ytLabel,x.music);
+  else playFavoriteItem(x);
+}
+function qFrom(name,items,type,x){qSet(name,items,type);qArrange(x);qPlay(Q.items.find(y=>qId(y)===qId(x))||x);paintLoop();}
+function qStep(d){
+  clearTimeout(endTimer);
+  if(!Q.items.length){qSet("全站歌曲",qAll());qArrange({ytId:current&&current.yt?current.yt.id:""});}
+  const n=Q.order.length, last=Q.order[Q.pos];
+  Q.pos+=d;
+  if(Q.pos>=n){ /* 整個項目播完一輪：重新洗牌再來，不讓同一首連播 */
+    if(loopOn){Q.order=qShuffle(Q.items);if(n>1&&Q.order[0]===last)Q.order.push(Q.order.shift());}
+    Q.pos=0;
+  }
+  if(Q.pos<0) Q.pos=n-1;
+  qPlay(Q.order[Q.pos]);
+}
+function loopStart(name,items,type){
+  if(!items.length){toast("這類暫無歌曲");return;}
+  qSet(name,items,type); loopOn=true; loopFails=0; qArrange(null); qStep(1); paintLoop();
+  toast("循環隨機播放：「"+name+"」"+Q.items.length+" 首");
+}
+function setLoop(on){
+  if(!Q.items.length) qSet("全站歌曲",qAll());
+  loopOn=on; loopFails=0; qArrange({ytId:current&&current.yt?current.yt.id:""}); paintLoop();
+  toast(on?"循環隨機播放：「"+Q.name+"」"+Q.items.length+" 首":"已關閉循環，唱完這首就停");
+}
+function paintLoop(){
+  const b=$("btnLoop"); if(!b) return;
+  b.setAttribute("aria-pressed",loopOn);
+  b.title=(loopOn?"循環隨機播放中":"循環隨機播放")+(Q.name?"："+Q.name:"");
+}
+function loopBtn(name,items,type){
+  const b=document.createElement("button"); b.type="button"; b.className="loop-btn";
+  b.innerHTML=SHUF_SVG+'<span class="lb">循環隨機</span>';
+  b.title="循環隨機播放「"+name+"」"; b.setAttribute("aria-label",b.title);
+  b.onclick=()=>loopStart(name,items,type);
+  return b;
+}
+function qCard(card,name,items,x,type){card.querySelector(".thumb").onclick=()=>qFrom(name,items,type,x);return card;}
+$("btnLoop").onclick=()=>setLoop(!loopOn);
+$("btnPrev").onclick=()=>qStep(-1);
+$("btnNext").onclick=()=>qStep(1);
+$("btnRandomSong").onclick=()=>{ /* 循環中＝同一項目換一首；平常＝全站隨機換一首 */
+  if(loopOn&&Q.items.length) qStep(1); else playRandomSong();
+};
+$("btnHomeRandom").onclick=()=>loopStart("全站歌曲",qAll());
+["btnHomeRandom","btnFavRandom"].forEach(i=>{$(i).innerHTML=SHUF_SVG+"循環隨機";});
+$("btnFavRandom").onclick=()=>{
+  if(!favorites.size){toast("還沒加入最愛，先點歌曲卡的「♡」");return;}
+  loopStart("我的最愛",[...favorites.values()]);
+};
+$("btnPlayQueue").onclick=()=>{
+  const a=[...favorites.values()];
+  if(a.length) qFrom("我的最愛",a,"",a[0]); else toast("還沒加入最愛");
+};
+playRandomSong=function(){
+  qSet("全站歌曲",qAll()); qArrange(null);
+  const cur=current&&current.yt?current.yt.id:"", pool=Q.items.filter(x=>x.ytId!==cur);
+  const x=pool[Math.floor(Math.random()*pool.length)];
+  qArrange(x); toast("隨機播放：《"+x.title+"》"); qPlay(x); paintLoop();
+};
+onSongEnd=function(){
+  playing=false; paused=false; finished=true; loopRange=null;
+  updatePlayBtn(); renderStage(timeline.total); quiet(false);
+  $("passInfo").textContent="唱完囉，拍拍手！";
+  clearTimeout(endTimer);
+  if(loopOn&&Q.items.length){
+    endTimer=setTimeout(()=>{if(!playing&&finished&&overlayOpen)qStep(1);},1200);
+    return;
+  }
+  const nxt=nextFavoriteItem();
+  if(nxt){
+    toast("下一首最愛："+nxt.title);
+    endTimer=setTimeout(()=>{if(!playing&&finished&&overlayOpen)playFavoriteItem(nxt);},1800);
+  }
+};
+function onSongFail(){ /* 循環中遇到不能播的影片就跳下一首，連續 5 首才停 */
+  if(!loopOn||!overlayOpen||++loopFails>5) return;
+  clearTimeout(endTimer); endTimer=setTimeout(()=>{if(!playing&&overlayOpen)qStep(1);},1500);
+}
+
+/* ---- 汽車方向盤、藍牙耳機、鍵盤多媒體鍵：上一首／下一首／播放暫停 ----
+   影片在 YouTube 的框裡，瀏覽器會把按鍵交給「正在出聲的那個框」，本頁收不到；
+   所以本頁同時循環播一段完全無聲的音檔，按鍵才會送到這裡。 */
+let quietEl=null, quietOff=false, quietAt=0, wantPause=false, keyAt=0;
+function quietSrc(){
+  const n=8000*10, b=new Uint8Array(44+n).fill(128), v=new DataView(b.buffer);
+  const s=(o,t)=>[...t].forEach((c,i)=>{b[o+i]=c.charCodeAt(0);});
+  s(0,"RIFF");v.setUint32(4,36+n,true);s(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+  v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);s(36,"data");v.setUint32(40,n,true);
+  return URL.createObjectURL(new Blob([b],{type:"audio/wav"}));
+}
+function quiet(on){
+  if(!("mediaSession" in navigator)) return;
+  try{
+    if(on&&!quietOff){
+      if(!quietEl){quietEl=new Audio(quietSrc());quietEl.loop=true;}
+      if(quietEl.paused){quietAt=performance.now();const p=quietEl.play();if(p)p.catch(()=>{});}
+    }else if(quietEl) quietEl.pause();
+    navigator.mediaSession.playbackState=on?"playing":(overlayOpen?"paused":"none");
+  }catch(e){}
+}
+function mediaInfo(){
+  if(!("mediaSession" in navigator)||!current||!current.yt) return;
+  try{
+    navigator.mediaSession.metadata=new MediaMetadata({title:current.title,artist:current.singer||"",
+      album:Q.name||"我欲推薦的台語歌",artwork:[{src:ytThumbUrl(current.yt.id,"hqdefault"),sizes:"480x360",type:"image/jpeg"}]});
+  }catch(e){}
+}
+function mediaKey(k){
+  if(!overlayOpen) return;
+  const now=performance.now(); if(now-keyAt<500) return; keyAt=now; /* 同一次按鍵可能送兩次 */
+  if(k==="next") qStep(1);
+  else if(k==="prev") qStep(-1);
+  else if(k==="play"){if(!playing)togglePlay();}
+  else if(k==="pause"){if(playing)pause();}
+  else togglePlay();
+}
+if("mediaSession" in navigator)
+  [["nexttrack","next"],["previoustrack","prev"],["play","play"],["pause","pause"],["stop","pause"]].forEach(([a,k])=>{
+    try{navigator.mediaSession.setActionHandler(a,()=>mediaKey(k));}catch(e){}
+  });
+document.addEventListener("keydown",e=>{
+  const k={MediaTrackNext:"next",MediaTrackPrevious:"prev",MediaPlayPause:"toggle",MediaPlay:"play",MediaPause:"pause"}[e.key];
+  if(k&&overlayOpen){e.preventDefault();mediaKey(k);}
+});
+const _pause=pause;
+pause=function(){wantPause=true;setTimeout(()=>{wantPause=false;},1500);_pause();quiet(false);};
+const _state=onPlayerState;
+onPlayerState=function(s){
+  _state(s);
+  if(s===1){loopFails=0;clearTimeout(endTimer);mediaInfo();quiet(true);}
+  else if(s===2){
+    /* 少數手機同時只准一個聲音：無聲音檔一播就把影片停掉時，關掉它、讓歌繼續 */
+    if(!wantPause&&quietEl&&!quietEl.paused&&performance.now()-quietAt<1500){
+      quietOff=true; quiet(false); try{player.playVideo();}catch(e){} return;
+    }
+    quiet(false);
+  }
+};
+const _close=closeOverlay;
+closeOverlay=function(){clearTimeout(endTimer);_close();quiet(false);};
+
+/* ---- 等級系統：做法比照「練出台語好工夫」，進度只存這個瀏覽器 ---- */
+const LVKEY="taigi-songs-1";
+const LV=["哼歌新手","浴室歌手","跟唱學徒","歌詞新兵","節拍小將","副歌能手","點歌見習生","包廂歌友","夜市歌手","街頭藝人","校園歌手","搖滾樂手","樂團主唱","歌唱選手","駐唱歌手","廣播歌手","電視歌星","金曲歌手","巡迴巨星","台語歌神"];
+function lvBlank(){return {xp:0,lv:1,last:"",streak:0,days:{},paid:{}};}
+function lvMerge(o){const b=lvBlank();if(o&&typeof o==="object")Object.keys(b).forEach(k=>{if(o[k]!=null&&typeof o[k]===typeof b[k])b[k]=o[k];});return b;}
+let lvS=lvBlank();
+try{lvS=lvMerge(JSON.parse(localStorage.getItem(LVKEY)||"{}"));}catch(e){}
+function lvSave(){try{localStorage.setItem(LVKEY,JSON.stringify(lvS));}catch(e){}}
+function lvDay(n){const d=new Date();d.setDate(d.getDate()+(n||0));return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);}
+function lvToday(){const t=lvS.days[lvDay()]||{};return {xp:t.xp||0,s:t.s||[]};}
+function lvStreak(){return lvS.last===lvDay()||lvS.last===lvDay(-1)?lvS.streak:0;}
+/* 門檻：Lv.2～5 固定 100／300／600／1,000，之後逐級增加；全站 500 首都唱過一遍約到最高級（每首 22 XP） */
+const LVTOTAL=qAll().filter((x,i,a)=>x.ytId&&a.findIndex(y=>y.ytId===x.ytId)===i).length*22;
+function need(l){return l<=5?[0,0,100,300,600,1000][l]:Math.round(1000*Math.pow(LVTOTAL/1000,(l-5)/15)/100)*100;}
+function level(){let l=1;while(l<20&&lvS.xp>=need(l+1))l++;if(l>lvS.lv)lvS.lv=l;return Math.max(l,lvS.lv);}
+const num=n=>n.toLocaleString("en-US");
+function bird(l,lazy){return '<img class="bird"'+(lazy?' loading="lazy"':'')+' alt="" width="320" height="320" src="assets/bird/'+l+'.webp">';}
+function lvHost(){return document.fullscreenElement||document.body;}
+function addXp(n){
+  const a=level(), d=lvDay(), t=lvToday();
+  lvS.xp+=n; t.xp+=n; lvS.days[d]=t;
+  if(lvS.last!==d){lvS.streak=lvS.last===lvDay(-1)?lvS.streak+1:1;lvS.last=d;}
+  const b=level(); lvSave(); paintLv();
+  document.querySelectorAll(".xp-pop").forEach(e=>e.remove());
+  const p=document.createElement("div");p.className="xp-pop";p.setAttribute("role","status");p.textContent="+"+n+" XP";
+  lvHost().append(p);setTimeout(()=>p.remove(),1850);
+  if(b>a) lvUp(b);
+}
+function gain(n,key){if(lvS.paid[key])return;lvS.paid[key]=1;addXp(n);} /* 同一項只計一次 */
+function lvUp(l){
+  document.querySelectorAll(".lv-toast,.xp-pop").forEach(e=>e.remove());
+  const t=document.createElement("button");t.type="button";t.className="lv-toast";t.setAttribute("role","status");
+  t.innerHTML=bird(l)+"<span><b><span>升級了！</span><span>Lv."+l+"「"+LV[l-1]+"」</span></b><small>"+(l<20?"下一級：「"+LV[l]+"」":"已達最高級，XP 繼續累計")+"</small></span>";
+  t.onclick=()=>t.remove();lvHost().append(t);setTimeout(()=>t.remove(),4200);
+}
+function lvCard(tag){
+  const l=level(),a=need(l),b=l<20?need(l+1):0,x=Math.max(0,lvS.xp-a),w=l<20?Math.min(100,x/(b-a)*100):100;
+  return "<"+tag+' class="lvc"'+(tag==="button"?' type="button" aria-label="看我的等級"':"")+'><span class="bd">'+bird(l)+"<b>Lv."+l+'</b></span><span class="mn"><span class="lt"><b>'+LV[l-1]+"</b><span>累計 "+num(lvS.xp)+' XP</span></span><span class="lbar"><i style="width:'+w+'%"></i></span><small>'+
+    (l<20?"<span>距離 Lv."+(l+1)+"「"+LV[l]+"」</span> <span>還差 "+num(Math.max(0,b-lvS.xp))+' XP</span> <span class="k">（本級 '+num(x)+" / "+num(b-a)+"）</span>":"<span>已達最高級</span> <span>XP 繼續累計</span>")+"</small></span></"+tag+">";
+}
+function lvStats(){
+  const t=lvToday(),all=Object.keys(lvS.paid).filter(k=>k[0]==="s").length;
+  return '<div class="st4"><div><b>'+lvStreak()+"</b><span>連續天數</span></div><div><b>"+num(t.xp)+"</b><span>今日 XP</span></div><div><b>"+t.s.length+"</b><span>今日唱完</span></div><div><b>"+all+"</b><span>唱過的歌</span></div></div>";
+}
+let lvOpen=false;
+function paintLv(){
+  $("lvHome").innerHTML=lvCard("button")+lvStats();
+  $("lvHome").querySelector(".lvc").onclick=openLv;
+  const l=level();
+  $("lvChip").innerHTML=bird(l)+"Lv."+l; $("lvChip").title=LV[l-1]+"，累計 "+num(lvS.xp)+" XP";
+  if(lvOpen) renderLv();
+}
+function renderLv(){
+  const me=level();
+  $("lvBody").innerHTML=lvCard("div")+lvStats()+'<h2>二十級總覽</h2><div class="lvs">'+LV.map((x,i)=>{const l=i+1;
+      return '<div class="'+(l===me?"now":l<me?"ok":"")+'">'+bird(l,1)+"<b>Lv."+l+"</b><span>"+x+"</span><small>"+num(need(l))+" XP</small></div>";}).join("")+
+    '</div><h2>怎麼得到 XP</h2><div class="xpw">'+[["10","唱完一首"],["10","第一次唱這首"],["2","新歌聽 30 秒"],["2","重播一句練習"],["1","點歌詞跳播"],["1","加入最愛"],["1","看風格說明"]]
+      .map(x=>"<div><b>+"+x[0]+"</b><span>"+x[1]+"</span></div>").join("")+
+    '</div><ul class="lnote"><li>影片實際播過八成就算唱完，快轉跳過的不算。</li><li>同一首歌每天只計一次「唱完一首」，其他項目每首只計一次。</li></ul>'+
+    '<h2>進度備份</h2><p>進度只存在這個瀏覽器。換手機或電腦時，先下載，再到新裝置匯入。</p><div class="row"><button type="button" class="primary" id="lvExp">下載進度</button><button type="button" id="lvImp">匯入進度</button><input type="file" id="lvFile" accept=".json,application/json" hidden></div>';
+  $("lvExp").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(lvS)],{type:"application/json"}));
+    a.download="台語歌等級_進度_"+lvDay()+".json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);};
+  $("lvImp").onclick=()=>$("lvFile").click();
+  $("lvFile").onchange=e=>{const f=e.target.files[0];if(!f)return;
+    f.text().then(t=>{const o=JSON.parse(t);if(!o||typeof o.xp!=="number"||typeof o.paid!=="object")throw 0;lvS=lvMerge(o);lvSave();paintLv();toast("進度已匯入");})
+      .catch(()=>toast("這不是台語歌的進度檔"));};
+}
+function openLv(){
+  if(lvOpen) return;
+  if(overlayOpen) closeOverlay();
+  lvOpen=true; renderLv(); $("lvSheet").hidden=false; $("lvSheet").scrollTop=0;
+  document.body.classList.add("overlay-open");
+  try{history.pushState({lv:true},"","#level");}catch(e){}
+  $("btnLvClose").focus({preventScroll:true});
+}
+function shutLv(){lvOpen=false;$("lvSheet").hidden=true;document.body.classList.remove("overlay-open");}
+function closeLv(){if(history.state&&history.state.lv)history.back();else shutLv();}
+$("btnLvClose").onclick=closeLv;
+window.addEventListener("popstate",e=>{if(lvOpen){e.stopImmediatePropagation();shutLv();}},true);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&lvOpen)closeLv();});
+
+/* 實際播過的秒數（拖曳跳過的不算） */
+let heard=new Set(), heardId="", heardT=-1, heardAt=0;
+setInterval(()=>{
+  const id=current&&current.yt?current.yt.id:"";
+  if(id!==heardId){heard=new Set();heardId=id;heardT=-1;}
+  if(!id||!overlayOpen||!playing||ytLoadedId!==id||!player||!player.getCurrentTime){heardT=-1;return;}
+  let t=0;try{t=player.getCurrentTime()||0;}catch(e){return;}
+  const now=performance.now(), gap=t-heardT;
+  if(heardT>=0&&gap>0&&gap<=(now-heardAt)/1000*Math.max(1,speedFactor)+1.5)
+    for(let s=Math.floor(heardT);s<Math.floor(t);s++) heard.add(s);
+  heardT=t; heardAt=now;
+  if(heard.size>=30) gain(2,"h"+id);
+  if(durationSec>0&&heard.size>=durationSec*.8){
+    const d=lvToday();
+    if(!d.s.includes(id)){
+      d.s.push(id); lvS.days[lvDay()]=d;
+      const first=!lvS.paid["s"+id]; lvS.paid["s"+id]=1;
+      addXp(first?20:10);
+    }
+  }
+},1000);
+const _fav=toggleFavorite;
+toggleFavorite=function(item){_fav(item);if(favorites.has(favKeyOf(item)))gain(1,"f"+favKeyOf(item));};
+const _seek=seekToLine;
+seekToLine=function(i,a){_seek(i,a);if(a&&current&&current.yt)gain(1,"l"+current.yt.id);};
+const _loopLine=loopCurrentLine;
+loopCurrentLine=function(){_loopLine();if(current&&current.yt)gain(2,"p"+current.yt.id);};
+$("btnLoopLine").onclick=()=>loopCurrentLine();
+const _genre=openGenreInfo;
+openGenreInfo=function(k){_genre(k);gain(1,"g"+k);};
+paintLv();
+
+/*plus-end*/
 /* ============ 啟動 ============ */
 renderTop100(); /* 首屏只渲染各類前 10 張；台羅詞典／歌詞檔／3 萬首目錄都點歌才載 */
 loadSong(builtinSong(SONGS[0]),false);
@@ -4022,6 +4486,7 @@ function goNavTarget(href){
   if(t)t.scrollIntoView({behavior:"smooth",block:"start"});
 }
 document.querySelectorAll("#mainNav a").forEach(a=>a.onclick=e=>{
+  if(a.id==="navLv"){e.preventDefault();openLv();return;}
   document.querySelectorAll("#mainNav a").forEach(x=>x.classList.toggle("on",x===a));
   if(overlayOpen||catOpen){
     e.preventDefault();
