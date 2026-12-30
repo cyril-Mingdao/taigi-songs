@@ -1653,7 +1653,7 @@ body.overlay-open .toast{bottom:auto;top:calc(70px + env(safe-area-inset-top,0px
         </ul>
       </li>
       <li>每兩週更新納入、舊歌不剔除</li>
-      <li>官方 MV・歌詞跟播：483 首依歌聲逐句校準、6 首依字幕時間、11 首約略跟播，可微調同步</li>
+      <li>官方 MV・歌詞跟播：490 首依歌聲逐句校準、5 首依字幕時間、5 首約略跟播，可微調同步</li>
       <li>歌詞：全站 500 首全數社團有正字歌詞，完全引用（漢字＋台羅照貼文原樣），逐首附原貼文連結</li>
       <li>經典必點核對好樂迪／錢櫃台語點播與經典金曲；流行熱門納入 KKBOX／點播現行熱門，皆以社團正字歌詞為準</li>
       <li>正字歌詞：<a href="https://docs.google.com/spreadsheets/u/1/d/1Ymv6n10Gp4kQHA8ewqCYCbgd01J9aTSjnYMHsErDQj4/htmlview#gid=0" target="_blank" rel="noopener">歌單試算表（30,300 首）</a>→<a href="https://www.facebook.com/groups/922800454445724/" target="_blank" rel="noopener">正字歌詞社團</a></li>
@@ -1856,7 +1856,7 @@ const TOP100=[
 ["你講的話", "江蕙", "classic", "KKBOX 台語週榜 #2（2026/09）", "16PEvBa_LXw", "官方音檔影片"],
 ["落雨聲", "江蕙", "classic", "KTV 經典必點 · 跨世代傳唱", "bV9o1UGVooQ", "官方音檔影片"],
 ["對我祝福", "許富凱", "pop", "KKBOX 年度新歌榜亮眼", "jnjQ8-ggs_o", "官方MV"],
-["巷仔內的台南", "李竺芯", "pop", "金曲歌后 · 府城巷弄主題曲", "kgXd7klTLYI", "官方音檔影片"],
+["巷仔內的台南", "李竺芯", "pop", "金曲歌后 · 府城巷弄主題曲", "JEPqsxagpyk", "官方音檔影片"],
 ["足芳足芳", "李竺芯", "pop", "金曲年度歌曲入圍 · 《Suí 水》", "-fdtRgantgo", "官方MV"],
 ["做夥", "羅志祥", "pop", "KTV 點播新寵 · KKBOX 台語週榜入榜", "0syeyyTBDOU", "官方MV"],
 ["雲中月圓", "王識賢、孫淑媚", "classic", "好樂迪台語 #4 · 對唱不敗金曲", "ns_ju2JWyhw", "官方MV"],
@@ -2940,7 +2940,7 @@ let GROUP_LYRICS=null, groupLyricsPromise=null;
 function loadGroupLyrics(){
   if(GROUP_LYRICS) return Promise.resolve(GROUP_LYRICS);
   if(!groupLyricsPromise){
-    groupLyricsPromise=fetch("assets/lyrics-group.json?v=12310304")
+    groupLyricsPromise=fetch("assets/lyrics-group.json?v=12310317")
       .then(r=>{if(!r.ok)throw new Error(r.status);return r.json();})
       .then(j=>{GROUP_LYRICS=j.lyrics||{};return GROUP_LYRICS;})
       .catch(()=>{GROUP_LYRICS={};return GROUP_LYRICS;});
@@ -2956,7 +2956,7 @@ let SYNC_BAKED=null, syncBakedPromise=null;
 function loadSyncBaked(){
   if(SYNC_BAKED) return Promise.resolve(SYNC_BAKED);
   if(!syncBakedPromise){
-    syncBakedPromise=fetch("assets/lyrics-sync.json?v=12310304")
+    syncBakedPromise=fetch("assets/lyrics-sync.json?v=12310317")
       .then(r=>{if(!r.ok)throw new Error(r.status);return r.json();})
       .then(j=>{SYNC_BAKED=j.songs||{};return SYNC_BAKED;})
       .catch(()=>{SYNC_BAKED={};return SYNC_BAKED;});
