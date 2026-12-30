@@ -940,12 +940,11 @@ img,iframe,video,svg{max-width:100%}
    同步列／說明框擠到只剩一行高，絕對定位的黃色帶（固定位置）
    就溢出框外、卡在進度條與暫停鈕上方。修法：
    1. 歌詞框 overflow:hidden，黃色帶永遠被框裁切、只在框內；
-   2. 全螢幕收起同步列與說明框（校準回一般模式再做），空間全給歌詞；
+   2. 同步列與來源列全螢幕照樣出現（2026-12-30 使用者明示，見文末
+      「全螢幕也要同步列＋來源列」），高度從歌詞框與影片扣；
    3. 全螢幕歌詞框給最小高度，不再被擠扁；橫式矮螢幕再壓縮標題列與
       控制列（只留播放／重唱／切歌），讓黃色帶完整落在框內。 */
 .lyrics-wrap{overflow:hidden}
-.overlay-panel:fullscreen .sync-bar,
-.overlay-panel:fullscreen .stage-hintbox{display:none}
 .overlay-panel:fullscreen .lyrics-wrap{flex:1 1 auto;min-height:200px}
 .overlay-panel:fullscreen .stage-lyrics .lyrics{flex:1 1 auto;min-height:0}
 @media(orientation:landscape) and (max-height:520px){
@@ -1225,6 +1224,61 @@ button.genre-tag:focus-visible,button.genre-badge:focus-visible{
   /* 手機面板底部安全內距已由外層 overlay 處理，面板本身不再加，
      避免舞台 height:100% 之外多出一小段可捲高度 */
   .overlay-panel{padding-bottom:0}
+}
+
+/* ===== 全螢幕也要同步列＋來源列（2026-12-30 使用者明示） =====
+   紅圈兩列（🎯同步／太慢／秒數／太快／本句對齊／重設＋底部來源
+   連結列）全螢幕照樣出現、可按，不再收起。高度改從歌詞框與影片
+   扣，整體不溢出、不用捲動就看得到：
+   1. 進度／播放／同步／來源列 flex:none 不被壓扁，歌詞框 flex
+      吃剩餘高度（下限放寬，矮螢幕先縮歌詞框）；黃帶由
+      measureBand() 夾在框內＋lyrics-wrap overflow:hidden 裁切，
+      框變矮帶子跟著上移，不卡住、不外溢到控制列上。
+   2. 直式影片高度封頂：預留頂列＋歌詞最低高＋底部四列，
+      矮直式螢幕影片自動變小（維持 16:9 不拉伸），兩列不被推出。
+   3. 橫式影片封頂預留加大到底部四列放得下；練習列開啟時再多
+      預留一列（:has 偵測），不擠壓。
+   4. 橫式矮螢幕（手機橫放）底部列壓縮間距字級、歌詞框下限再
+      放寬；窄橫式把寬度多給歌詞欄，同步列一列完整不截字。 */
+.overlay-panel:fullscreen{padding-bottom:0}
+.overlay-panel:fullscreen .sync-bar{display:flex;flex:none}
+.overlay-panel:fullscreen .stage-hintbox:not([hidden]){display:flex;flex:none}
+.overlay-panel:fullscreen .progress-row,
+.overlay-panel:fullscreen .controls{flex:none}
+.overlay-panel:fullscreen .lyrics-wrap{flex:1 1 auto;min-height:150px}
+@media(orientation:portrait){
+  .overlay-panel:fullscreen .yt-frame{
+    width:min(100%,calc(46dvh*16/9),calc((100dvh - 440px)*16/9));
+    margin:0 auto}
+  .overlay-panel:fullscreen:has(#linePractice:not([hidden])) .yt-frame{
+    width:min(100%,calc(46dvh*16/9),calc((100dvh - 482px)*16/9))}
+}
+@media(orientation:landscape){
+  .overlay-panel:fullscreen .yt-frame{
+    width:min(100%,calc((100dvh - 228px)*16/9));margin:0 auto}
+  .overlay-panel:fullscreen:has(#linePractice:not([hidden])) .yt-frame{
+    width:min(100%,calc((100dvh - 270px)*16/9))}
+}
+@media(orientation:landscape) and (max-height:520px){
+  .overlay-panel:fullscreen .lyrics-wrap{min-height:118px}
+  .overlay-panel:fullscreen .progress-row{margin-top:4px}
+  .overlay-panel:fullscreen .controls{margin-top:4px}
+  .overlay-panel:fullscreen .controls button{min-height:29px}
+  .overlay-panel:fullscreen .sync-bar{margin-top:4px;gap:4px}
+  .overlay-panel:fullscreen .sync-bar .sync-label{font-size:11.5px}
+  .overlay-panel:fullscreen .sync-bar button{min-height:27px;
+    font-size:11.5px;padding:2px 3px}
+  .overlay-panel:fullscreen .sync-bar output{min-width:38px;
+    font-size:11px;padding:2px 4px}
+  .overlay-panel:fullscreen .stage-hintbox{margin-top:3px;font-size:11px}
+  .overlay-panel:fullscreen .stage-hintbox a.btn{min-height:24px;
+    padding:1px 7px;font-size:11px}
+}
+@media(orientation:landscape) and (max-width:760px){
+  /* 窄橫式：影片受高度封頂本來就窄，寬度多給歌詞欄，
+     同步列（標籤＋四鈕＋秒數）一列完整顯示不截字 */
+  .overlay-panel:fullscreen .stage-split{
+    grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:12px}
 }
 </style>
 <style id="thk-css">
