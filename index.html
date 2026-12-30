@@ -1491,7 +1491,7 @@ button.genre-tag:focus-visible,button.genre-badge:focus-visible{
         </ul>
       </li>
       <li>每兩週更新納入、舊歌不剔除</li>
-      <li>官方 MV・歌詞跟播：144 首依歌聲逐句校準、179 首依字幕時間、177 首約略跟播，可微調同步</li>
+      <li>官方 MV・歌詞跟播：154 首依歌聲逐句校準、169 首依字幕時間、177 首約略跟播，可微調同步</li>
       <li>歌詞：全站 500 首全數社團有正字歌詞，完全引用（漢字＋台羅照貼文原樣），逐首附原貼文連結</li>
       <li>經典必點核對好樂迪／錢櫃台語點播與經典金曲；流行熱門納入 KKBOX／點播現行熱門，皆以社團正字歌詞為準</li>
       <li>正字歌詞：<a href="https://docs.google.com/spreadsheets/u/1/d/1Ymv6n10Gp4kQHA8ewqCYCbgd01J9aTSjnYMHsErDQj4/htmlview#gid=0" target="_blank" rel="noopener">歌單試算表（30,300 首）</a>→<a href="https://www.facebook.com/groups/922800454445724/" target="_blank" rel="noopener">正字歌詞社團</a></li>
@@ -2776,7 +2776,7 @@ let GROUP_LYRICS=null, groupLyricsPromise=null;
 function loadGroupLyrics(){
   if(GROUP_LYRICS) return Promise.resolve(GROUP_LYRICS);
   if(!groupLyricsPromise){
-    groupLyricsPromise=fetch("assets/lyrics-group.json?v=12301507")
+    groupLyricsPromise=fetch("assets/lyrics-group.json?v=12301551")
       .then(r=>{if(!r.ok)throw new Error(r.status);return r.json();})
       .then(j=>{GROUP_LYRICS=j.lyrics||{};return GROUP_LYRICS;})
       .catch(()=>{GROUP_LYRICS={};return GROUP_LYRICS;});
@@ -2792,7 +2792,7 @@ let SYNC_BAKED=null, syncBakedPromise=null;
 function loadSyncBaked(){
   if(SYNC_BAKED) return Promise.resolve(SYNC_BAKED);
   if(!syncBakedPromise){
-    syncBakedPromise=fetch("assets/lyrics-sync.json?v=12301507")
+    syncBakedPromise=fetch("assets/lyrics-sync.json?v=12301551")
       .then(r=>{if(!r.ok)throw new Error(r.status);return r.json();})
       .then(j=>{SYNC_BAKED=j.songs||{};return SYNC_BAKED;})
       .catch(()=>{SYNC_BAKED={};return SYNC_BAKED;});
