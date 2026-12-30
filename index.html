@@ -1491,7 +1491,7 @@ button.genre-tag:focus-visible,button.genre-badge:focus-visible{
         </ul>
       </li>
       <li>每兩週更新納入、舊歌不剔除</li>
-      <li>官方 MV・歌詞跟播 500 首逐首檢查：212 首逐句同步、288 首約略跟播，可微調同步</li>
+      <li>官方 MV・歌詞跟播：50 首依歌聲逐句校準、208 首依字幕時間、242 首約略跟播，可微調同步</li>
       <li>歌詞：全站 500 首全數社團有正字歌詞，完全引用（漢字＋台羅照貼文原樣），逐首附原貼文連結</li>
       <li>經典必點核對好樂迪／錢櫃台語點播與經典金曲；流行熱門納入 KKBOX／點播現行熱門，皆以社團正字歌詞為準</li>
       <li>正字歌詞：<a href="https://docs.google.com/spreadsheets/u/1/d/1Ymv6n10Gp4kQHA8ewqCYCbgd01J9aTSjnYMHsErDQj4/htmlview#gid=0" target="_blank" rel="noopener">歌單試算表（30,300 首）</a>→<a href="https://www.facebook.com/groups/922800454445724/" target="_blank" rel="noopener">正字歌詞社團</a></li>
@@ -1905,6 +1905,11 @@ function lineBeats(line){
   return line.n.split(/\s+/).reduce((s,t)=>s+(parseNote(t)?.beats||0),0);
 }
 function buildTimeline(song){
+  if(song.timed&&song._sung&&song._sung.length){ /* 逐句實測：每一次開唱（含重複副歌）的起訖秒 */
+    const entries=song._sung.map(([lineIdx,at,end])=>({lineIdx,pass:0,start:at,beats:Math.max(0.8,end-at)}));
+    const last=entries[entries.length-1];
+    return {entries,total:Math.max(durationSec||0,last.start+last.beats+2),intro:entries[0].start};
+  }
   if(song.timed&&song.lines.length&&song.lines[0].at!=null){
     const entries=song.lines.map((line,i)=>({lineIdx:i,pass:0,start:line.at,
       beats:Math.min(15,Math.max(1.2,(line.until||line.at+4)-line.at))}));
@@ -2148,7 +2153,7 @@ function centerActiveLine(behavior){
     top=Math.min(max,Math.max(0,box.scrollTop+(ar.top-br.top)-bandTop));
   }
   if(Math.abs(box.scrollTop-top)>1)
-    box.scrollTo({top,behavior:behavior||"smooth"});
+    box.scrollTo({top,behavior:"instant"}); /* 換句立即到位；平滑捲動會每 0.1 秒被重啟，黃帶一直慢一句 */
 }
 let lastManualScroll=0; /* 使用者手動捲歌詞後短暫不搶捲，之後自動回到黃色帶 */
 (function(){
@@ -2787,7 +2792,7 @@ let SYNC_BAKED=null, syncBakedPromise=null;
 function loadSyncBaked(){
   if(SYNC_BAKED) return Promise.resolve(SYNC_BAKED);
   if(!syncBakedPromise){
-    syncBakedPromise=fetch("assets/lyrics-sync.json")
+    syncBakedPromise=fetch("assets/lyrics-sync.json?v=12301217")
       .then(r=>{if(!r.ok)throw new Error(r.status);return r.json();})
       .then(j=>{SYNC_BAKED=j.songs||{};return SYNC_BAKED;})
       .catch(()=>{SYNC_BAKED={};return SYNC_BAKED;});
@@ -2798,8 +2803,14 @@ function applyBakedSync(song){
   const g=groupEntryOf(song);
   const e=(song&&song.yt&&SYNC_BAKED)?SYNC_BAKED[song.yt.id]:null;
   if(!g||!e||!g.lines||g.lines.length<2) return false;
-  song.code=g.code; song._bakedSync=true; song._plainSeg=null;
-  if(e.s&&Array.isArray(e.t)&&e.t.length===g.lines.length){
+  song.code=g.code; song._bakedSync=true; song._plainSeg=null; song._sung=null;
+  if(Array.isArray(e.k)&&e.k.length&&e.k.every(x=>x[0]<g.lines.length)){
+    song._sung=e.k;
+    song.lines=g.lines.map(([t,r],x)=>{const f=e.k.find(z=>z[0]===x);
+      return {t,r:r||"",at:f?f[1]:null,until:f?f[2]:null};});
+    song.repeatEntries=[];
+    song.timed=true; song.lyricState="synced"; song.lyricSrc="group";
+  }else if(e.s&&Array.isArray(e.t)&&e.t.length===g.lines.length){
     const n=g.lines.length;
     song.lines=g.lines.map(([t,r],x)=>({t,r:r||"",at:e.t[x],
       until:Math.min(x+1<n?Math.max(e.t[x]+1.2,e.t[x+1]):e.t[x]+4,e.t[x]+15)}));
@@ -3266,8 +3277,9 @@ async function loadBakedLyrics(song){
   renderStage(song.timed?secToBeat(nowSec):curBeat());
 }
 function seekToLine(i,autoplay){
-  const e=timeline.entries.find(e=>e.lineIdx===i);
-  if(!e) return;
+  const same=timeline.entries.filter(e=>e.lineIdx===i), now=curBeat();
+  if(!same.length){ if(autoplay) toast("這句影片中沒有唱到，或還沒校到"); return; }
+  const e=same.reduce((a,b)=>Math.abs(b.start-now)<Math.abs(a.start-now)?b:a); /* 重複句跳最近的一次 */
   loopRange=null; $("loopInfo").textContent="";
   pendingSeekLine=i; pendingSeekAt=Date.now();
   seekBeat(e.start,autoplay);
@@ -3275,8 +3287,10 @@ function seekToLine(i,autoplay){
 }
 function currentEntry(){
   const beat=curBeat();
-  return timeline.entries.find(e=>beat>=e.start&&beat<e.start+e.beats)
-      || timeline.entries[timeline.entries.length-1];
+  const es=timeline.entries;
+  const hit=es.find(e=>beat>=e.start&&beat<e.start+e.beats); if(hit) return hit;
+  let last=es[0]; for(const e of es){ if(e.start<=beat) last=e; else break; }
+  return last;
 }
 function loopCurrentLine(){
   const e=currentEntry(); if(!e) return;
