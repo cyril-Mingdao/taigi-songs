@@ -395,6 +395,8 @@ body{padding-bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom
 .stage-hintbox{margin-top:10px;background:var(--yellow-soft);border:2.5px solid var(--line);border-radius:12px;
   padding:10px 12px;font-size:14.5px;line-height:1.6;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .stage-hintbox span{flex:1 1 200px;min-width:0}
+.stage-hintbox a.src-link{color:inherit;font-weight:700;text-decoration:underline;
+  text-underline-offset:3px}
 .stage-hintbox button,.stage-hintbox a.btn{min-height:40px;padding:6px 12px;font-size:14px;border-width:2px}
 /* 縮圖（有 YouTube ID 用縮圖，無 ID 黑黃字卡） */
 .thumb{position:relative;display:block;width:100%;padding:0;border:3px solid var(--line);border-radius:12px;
@@ -1418,7 +1420,7 @@ button.genre-tag:focus-visible,button.genre-badge:focus-visible{
 
   <footer>
     <ul class="ft-notes">
-      <li>只收台語歌・全站 500 首，全數社團正字歌詞・Top 100 綜合評估：<a href="https://www.gvm.com.tw/article/135100" target="_blank" rel="noopener">Spotify 台灣榜</a>・<a href="https://nightdeptt.com/guides/ktv-songs/" target="_blank" rel="noopener">好樂迪／錢櫃</a>・KKBOX（2026/12）</li>
+      <li>只收台語歌・全站 500 首，全數社團正字歌詞・排行榜綜合分＝KKBOX 台語榜 30＋<a href="https://nightdeptt.com/guides/ktv-songs/" target="_blank" rel="noopener">好樂迪／錢櫃</a>點播 25＋<a href="https://www.gvm.com.tw/article/135100" target="_blank" rel="noopener">Spotify 台灣榜</a>與 YouTube 熱度 20＋社群熱度 15＋新歌趨勢 10，每兩週更新納入、舊歌不剔除</li>
       <li>官方 MV・歌詞跟播 500 首逐首檢查：212 首逐句同步、288 首約略跟播，可微調同步</li>
       <li>歌詞：全站 500 首全數社團有正字歌詞，完全引用（漢字＋台羅照貼文原樣），逐首附原貼文連結</li>
       <li>經典必點核對好樂迪／錢櫃台語點播與經典金曲；流行熱門納入 KKBOX／點播現行熱門，皆以社團正字歌詞為準</li>
@@ -1439,7 +1441,7 @@ button.genre-tag:focus-visible,button.genre-badge:focus-visible{
     </ul>
     <div class="ft-bottom">
       <span class="visit-badge" id="visitBadge">觸擊人次 <b>…</b></span>
-      <span class="visit-badge ft-updated">網頁更新：115/12/29/22時</span>
+      <span class="visit-badge ft-updated">網頁更新：115/12/30/08時</span>
       <p class="ft-copy">© 2026 詹宗龍（臺中明道中學）</p>
     </div>
   </footer>
@@ -3093,29 +3095,33 @@ function renderStageHint(song){
   let text="";
   if(song.lyricState==="loading") text="歌詞載入中…";
   else if(song.lyricSrc==="group"&&song.lyricState==="synced")
-    text="歌詞：正字歌詞社團完全引用（漢字＋台羅），逐句對齊跟播・點句跳播。";
+    text="歌詞：社團正字歌詞完全引用・逐句跟播";
   else if(song.lyricSrc==="group")
-    text="歌詞：正字歌詞社團完全引用（漢字＋台羅），時間約略；不準時按🎓練習校準。";
+    text="歌詞：社團正字歌詞完全引用・約略跟播";
   else if(song.lyricState==="plain")
     text=song.plainFirst
-      ?"歌詞：YouTube 說明欄（社團無此首），時間約略；不準時按🎓練習校準。"
-      :"歌詞：LRCLIB（社團無此首），時間約略；不準時按🎓練習校準。";
+      ?"歌詞：YouTube 說明欄・約略跟播"
+      :"歌詞：LRCLIB・約略跟播";
   else if((song.kind==="anime"||song.kind==="band")&&song.lyricState==="synced")
     text=song.lyricSrc==="auto-ja"
-      ?"字幕：YouTube 自動字幕（日文，可能有誤），逐句同步・點句跳播。"
+      ?"字幕：YouTube 自動字幕（日文）・逐句跟播"
       :song.lyricSrc==="desc-sub"
-      ?"歌詞：YouTube 說明欄台語漢字＋台羅，配字幕軌時間逐句跟播・點句跳播。"
-      :"字幕：YouTube 手動字幕轉台語漢字＋台羅，逐句同步・點句跳播。";
+      ?"歌詞：YouTube 說明欄・逐句跟播"
+      :"字幕：YouTube 手動字幕・逐句跟播";
   else if(song.lyricState==="synced")
-    text="歌詞：LRCLIB 同步歌詞轉台語漢字＋台羅（社團無此首）・點句跳播。";
-  else if(song.lyricState==="missing") text=song.kind==="anime"?"這首社團無正字歌詞，YouTube 也無可用字幕，暫無同步歌詞，先跟影片唱。":"這首社團無正字歌詞，也暫無同步歌詞，先跟影片唱。";
+    text="歌詞：LRCLIB・逐句跟播";
+  else if(song.lyricState==="missing") text="暫無歌詞，先跟影片唱";
   else {hint.hidden=true;return;}
-  hint.hidden=false; hint.title=text; hint.innerHTML="";
-  const sp=document.createElement("span"); sp.textContent=text; hint.append(sp);
+  hint.hidden=false; hint.innerHTML="";
+  const sp=document.createElement("span");
   if(song.code&&(song.lyricState==="missing"||song.lyricSrc==="group")){
-    const a=document.createElement("a"); a.className="btn"; a.textContent="正字歌詞 ↗";
-    a.href=postUrl(song.code); a.target="_blank"; a.rel="noopener"; hint.append(a);
-  }
+    /* 文字本身超連結至社團原貼文，不再另放按鈕 */
+    const a=document.createElement("a"); a.className="src-link";
+    a.textContent=text+" ↗";
+    a.href=postUrl(song.code); a.target="_blank"; a.rel="noopener";
+    a.title="社團原貼文"; sp.append(a);
+  }else sp.textContent=text;
+  hint.title=text; hint.append(sp);
 }
 
 /* ============ 載入歌曲到舞台 ============ */
