@@ -3755,10 +3755,10 @@ function renderTop100(q){
   }else{
     rails=[
       ["年輕人最愛 Top 100",top,"top"],
+      ["動漫神曲翻唱",animeT,"anime"],
       ["經典必點",[...top.filter(x=>x.genre==="classic"),
         ...extra.filter(x=>x.cat==="classic")],"top","rail-classic"],
       ["復古流行",extra.filter(x=>x.cat==="current"),"extra"],
-      ["動漫神曲翻唱",animeT,"anime"],
       ["台灣樂團",[...band,...extra.filter(x=>x.cat==="band")],"band"],
       ["樂團搖滾",[...top.filter(x=>x.genre==="band"),
         ...extra.filter(x=>x.music==="rock")],"top","rail-rock"],
