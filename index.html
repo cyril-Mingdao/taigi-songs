@@ -557,6 +557,7 @@ body{padding-bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom
 .billboard-in .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
 .billboard-in .row button{min-height:52px;padding:10px 26px;font-size:18px;border-width:3px}
 .billboard-in .row button.ghostw{background:#fff;color:#111;border-color:#fff}
+.rail-sec{scroll-margin-top:72px} /* 選單跳轉時標題不被頂欄蓋住 */
 .rail-sec{margin-top:30px}
 .rail-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
 .rail-head h2{margin:0}
@@ -601,7 +602,7 @@ body{padding-bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom
   .rail{gap:13px;padding-bottom:14px;margin:0;padding-left:2px;padding-right:2px}
   .nf-card{flex-basis:min(78vw,320px)}
   .rail-head .hint{display:none}
-  .rail-sec{margin-top:26px}
+  .rail-sec{margin-top:26px;scroll-margin-top:110px}
   .stage-lyrics .lyrics{height:300px;max-height:300px}
   .result .thumb{width:88px}
 }
@@ -1539,7 +1540,7 @@ body.overlay-open .toast{bottom:auto;top:calc(70px + env(safe-area-inset-top,0px
 
 <nav aria-label="主要導覽">
   <div class="nav-in" id="mainNav">
-    <a href="#homeView" class="on">首頁</a><a href="#top100" title="年輕人最愛 Top 100" aria-label="年輕人最愛 Top 100">熱門</a><a href="#anime" title="動漫神曲翻唱" aria-label="動漫神曲翻唱">動漫</a><a href="#band" title="台灣樂團" aria-label="台灣樂團">樂團</a><a href="#rail-rock" title="樂團搖滾" aria-label="樂團搖滾">搖滾</a><a href="#rail-hiphop" title="嘻哈派對" aria-label="嘻哈派對">嘻哈</a><a href="#rail-ballad" title="抒情金曲" aria-label="抒情金曲">抒情</a><a href="#rail-classic" title="經典必點" aria-label="經典必點">經典</a><a href="#favorites">最愛</a><a href="#level" id="navLv" title="我的等級">等級</a><button type="button" class="nav-icon" id="navHome" aria-label="回首頁" title="回首頁"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 8h-3v9h-4.5v-6h-3v6H6v-9H3z"/></svg></button><button type="button" class="nav-icon" id="navQr" aria-label="顯示本站 QR Code" title="QR Code"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h8v8H3zM5 5v4h4V5zM13 3h8v8h-8zM15 5v4h4V5zM3 13h8v8H3zM5 15v4h4v-4zM13 13h3v3h-3zM18 13h3v3h-3zM13 18h3v3h-3zM18 18h3v3h-3z"/></svg></button><button type="button" class="nav-icon" id="navFs" aria-label="全螢幕" title="全螢幕"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button type="button" class="nav-icon" id="thkb" title="下載學思達講義" aria-label="學思達講義：預覽與下載 PDF"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M12 3v12M7 10.5l5 5 5-5M4 16.5V20h16v-3.5"/></svg></button>
+    <a href="#homeView" class="on">首頁</a><a href="#top100" title="年輕人最愛 Top 100" aria-label="年輕人最愛 Top 100">熱門</a><a href="#anime" title="動漫神曲翻唱" aria-label="動漫神曲翻唱">動漫</a><a href="#rail-rock" title="經典搖滾" aria-label="經典搖滾">搖滾</a><a href="#band" title="新星樂團" aria-label="新星樂團">樂團</a><a href="#rail-hiphop" title="嘻哈派對" aria-label="嘻哈派對">嘻哈</a><a href="#rail-ballad" title="抒情金曲" aria-label="抒情金曲">抒情</a><a href="#rail-classic" title="經典必點" aria-label="經典必點">經典</a><a href="#favorites">最愛</a><a href="#level" id="navLv" title="我的等級">等級</a><button type="button" class="nav-icon" id="navHome" aria-label="回首頁" title="回首頁"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 8h-3v9h-4.5v-6h-3v6H6v-9H3z"/></svg></button><button type="button" class="nav-icon" id="navQr" aria-label="顯示本站 QR Code" title="QR Code"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h8v8H3zM5 5v4h4V5zM13 3h8v8h-8zM15 5v4h4V5zM3 13h8v8H3zM5 15v4h4v-4zM13 13h3v3h-3zM18 13h3v3h-3zM13 18h3v3h-3zM18 18h3v3h-3z"/></svg></button><button type="button" class="nav-icon" id="navFs" aria-label="全螢幕" title="全螢幕"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button type="button" class="nav-icon" id="thkb" title="下載學思達講義" aria-label="學思達講義：預覽與下載 PDF"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M12 3v12M7 10.5l5 5 5-5M4 16.5V20h16v-3.5"/></svg></button>
   </div>
 </nav>
 
@@ -3409,7 +3410,7 @@ function loadSong(song,autoplay){
   if(player&&player.stopVideo){try{player.stopVideo();}catch(e){}}
   ytLoadedId="";
   $("stageTitle").textContent=song.title;
-  $("stageBadge").textContent=song.kind==="builtin"?"可直接唱":song.kind==="top"?"年輕人最愛 Top 100":song.kind==="anime"?"動漫神曲翻唱":song.kind==="band"?"台灣樂團":song.kind==="extra"?(song.origin||"社團精選"):"歌單點歌";
+  $("stageBadge").textContent=song.kind==="builtin"?"可直接唱":song.kind==="top"?"年輕人最愛 Top 100":song.kind==="anime"?"動漫神曲翻唱":song.kind==="band"?bandCat(song.singer):song.kind==="extra"?(song.origin||"社團精選"):"歌單點歌";
   $("stageGenre").textContent=MUSIC_GENRES[song.music]||"";
   $("stageGenre").dataset.genre=song.music||"";
   $("stageGenre").hidden=!MUSIC_GENRES[song.music];
@@ -3642,7 +3643,7 @@ function bandSong(x){
     :[{t:"歌詞載入中…",r:"",beats:8}];
   return {kind:"band",id:"band"+x.ytId,title:x.title,singer:x.singer,
     music:x.music||musicOf(x.title,"band",x.note),
-    origin:"台灣樂團",cat:x.note,bpm:88,repeat:1,color:"#ffd60a",
+    origin:bandCat(x.singer),cat:x.note,bpm:88,repeat:1,color:"#ffd60a",
     lines,vocab:[],
     needsLyrics:!!BAND_LYRICS&&!cap,needsBaked:!BAND_LYRICS,
     lyricState:cap?"synced":"loading",timed:!!cap,
@@ -3655,7 +3656,7 @@ function bandPlay(x){loadSong(bandSong(x),true);scrollStage();}
 function bandButtons(x){
   const frag=document.createDocumentFragment();
   const item={kind:"band",title:x.title,singer:x.singer,note:x.note,music:x.music,
-    ytId:x.ytId,ytLabel:x.ytLabel,sub:x.singer+" · 台灣樂團"};
+    ytId:x.ytId,ytLabel:x.ytLabel,sub:x.singer+" · "+bandCat(x.singer)};
   const bq=document.createElement("button"); bq.type="button"; bq.className="nf-fav";
   bq.dataset.favKey=favKeyOf(item); bq.dataset.favTitle=x.title;
   paintFavBtn(bq,item);
@@ -3663,10 +3664,14 @@ function bandButtons(x){
   frag.append(bq);
   return frag;
 }
-const EXTRA_CAT={classic:"經典必點",current:"復古情歌",band:"台灣樂團",hiphop:"嘻哈派對"};
+const EXTRA_CAT={classic:"經典必點",current:"復古情歌",hiphop:"嘻哈派對"};
+/* 樂團歌分兩區（2026/12/31 老師定名）：第一位演唱者 2000 年以前出道＝經典搖滾，2000 年起＝新星樂團 */
+const ROCK_VETERAN=/^(伍佰|林強|五月天|董事長樂團|新寶島康樂隊|濁水溪公社|閃靈|亂彈|動力火車)/;
+function bandCat(singer){return ROCK_VETERAN.test(singer||"")?"經典搖滾":"新星樂團";}
+function extraCat(x){return x.cat==="band"?bandCat(x.singer):EXTRA_CAT[x.cat]||"社團精選";}
 function extraSong(x){
   return {kind:"extra",id:"extra"+x.ytId,title:x.title,singer:x.singer,
-    music:x.music,origin:EXTRA_CAT[x.cat]||"社團精選",cat:"",bpm:88,repeat:1,color:"#ffd60a",
+    music:x.music,origin:extraCat(x),cat:"",bpm:88,repeat:1,color:"#ffd60a",
     lines:[{t:"歌詞載入中…",r:"",beats:8}],vocab:[],
     needsLyrics:true,lyricState:"loading",timed:false,code:x.code||"",
     yt:{id:x.ytId,label:x.ytLabel}};
@@ -3675,7 +3680,7 @@ function extraPlay(x){loadSong(extraSong(x),true);scrollStage();}
 function extraButtons(x){
   const frag=document.createDocumentFragment();
   const item={kind:"extra",title:x.title,singer:x.singer,cat:x.cat,music:x.music,code:x.code,
-    ytId:x.ytId,ytLabel:x.ytLabel,sub:x.singer+" · "+(EXTRA_CAT[x.cat]||"社團精選")};
+    ytId:x.ytId,ytLabel:x.ytLabel,sub:x.singer+" · "+extraCat(x)};
   const bq=document.createElement("button"); bq.type="button"; bq.className="nf-fav";
   bq.dataset.favKey=favKeyOf(item); bq.dataset.favTitle=x.title;
   paintFavBtn(bq,item);
@@ -3708,7 +3713,7 @@ function nfCard(rank,title,singer,tag,ytId,ytLabel,onPlay,buttons,music){
 let railData=[];
 function makeCard(x,type){
   if(type==="extra")
-    return nfCard(0,x.title,x.singer,(EXTRA_CAT[x.cat]||"社團精選")+" · "+x.ytLabel,x.ytId,x.ytLabel,
+    return nfCard(0,x.title,x.singer,extraCat(x)+" · "+x.ytLabel,x.ytId,x.ytLabel,
       ()=>extraPlay(x),extraButtons(x),x.music);
   if(type==="anime")
     return nfCard(0,x.title,x.singer,x.anime+" · "+x.ytLabel,x.ytId,x.ytLabel,
@@ -3744,7 +3749,7 @@ function renderTop100(q){
   const band=BAND.map(x=>({title:x[0],singer:x[1],note:x[2],ytId:x[3],ytLabel:x[4],
       music:musicOf(x[0],"band",x[2]),_type:"band"})).filter(match);
   const extra=EXTRA.map(x=>({title:x[0],singer:x[1],cat:x[2],ytId:x[3],ytLabel:x[4],
-      music:x[5],code:x[6],note:EXTRA_CAT[x[2]]||"",_type:"extra"})).filter(match);
+      music:x[5],code:x[6],note:x[2]==="band"?bandCat(x[1]):EXTRA_CAT[x[2]]||"",_type:"extra"})).filter(match);
   const top=all.map(x=>Object.assign({_type:"top"},x));
   const animeT=anime.map(x=>Object.assign({_type:"anime"},x));
   let rails;
@@ -3754,15 +3759,19 @@ function renderTop100(q){
       if(seen.has(x.ytId)) return; seen.add(x.ytId); found.push(x);});
     rails=[["搜尋結果",found,"top"]];
   }else{
+    /* 樂團歌：Top 100 → 樂團 → 社團精選，同一首（同影片或同歌名歌手）只列一次 */
+    const inBand=new Set(band.map(x=>x.title+"|"+x.singer)),bandIds=new Set();
+    const bands=[...top.filter(x=>x.genre==="band"&&(band.some(b=>b.ytId===x.ytId)||!inBand.has(x.title+"|"+x.singer))),
+      ...band,...extra.filter(x=>x.cat==="band"||x.music==="rock")]
+      .filter(x=>!bandIds.has(x.ytId)&&bandIds.add(x.ytId));
     rails=[
       ["年輕人最愛 Top 100",top,"top"],
       ["動漫神曲翻唱",animeT,"anime"],
       ["經典必點",[...top.filter(x=>x.genre==="classic"),
         ...extra.filter(x=>x.cat==="classic")],"top","rail-classic"],
       ["復古情歌",extra.filter(x=>x.cat==="current"),"extra"],
-      ["台灣樂團",[...band,...extra.filter(x=>x.cat==="band")],"band"],
-      ["樂團搖滾",[...top.filter(x=>x.genre==="band"),
-        ...extra.filter(x=>x.music==="rock")],"top","rail-rock"],
+      ["經典搖滾",bands.filter(x=>bandCat(x.singer)==="經典搖滾"),"top","rail-rock"],
+      ["新星樂團",bands.filter(x=>bandCat(x.singer)==="新星樂團"),"top","band"],
       ["嘻哈派對",[...top.filter(x=>x.genre==="hiphop"),
         ...extra.filter(x=>x.cat==="hiphop")],"top","rail-hiphop"],
       ["抒情金曲",[...top.filter(x=>x.genre==="pop"),
@@ -3943,7 +3952,7 @@ function currentFavItem(){
   if(current.kind==="band")
     return {kind:"band",title:current.title,singer:current.singer,note:current.cat,music:current.music,
       ytId:current.yt?current.yt.id:"",ytLabel:current.yt?current.yt.label:"官方MV",
-      sub:current.singer+" · 台灣樂團"};
+      sub:current.singer+" · "+bandCat(current.singer)};
   if(current.kind==="extra"){
     const ex=EXTRA.find(s=>s[3]===(current.yt?current.yt.id:""));
     return {kind:"extra",title:current.title,singer:current.singer,cat:ex?ex[2]:"classic",
@@ -4001,7 +4010,7 @@ function renderFavorites(){
     const row=document.createElement("div"); row.className="queue-item";
     row.innerHTML='<b>'+(i+1)+'.</b><div class="tt"><b></b><span></span></div>';
     row.querySelectorAll("b")[1].textContent=item.title;
-    row.querySelector("span").textContent=(item.sub||item.singer||"")
+    row.querySelector("span").textContent=(item.sub||item.singer||"").replace("台灣樂團",bandCat(item.singer))
       +(MUSIC_GENRES[item.music]?" · "+MUSIC_GENRES[item.music]:"");
     const bp=document.createElement("button"); bp.className="primary"; bp.textContent="▶ 唱這首";
     bp.onclick=()=>playFavoriteItem(item);
