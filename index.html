@@ -1460,10 +1460,22 @@ body.overlay-open .toast{bottom:auto;top:calc(70px + env(safe-area-inset-top,0px
 .in-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:12px 22px 16px}
 .in-tip{margin:0 0 6px;font-weight:800;color:#55554e;font-size:clamp(14px,1.6vw,17px)}
 .in-text{margin:0;font-weight:700;font-size:clamp(19px,2.5vw,27px);line-height:1.95;text-wrap:pretty;text-align:justify}
+/* 逐詞臺羅：囥佇漢字頂頭，色較淺、字較細 */
+.in-text ruby{ruby-position:over;ruby-align:center}
+.in-text rt{font-size:.5em;font-weight:700;line-height:1.15;color:#6a5300;padding:0 .2em;letter-spacing:0;text-align:center;white-space:nowrap;user-select:none}
+.in-text.no-tl rt{display:none}
+.in-foot .in-tl{margin-left:auto;background:#fff;color:#111}
+.in-foot .in-tl[aria-pressed=true]{background:#111;color:var(--yellow)}
 .iw{display:inline;cursor:pointer;-webkit-tap-highlight-color:transparent;padding:0 4px;margin:0 1px;border:0;border-bottom:3px solid #111;border-radius:6px 6px 0 0;background:var(--yellow);color:#111;font:inherit;font-weight:900;line-height:1.35;white-space:nowrap}
 .iw.ok{background:var(--yellow-soft);border-bottom-style:dotted}
 .iw.hk{padding:0 1px 1px;margin:0 2px;border-bottom:2.5px solid #d9a900;border-radius:0;background:none;font-weight:inherit}
 .iw.hk.ok{border-bottom:2.5px dotted #a9a698}
+/* 有臺羅的時：黃底干焦襯漢字、底線倚近字，才袂佮頂一逝、臺羅相疊 */
+.in-text:not(.no-tl) .iw{border-bottom:0;padding-bottom:0;border-radius:0;background:linear-gradient(#111,#111) 0 91%/100% .09em no-repeat,linear-gradient(var(--yellow),var(--yellow)) 0 82%/100% 72% no-repeat}
+.in-text:not(.no-tl) .iw.ok{background:repeating-linear-gradient(90deg,#111 0 .1em,transparent .1em .22em) 0 91%/100% .08em no-repeat,linear-gradient(var(--yellow-soft),var(--yellow-soft)) 0 82%/100% 72% no-repeat}
+.in-text:not(.no-tl) .iw.hk{background:linear-gradient(#d9a900,#d9a900) 0 91%/100% .07em no-repeat}
+.in-text:not(.no-tl) .iw.hk.ok{background:repeating-linear-gradient(90deg,#a9a698 0 .1em,transparent .1em .22em) 0 91%/100% .07em no-repeat}
+.in-text:not(.no-tl) .iw:hover,.in-text:not(.no-tl) .iw:focus-visible{background:linear-gradient(#111,#111) 0 82%/100% 76% no-repeat;color:var(--yellow)}
 .iw:hover,.iw:focus-visible,.iw.hk:hover,.iw.hk:focus-visible{background:#111;color:var(--yellow)}
 .in-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 18px;border-top:2.5px solid #111}
 .in-foot span{font-weight:900;white-space:nowrap;font-size:clamp(15px,1.8vw,19px)}
@@ -1705,7 +1717,7 @@ body.overlay-open .toast{bottom:auto;top:calc(70px + env(safe-area-inset-top,0px
     </ul>
     <div class="ft-bottom">
       <span class="visit-badge" id="visitBadge">觸擊人次 <b>…</b></span>
-      <span class="visit-badge ft-updated">網頁更新：115/12/31/18時</span>
+      <span class="visit-badge ft-updated">網頁更新：115/12/31/20時</span>
       <p class="ft-copy">© 2026 詹宗龍（臺中明道中學）</p>
     </div>
   </footer>
@@ -4521,7 +4533,7 @@ const SND_SVG='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><
 let introData=null, introLoad=null, introNow=null, introOpen=false, wcOpen=false, introThen=null, wAudio=null, sndPlus=null;
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;if(t==="button")e.type="button";return e;};
 document.body.insertAdjacentHTML("beforeend",
-  '<div class="in-modal" id="inModal" hidden role="dialog" aria-modal="true" aria-labelledby="inTitle"><div class="in-panel"><div class="in-head"><div><h2 id="inTitle"></h2><p id="inSub"></p></div><button type="button" class="btn-close" id="btnInClose" aria-label="關閉"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div><div class="in-body" id="inBody"></div><div class="in-foot"><span id="inCnt"></span><button type="button" class="primary" id="btnInPlay">'+SND_SVG+'聽這條歌</button></div></div></div>'+
+  '<div class="in-modal" id="inModal" hidden role="dialog" aria-modal="true" aria-labelledby="inTitle"><div class="in-panel"><div class="in-head"><div><h2 id="inTitle"></h2><p id="inSub"></p></div><button type="button" class="btn-close" id="btnInClose" aria-label="關閉"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div><div class="in-body" id="inBody"></div><div class="in-foot"><span id="inCnt"></span><button type="button" class="in-tl" id="btnInTl" aria-pressed="true">臺羅</button><button type="button" class="primary" id="btnInPlay">'+SND_SVG+'聽這條歌</button></div></div></div>'+
   '<div class="wc-modal" id="wcModal" hidden role="dialog" aria-modal="true" aria-label="生字卡"><div class="wc" id="wcBox"></div></div>');
 qCard=function(card,name,items,x,type){
   card.querySelector(".thumb").onclick=()=>qFrom(name,items,type,x);
@@ -4552,11 +4564,13 @@ function keepTail(p){ // 最後 4 个字綁做伙，上尾一逝袂賰 1～2 字
   while(n<4&&p.lastChild){
     let c=p.lastChild;
     if(c.nodeType===3){const a=[...c.data]; let i=a.length,k=n; while(i>0&&k<4){i--; if(!/[，。、？！：；「」『』〈〉《》]/.test(a[i]))k++;} if(i>0){const cut=a.slice(0,i).join("").length; c=c.splitText(cut);} n=k;}
-    else n+=[...c.textContent].length;
+    else n+=+c.dataset.n||[...c.textContent].length;
     t.prepend(c);
   }
   p.append(t);
 }
+function introTl(){try{return localStorage.getItem("introTl")!=="0";}catch(e){return true;}}
+function paintTl(){const on=introTl(), b=$("btnInTl"); b.setAttribute("aria-pressed",on); b.title=on?"藏臺羅":"看臺羅"; const p=document.querySelector("#inBody .in-text"); if(p)p.classList.toggle("no-tl",!on);}
 function fitHead(){ // 歌名佮歌手同一行；囥袂落才沓沓仔縮細，上細 14px／12px
   const t=$("inTitle"), u=$("inSub"); t.style.fontSize=u.style.fontSize="";
   let a=parseFloat(getComputedStyle(t).fontSize), b=parseFloat(getComputedStyle(u).fontSize);
@@ -4570,7 +4584,7 @@ function fitIntro(){ // 字級放到最大又不出捲軸，剩的高度分給�
   const over=()=>p.getBoundingClientRect().bottom+pad>box.getBoundingClientRect().bottom-2||p.scrollWidth>p.clientWidth;
   const top=(lo,hi,step,set)=>{while(hi-lo>step){const m=(lo+hi)/2;set(m);over()?hi=m:lo=m;}set(lo);};
   const fs=v=>p.style.fontSize=v+"px", lh=v=>p.style.lineHeight=v;
-  lh(1.75); top(16,110,.25,fs); top(1.75,2.5,.01,lh); box.scrollTop=0; box.style.overflowY=over()?"auto":"hidden";
+  const L0=p.classList.contains("no-tl")?1.75:2; lh(L0); top(L0>1.8?14:16,110,.25,fs); top(L0,2.6,.01,lh); box.scrollTop=0; box.style.overflowY=over()?"auto":"hidden";
 }
 addEventListener("resize",fitIntro);
 if(window.ResizeObserver) new ResizeObserver(()=>fitIntro()).observe($("inBody")); /* 網址列收放、字放大時重算 */
@@ -4589,18 +4603,28 @@ function openIntro(x,play){
   $("inModal").hidden=false; document.body.classList.add("overlay-open");
   try{history.pushState({intro:1},"");}catch(e){}
   $("btnInClose").focus({preventScroll:true});
-  if(!introLoad) introLoad=fetch("assets/intro.json?v=9e82a089").then(r=>{if(!r.ok)throw 0;return r.json();}).then(d=>{introData=d;}).catch(e=>{introLoad=null;throw e;});
+  if(!introLoad) introLoad=fetch("assets/intro.json?v=1c8f2c38").then(r=>{if(!r.ok)throw 0;return r.json();}).then(d=>{introData=d;}).catch(e=>{introLoad=null;throw e;});
   introLoad.then(()=>{
     if(!introOpen||introNow.x!==x) return;
     introNow.d=introData.s[x.ytId];
     const box=$("inBody"), p=el("p","in-text"); box.innerHTML="";
     box.append(el("p","in-tip","黃底是生字，底線的詞嘛會使揤。"),p);
-    introNow.d[0].split(/(\{[^}]+\}|\[[^\]]+\])/).forEach(s=>{ // {生字}黃底；[講義詞]底線，「若~ná」＝字~讀音
-      if(s[0]!=="{"&&s[0]!=="["){p.append(s);return;}
+    // {生字}黃底；[講義詞]底線，「若~ná」＝字~讀音；d[2]＝逐詞臺羅「字數+臺羅」，囥佇詞的頂頭（ruby）
+    const cs=[], tl=(introNow.d[2]||"").split("|"); let ti=0;
+    introNow.d[0].split(/(\{[^}]+\}|\[[^\]]+\])/).forEach(s=>{
+      if(s[0]!=="{"&&s[0]!=="["){for(const c of s)cs.push([c,null]);return;}
       const hk=s[0]==="[", k=s.slice(1,-1), h=k.split("~")[0], b=el("span",hk?"iw hk":"iw",h); // 用 span：標點才不會跑到行首
       b.dataset.k=k; b.tabIndex=0; b.setAttribute("role","button"); if(!hk) b.setAttribute("aria-label","生字："+h);
-      b.onclick=()=>openWord(k,hk); b.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openWord(k,hk);}}; p.append(b);
+      b.onclick=()=>openWord(k,hk); b.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openWord(k,hk);}};
+      for(const c of h)cs.push([c,b]);
     });
+    for(let i=0;i<cs.length;){
+      if(!/[\u3400-\u9fff\u{20000}-\u{3ffff}]/u.test(cs[i][0])){p.append(cs[i++][0]);continue;}
+      const m=/^(\d+)(.*)/.exec(tl[ti++]||"1"), n=+m[1], r=el("ruby"); r.dataset.n=n;
+      for(let j=i;j<i+n&&j<cs.length;j++){const b=cs[j][1]; if(!b)r.append(cs[j][0]); else if(b.parentNode!==r)r.append(b);}
+      if(m[2])r.append(el("rt","",m[2])); p.append(r); i+=n;
+    }
+    p.normalize(); p.classList.toggle("no-tl",!introTl());
     keepTail(p); fitIntro(); box.scrollTop=0; paintIntro(); gain(2,"i"+x.ytId);
   }).catch(()=>{if(introOpen)$("inBody").innerHTML='<p class="in-tip">載入失敗，請檢查網路後再點一次。</p>';});
 }
@@ -4641,6 +4665,7 @@ function openWord(h,hk){
 function shutWord(){wcOpen=false;$("wcModal").hidden=true;if(wAudio)wAudio.pause();}
 function closeWord(){shutWord();$("btnInClose").focus({preventScroll:true});}
 $("btnInClose").onclick=closeIntro;
+$("btnInTl").onclick=()=>{try{localStorage.setItem("introTl",introTl()?"0":"1");}catch(e){} paintTl(); fitIntro();}; paintTl();
 $("btnInPlay").onclick=()=>closeIntro(introNow.play);
 $("inModal").onclick=e=>{if(e.target===$("inModal"))closeIntro();};
 $("wcModal").onclick=e=>{if(e.target===$("wcModal"))closeWord();};
