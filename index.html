@@ -962,9 +962,6 @@ img,iframe,video,svg{max-width:100%}
   .overlay-panel:fullscreen .stage-split{margin-top:8px}
   .overlay-panel:fullscreen .lyrics-wrap{min-height:150px}
   .overlay-panel:fullscreen .time-row{display:none}
-  .overlay-panel:fullscreen .controls #btnPractice,
-  .overlay-panel:fullscreen .controls .stepper,
-  .overlay-panel:fullscreen .controls .ctl-label{display:none}
 }
 
 /* ===== 關閉鈕改 ✕ 叉叉圖示 =====
@@ -1696,7 +1693,7 @@ body.overlay-open .toast{bottom:auto;top:calc(70px + env(safe-area-inset-top,0px
     <ul class="ft-notes">
       <li>官方 MV・歌詞跟播：506 首依歌聲逐句校準、5 首依字幕時間、30 首約略跟播，可微調同步</li>
       <li>歌詞：全站 541 首全數社團有正字歌詞，完全引用（漢字＋台羅照貼文原樣），逐首附原貼文連結</li>
-      <li>經典必點核對好樂迪／錢櫃台語點播與經典金曲；流行熱門納入 KKBOX／點播現行熱門，皆以社團正字歌詞為準</li>
+      <li>經典必點核對好樂迪／錢櫃台語點播與經典金曲；復古流行納入 KKBOX／點播現行熱門，皆以社團正字歌詞為準</li>
       <li>正字歌詞：<a href="https://docs.google.com/spreadsheets/u/1/d/1Ymv6n10Gp4kQHA8ewqCYCbgd01J9aTSjnYMHsErDQj4/htmlview#gid=0" target="_blank" rel="noopener">歌單試算表（30,400 首）</a>→<a href="https://www.facebook.com/groups/922800454445724/" target="_blank" rel="noopener">正字歌詞社團</a></li>
       <li>字幕：台語漢字＋台羅（社團正字歌詞照原引用；其餘<a href="http://tts001.ivoice.tw:8804/" target="_blank" rel="noopener">陽明交大台語 TTS</a>／taibun 轉換）</li>
       <li>影片：YouTube，版權屬原上傳者</li>
@@ -3665,7 +3662,7 @@ function bandButtons(x){
   frag.append(bq);
   return frag;
 }
-const EXTRA_CAT={classic:"經典必點",current:"流行熱門",band:"台灣樂團",hiphop:"嘻哈派對"};
+const EXTRA_CAT={classic:"經典必點",current:"復古流行",band:"台灣樂團",hiphop:"嘻哈派對"};
 function extraSong(x){
   return {kind:"extra",id:"extra"+x.ytId,title:x.title,singer:x.singer,
     music:x.music,origin:EXTRA_CAT[x.cat]||"社團精選",cat:"",bpm:88,repeat:1,color:"#ffd60a",
@@ -3760,7 +3757,7 @@ function renderTop100(q){
       ["年輕人最愛 Top 100",top,"top"],
       ["經典必點",[...top.filter(x=>x.genre==="classic"),
         ...extra.filter(x=>x.cat==="classic")],"top","rail-classic"],
-      ["流行熱門",extra.filter(x=>x.cat==="current"),"extra"],
+      ["復古流行",extra.filter(x=>x.cat==="current"),"extra"],
       ["動漫神曲翻唱",animeT,"anime"],
       ["台灣樂團",[...band,...extra.filter(x=>x.cat==="band")],"band"],
       ["樂團搖滾",[...top.filter(x=>x.genre==="band"),
