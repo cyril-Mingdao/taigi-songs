@@ -1464,9 +1464,11 @@ body.overlay-open .toast{bottom:auto;top:calc(70px + env(safe-area-inset-top,0px
 .in-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:12px 22px 16px}
 .in-tip{margin:0 0 6px;font-weight:800;color:#55554e;font-size:clamp(14px,1.6vw,17px)}
 .in-text{margin:0;font-weight:700;font-size:clamp(19px,2.5vw,27px);line-height:1.95;text-wrap:pretty}
-.iw{display:inline;min-height:0;padding:0 4px;margin:0 1px;border:0;border-bottom:3px solid #111;border-radius:6px 6px 0 0;background:var(--yellow);color:#111;font:inherit;font-weight:900;line-height:1.35;white-space:nowrap}
+.iw{display:inline;cursor:pointer;-webkit-tap-highlight-color:transparent;padding:0 4px;margin:0 1px;border:0;border-bottom:3px solid #111;border-radius:6px 6px 0 0;background:var(--yellow);color:#111;font:inherit;font-weight:900;line-height:1.35;white-space:nowrap}
 .iw.ok{background:var(--yellow-soft);border-bottom-style:dotted}
-.iw:hover,.iw:focus-visible{background:#111;color:var(--yellow)}
+.iw.hk{padding:0 1px 1px;margin:0 2px;border-bottom:2.5px solid #d9a900;border-radius:0;background:none;font-weight:inherit}
+.iw.hk.ok{border-bottom:2.5px dotted #a9a698}
+.iw:hover,.iw:focus-visible,.iw.hk:hover,.iw.hk:focus-visible{background:#111;color:var(--yellow)}
 .in-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 18px;border-top:2.5px solid #111}
 .in-foot span{font-weight:900;white-space:nowrap;font-size:clamp(15px,1.8vw,19px)}
 .in-foot span.ok::before{content:"✓ "}
@@ -4560,11 +4562,21 @@ function wPlay(src,tl,btn){
   wAudio.play().catch(e=>{if(e.name==="NotSupportedError"&&tl)plus();else if(e.name!=="AbortError")toast("發音載入失敗，請檢查網路");});
 }
 function introWords(){return introNow?Object.keys(introNow.d[1]):[];}
+function keepTail(p){ // 最後 4 个字綁做伙，上尾一逝袂賰 1～2 字
+  const t=el("span"); t.style.whiteSpace="nowrap"; let n=0;
+  while(n<4&&p.lastChild){
+    let c=p.lastChild;
+    if(c.nodeType===3){const a=[...c.data]; let i=a.length,k=n; while(i>0&&k<4){i--; if(!/[，。、？！：；「」『』〈〉《》]/.test(a[i]))k++;} if(i>0){const cut=a.slice(0,i).join("").length; c=c.splitText(cut);} n=k;}
+    else n+=[...c.textContent].length;
+    t.prepend(c);
+  }
+  p.append(t);
+}
 function paintIntro(){
   const w=introWords(), n=w.filter(h=>lvS.paid["w"+h]).length;
   $("inCnt").textContent="生字學過 "+n+"／"+w.length;
   $("inCnt").classList.toggle("ok",n===w.length);
-  document.querySelectorAll("#inBody .iw").forEach(b=>b.classList.toggle("ok",!!lvS.paid["w"+b.textContent]));
+  document.querySelectorAll("#inBody .iw").forEach(b=>b.classList.toggle("ok",!!lvS.paid["w"+b.dataset.k]));
 }
 function openIntro(x,play){
   if(introOpen) return;
@@ -4574,17 +4586,19 @@ function openIntro(x,play){
   $("inModal").hidden=false; document.body.classList.add("overlay-open");
   try{history.pushState({intro:1},"");}catch(e){}
   $("btnInClose").focus({preventScroll:true});
-  if(!introLoad) introLoad=fetch("assets/intro.json?v=0f103207").then(r=>{if(!r.ok)throw 0;return r.json();}).then(d=>{introData=d;}).catch(e=>{introLoad=null;throw e;});
+  if(!introLoad) introLoad=fetch("assets/intro.json?v=cc1ad016").then(r=>{if(!r.ok)throw 0;return r.json();}).then(d=>{introData=d;}).catch(e=>{introLoad=null;throw e;});
   introLoad.then(()=>{
     if(!introOpen||introNow.x!==x) return;
     introNow.d=introData.s[x.ytId];
     const box=$("inBody"), p=el("p","in-text"); box.innerHTML="";
-    box.append(el("p","in-tip","揤黃底的字，聽發音、看意思。"),p);
-    introNow.d[0].split(/(\{[^}]+\})/).forEach(s=>{
-      if(s[0]!=="{"){p.append(s);return;}
-      const h=s.slice(1,-1), b=el("button","iw",h); b.setAttribute("aria-label","生字："+h); b.onclick=()=>openWord(h); p.append(b);
+    box.append(el("p","in-tip","黃底是生字，底線的詞嘛會使揤。"),p);
+    introNow.d[0].split(/(\{[^}]+\}|\[[^\]]+\])/).forEach(s=>{ // {生字}黃底；[講義詞]底線，「若~ná」＝字~讀音
+      if(s[0]!=="{"&&s[0]!=="["){p.append(s);return;}
+      const hk=s[0]==="[", k=s.slice(1,-1), h=k.split("~")[0], b=el("span",hk?"iw hk":"iw",h); // 用 span：標點才不會跑到行首
+      b.dataset.k=k; b.tabIndex=0; b.setAttribute("role","button"); if(!hk) b.setAttribute("aria-label","生字："+h);
+      b.onclick=()=>openWord(k,hk); b.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openWord(k,hk);}}; p.append(b);
     });
-    box.scrollTop=0; paintIntro(); gain(2,"i"+x.ytId);
+    keepTail(p); box.scrollTop=0; paintIntro(); gain(2,"i"+x.ytId);
   }).catch(()=>{if(introOpen)$("inBody").innerHTML='<p class="in-tip">載入失敗，請檢查網路後再點一次。</p>';});
 }
 function shutIntro(){
@@ -4596,25 +4610,25 @@ function closeIntro(then){
   introThen=typeof then==="function"?then:null;
   if(history.state&&history.state.intro) history.back(); else shutIntro();
 }
-function openWord(h){
-  const id=introNow.d[1][h], w=introData.w[id]; if(!w) return;
+function openWord(h,hk){
+  const w=hk?introData.g[h]:introData.w[introNow.d[1][h]], id=hk?w&&w[5]:introNow.d[1][h]; if(!w) return;
   const [han,tl,mean,ex,au]=w, box=$("wcBox"); box.innerHTML="";
   const x=el("button","wc-x"); x.innerHTML=$("btnInClose").innerHTML; x.setAttribute("aria-label","關閉字卡"); x.onclick=closeWord;
   const head=el("div","wc-h"), a=el("a","wc-d","辭典↗");
-  a.href=SUTIAN+"zh-hant/su/"+id+"/"; a.target="_blank"; a.rel="noopener"; a.title="在教育部《臺灣台語常用詞辭典》看「"+han+"」";
+  a.href=SUTIAN+(id?"zh-hant/su/"+id+"/":"zh-hant/tshiau/?lui=tai_su&tsha="+encodeURIComponent(w[0])); a.target="_blank"; a.rel="noopener"; a.title="在教育部《臺灣台語常用詞辭典》看「"+han+"」";
   head.append(el("b","",han),a);
   const src=au?IMT+(typeof au==="number"?"subak/"+Math.floor(au/1000)+"/"+au:au)+".mp3":"";
   const b1=el("button","wc-p"); b1.innerHTML=SND_SVG+"聽發音"; b1.onclick=()=>wPlay(src,tl,b1);
   const m=el("div","wc-m"); m.append(el("span","","華語："));
   const ms=el("div"); mean.forEach((t,i)=>ms.append(el("p","",(mean.length>1?(i+1)+". ":"")+t))); m.append(ms);
-  box.append(x,el("span","wc-k","生字"),head,el("p","wc-t",tl),m,b1);
+  box.append(x,el("span","wc-k",hk?"語詞":"生字"),head,el("p","wc-t",tl),m,b1);
   if(ex){
     const e=el("div","wc-e"), r=el("p","wc-eh"); r.append("例句："+ex[0]); e.append(r);
     if(ex[3]){const b2=el("button","wc-p"); b2.innerHTML=SND_SVG+"例句"; b2.onclick=()=>wPlay(IMT+"leku/"+ex[3]+".mp3","",b2); e.append(b2);}
     e.append(el("p","wc-t",ex[1])); if(ex[2]) e.append(el("p","wc-tr","翻譯："+ex[2]));
     box.append(e);
   }
-  box.append(el("p","wc-src","解說、例句、錄音：教育部《臺灣台語常用詞辭典》"));
+  box.append(el("p","wc-src",(hk?"例句、錄音：":"解說、例句、錄音：")+"教育部《臺灣台語常用詞辭典》"));
   wcOpen=true; $("wcModal").hidden=false; box.scrollTop=0; x.focus({preventScroll:true}); b1.click();
   let n=0; if(!lvS.paid["w"+h]){lvS.paid["w"+h]=1;n=1;}
   if(!lvS.paid["c"+introNow.x.ytId]&&introWords().every(k=>lvS.paid["w"+k])){lvS.paid["c"+introNow.x.ytId]=1;n+=3;toast("這首的生字攏學過囉！");}
