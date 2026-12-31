@@ -1704,7 +1704,7 @@ body.overlay-open .toast{bottom:auto;top:calc(70px + env(safe-area-inset-top,0px
     </ul>
     <div class="ft-bottom">
       <span class="visit-badge" id="visitBadge">觸擊人次 <b>…</b></span>
-      <span class="visit-badge ft-updated">網頁更新：115/12/31/14時</span>
+      <span class="visit-badge ft-updated">網頁更新：115/12/31/18時</span>
       <p class="ft-copy">© 2026 詹宗龍（臺中明道中學）</p>
     </div>
   </footer>
@@ -4514,7 +4514,7 @@ document.body.insertAdjacentHTML("beforeend",
 qCard=function(card,name,items,x,type){
   card.querySelector(".thumb").onclick=()=>qFrom(name,items,type,x);
   if(INTRO.has(x.ytId)){
-    const b=el("button","in-btn","紹介"), tag=card.querySelector(".tag"), r=el("div","in-row");
+    const b=el("button","in-btn","紹介 siāu-kài"), tag=card.querySelector(".tag"), r=el("div","in-row");
     b.title="看《"+x.title+"》的紹介，學歌裡的生字"; b.setAttribute("aria-label",b.title);
     b.onclick=e=>{e.stopPropagation();openIntro(x,()=>qFrom(name,items,type,x));};
     tag.replaceWith(r); r.append(tag,b);
