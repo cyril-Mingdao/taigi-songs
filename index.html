@@ -1287,48 +1287,6 @@ button.genre-tag:focus-visible,button.genre-badge:focus-visible{
     grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:12px}
 }
 </style>
-<style id="thk-css">
-/* 學思達講義／A3 海報 下載預覽（add_dl.py）© 2026 詹宗龍（臺中明道中學） */
-#thk{position:fixed;inset:0;z-index:2147483000;background:#111;color:#fff;display:flex;flex-direction:column;gap:clamp(6px,1.4vmin,12px);padding:clamp(8px,1.6vmin,16px);font-family:var(--font);box-sizing:border-box}
-#thk[hidden]{display:none}
-#thk *{box-sizing:border-box}
-#thk .thk-bar{display:flex;align-items:center;gap:clamp(6px,1.2vmin,12px);flex-wrap:nowrap;min-width:0}
-#thk .thk-tabs{display:flex;gap:6px;flex:0 1 auto;min-width:0}
-#thk .thk-tab{text-decoration:none;border:2px solid #FFD400;background:transparent;color:#FFD400;border-radius:999px;padding:.35em .9em;font:inherit;font-weight:900;font-size:clamp(13px,2.2vmin,19px);white-space:nowrap;cursor:pointer}
-#thk .thk-tab[aria-selected="true"]{background:#FFD400;color:#111}
-#thk .thk-ttl{flex:1 1 auto;min-width:0;font-weight:900;font-size:clamp(14px,2.4vmin,22px);color:#FFD400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#thk .thk-dl{flex:0 0 auto;display:inline-flex;align-items:center;gap:.4em;border:0;border-radius:999px;background:#FFD400;color:#111;font:inherit;font-weight:900;font-size:clamp(13px,2.2vmin,19px);padding:.45em 1em;white-space:nowrap;cursor:pointer}
-#thk .thk-dl svg{width:1.1em;height:1.1em}
-#thk .thk-x{flex:0 0 auto;width:clamp(34px,5.6vmin,46px);height:clamp(34px,5.6vmin,46px);border:2px solid #fff;border-radius:50%;background:transparent;color:#fff;font-size:clamp(18px,3vmin,26px);line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
-#thk .thk-body{position:relative;flex:1 1 auto;min-height:0;overflow:auto;background:#2A2A2A;border-radius:12px;display:flex;justify-content:center;align-items:flex-start;padding:clamp(8px,2vmin,24px)}
-#thk .thk-body img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;background:#fff;box-shadow:0 6px 30px rgba(0,0,0,.5);cursor:zoom-in;margin:auto}
-#thk .thk-body.thk-multi{flex-direction:column;justify-content:flex-start;align-items:center;gap:clamp(8px,2vmin,24px)}
-#thk .thk-body.thk-multi img{flex:0 0 auto;margin:0 auto}
-#thk .thk-body.thk-multi img{aspect-ratio:210/297}
-#thk .thk-body.thk-wide{padding:0 clamp(0px,1.2vw,24px)}
-#thk .thk-body.thk-wide.thk-zoom.thk-zoom img{width:100%}   /* 講義預設滿版寬（老師 2026-12-16）；點圖縮成整頁 */
-#thk .thk-body.thk-zoom img{max-height:none;width:min(100%,1240px);cursor:zoom-out;margin:0 auto}
-#thk .thk-bar,#thk .thk-note{flex:0 0 auto}   /* 大圖時不可被壓扁 */
-#thk .thk-note{color:#bbb;font-size:clamp(11px,1.8vmin,15px);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media (max-width:560px){#thk .thk-ttl{display:none}#thk .thk-tabs{flex:1 1 auto}#thk .thk-tab{padding:.35em .6em}#thk .thk-dl{padding:.45em .7em}}
-@media (max-width:560px){#thk .thk-tab .tl{display:none}}    /* 附件名稱：講義(小組)、講義(個人)、A3 海報、簡報(小組)、簡報(個人)（老師 2026-12-17） */
-@media (max-width:480px){#thk .thk-bar,#thk .thk-tabs{gap:4px}#thk .thk-tab,#thk .thk-dl{font-size:12px}#thk .thk-tab{padding:.35em .45em;border-width:1.5px}#thk .thk-dl{padding:.45em .6em;margin-left:auto}#thk .thk-dl .dw{display:none}}
-@media (max-width:560px){#thk .thk-bar:has(.thk-tab:nth-child(4)){flex-wrap:wrap}#thk .thk-bar:has(.thk-tab:nth-child(4)) .thk-tabs{order:3;flex:1 0 100%}#thk .thk-tab:nth-child(4),#thk .thk-tab:has(~.thk-tab:nth-child(4)){flex:1 1 auto;text-align:center}#thk .thk-bar:has(.thk-tab:nth-child(4)) .thk-dl{margin-left:auto}}   /* 四個以上分頁：手機分頁自成一列 */
-@media (max-width:820px){#thk .thk-bar:has(.thk-tab:nth-child(5)){flex-wrap:wrap}#thk .thk-bar:has(.thk-tab:nth-child(5)) .thk-tabs{order:3;flex:1 0 100%}#thk .thk-bar:has(.thk-tab:nth-child(5)) .thk-tab{flex:1 1 auto;text-align:center;padding-left:.45em;padding-right:.45em}#thk .thk-bar:has(.thk-tab:nth-child(5)) .thk-ttl{display:block}}   /* 五個分頁（小組、個人各有講義與簡報）：平板以下分頁自成一列 */
-@media (max-width:380px){#thk .thk-bar:has(.thk-tab:nth-child(5)) .thk-tabs{flex-wrap:wrap}#thk .thk-bar:has(.thk-tab:nth-child(5)) .thk-ttl{display:none}}
-/* 2026-12-18 透明文字層（textlayer.py）：可圈選、複製講義文字 */
-#thk .tl{position:absolute;overflow:hidden;line-height:1;container-type:inline-size;font-family:"Microsoft JhengHei","PingFang TC",sans-serif}#thk .tl>div{position:absolute;white-space:pre;transform-origin:0 0;color:transparent;cursor:text}#thk .tl>a.lk{position:absolute;display:block;cursor:pointer;border-radius:4px}#thk .tl>a.lk:hover,#thk .tl>a.lk:focus-visible{outline:3px solid #FFD400;background:rgba(255,212,0,.18)}#thk .tl ::selection{background:rgba(0,95,255,.32);color:transparent}@media print{#thk .tl{display:none}}
-#thk .tl,#thk .tl *{-webkit-user-select:text!important;user-select:text!important;-webkit-touch-callout:default!important}   /* 網頁本身禁選字，預覽的講義文字例外 */
-
-/* 本站 button 有最小高度與內距，預覽視窗的鈕要還原 */
-#thk button{min-height:0}#thk .thk-x{padding:0;min-width:0}#thk .thk-ttl{text-align:left}
-@media (max-width:560px){#thk .thk-ttl{display:block;font-size:clamp(11px,3.5vw,16px)}}
-/* 導覽 13 格：電腦一列；手機第一排 6 格、第二排 3 個分類＋4 顆圖示鈕，兩排都滿版 */
-.nav-in{grid-template-columns:repeat(13,minmax(0,1fr))}
-@media(max-width:760px){.nav-in{grid-template-columns:repeat(42,minmax(0,1fr));column-gap:0;row-gap:4px}
-  .nav-in>*{grid-column:span 6;margin:0 2px}.nav-in>:nth-child(-n+6){grid-column:span 7}
-  .nav-in .nav-icon{padding:5px 0}}
-</style>
 <style id="plus-css">
 /* ===== v5：控制列移到下方、等級系統、項目循環（plus.css，由 tools/plus/build_plus.py 併入） ===== */
 .overlay .deck{min-width:0;width:100%;flex:none}
@@ -1484,6 +1442,95 @@ body.overlay-open .toast{bottom:auto;top:calc(70px + env(safe-area-inset-top,0px
 #btnHomeRandom,#btnFavRandom{display:inline-flex;align-items:center;justify-content:center;gap:8px}
 #btnHomeRandom svg,#btnFavRandom svg{width:22px;height:22px;flex:none}
 @media(max-width:480px){.home-head h1{font-size:10vw;white-space:nowrap}}
+
+/* ===== 紹介鈕、紹介視窗、生字卡（版式比照情緒象限字卡） ===== */
+.in-row{display:flex;align-items:flex-end;gap:8px;margin-top:auto;padding-top:4px;min-width:0}
+.in-row .tag{flex:1 1 auto;min-width:0;align-self:center}
+.in-btn{flex:none;min-height:40px;padding:4px 16px;font-size:15.5px;white-space:nowrap;background:#111;color:var(--yellow);border-color:#111}
+.in-btn:hover,.in-btn:focus-visible{background:var(--yellow);color:#111}
+.in-modal,.wc-modal{position:fixed;inset:0;z-index:121;background:rgba(0,0,0,.66);display:flex;align-items:center;justify-content:center;padding:14px}
+.wc-modal{z-index:123}
+.in-panel{background:#fff;color:#111;border:3px solid #111;border-radius:22px;width:min(100%,860px);max-height:calc(100dvh - 28px);display:flex;flex-direction:column;overflow:hidden}
+.in-head{display:flex;align-items:center;gap:12px;background:#111;color:#fff;padding:12px 16px 12px 22px;border-bottom:4px solid var(--yellow)}
+.in-head>div{flex:1;min-width:0}
+.in-head h2{margin:0;font-size:clamp(22px,3.2vw,34px);line-height:1.3;color:var(--yellow);overflow-wrap:anywhere;text-wrap:balance}
+.in-head p{margin:0;font-weight:700;font-size:clamp(15px,1.8vw,19px)}
+.in-head .btn-close{flex:none;background:var(--yellow);color:#111;border-color:var(--yellow);width:44px;height:44px;min-width:44px;min-height:44px;padding:0;display:grid;place-items:center}
+.in-head .btn-close svg{width:20px;height:20px}
+.in-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:12px 22px 16px}
+.in-tip{margin:0 0 6px;font-weight:800;color:#55554e;font-size:clamp(14px,1.6vw,17px)}
+.in-text{margin:0;font-weight:700;font-size:clamp(19px,2.5vw,27px);line-height:1.95;text-wrap:pretty}
+.iw{display:inline;min-height:0;padding:0 4px;margin:0 1px;border:0;border-bottom:3px solid #111;border-radius:6px 6px 0 0;background:var(--yellow);color:#111;font:inherit;font-weight:900;line-height:1.35;white-space:nowrap}
+.iw.ok{background:var(--yellow-soft);border-bottom-style:dotted}
+.iw:hover,.iw:focus-visible{background:#111;color:var(--yellow)}
+.in-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 18px;border-top:2.5px solid #111}
+.in-foot span{font-weight:900;white-space:nowrap;font-size:clamp(15px,1.8vw,19px)}
+.in-foot span.ok::before{content:"✓ "}
+.in-foot button,.wc-p{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.in-foot svg,.wc-p svg{width:18px;height:18px;flex:none}
+.wc{position:relative;background:#111;color:#fff;border:4px solid var(--yellow);border-radius:22px;width:min(100%,620px);max-height:calc(100dvh - 28px);overflow-y:auto;overscroll-behavior:contain;padding:18px 22px 14px}
+.wc p{margin:0}
+.wc-x{position:absolute;right:12px;top:12px;width:46px;height:46px;min-height:46px;padding:0;display:grid;place-items:center;background:#111;color:var(--yellow);border-color:var(--yellow)}
+.wc-x svg{width:20px;height:20px}
+.wc-k{display:inline-block;background:var(--yellow);color:#111;font-weight:900;border-radius:99px;padding:1px 16px;font-size:16px}
+.wc-h{display:flex;align-items:center;flex-wrap:wrap;gap:4px 14px;margin-top:6px}
+.wc-h b{color:var(--yellow);font-weight:900;line-height:1.25;font-size:clamp(38px,8vw,62px)}
+.wc-d{border:2.5px solid var(--yellow);color:var(--yellow);border-radius:99px;padding:5px 16px;font-weight:900;text-decoration:none;white-space:nowrap;font-size:17px}
+.wc-d:hover,.wc-d:focus-visible{background:var(--yellow);color:#111}
+.wc-t{color:var(--yellow-soft);font-weight:700;font-size:clamp(19px,3vw,25px)}
+.wc-m{display:grid;grid-template-columns:auto minmax(0,1fr);font-weight:700;font-size:clamp(17px,2.4vw,20px);margin:4px 0 10px}
+.wc-m p,.wc-e p{text-wrap:pretty}
+.wc-p{background:var(--yellow);color:#111;border-color:var(--yellow)}
+.wc-p.on{background:#fff;border-color:#fff}
+.wc-e{border-top:2px solid #444;margin-top:12px;padding-top:10px}
+.wc-eh{font-weight:900;font-size:clamp(19px,2.8vw,23px)}
+.wc-e .wc-p{margin:8px 0}.wc-e .wc-t{font-size:clamp(16px,2.3vw,19px)}
+.wc-e .wc-tr{font-weight:700;color:#e8e8e0;font-size:clamp(16px,2.3vw,18px)}
+.wc .wc-src{margin-top:10px;color:#bbb;font-size:12.5px}
+.st4.x6{grid-template-columns:repeat(6,minmax(0,1fr))}
+.xpw{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media(max-width:1199px){.st4.x6{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:640px){.xpw{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .in-head{padding:9px 12px 9px 16px}.in-body{padding:10px 16px 14px}.in-foot{padding:9px 12px}.in-foot button{padding:8px 14px}
+  .wc{padding:14px 16px 12px}}
+</style>
+<style id="thk-css">
+/* 學思達講義／A3 海報 下載預覽（add_dl.py）© 2026 詹宗龍（臺中明道中學） */
+#thk{position:fixed;inset:0;z-index:2147483000;background:#111;color:#fff;display:flex;flex-direction:column;gap:clamp(6px,1.4vmin,12px);padding:clamp(8px,1.6vmin,16px);font-family:"Microsoft JhengHei","Noto Sans TC",sans-serif;box-sizing:border-box}
+#thk[hidden]{display:none}
+#thk *{box-sizing:border-box}
+#thk .thk-bar{display:flex;align-items:center;gap:clamp(6px,1.2vmin,12px);flex-wrap:nowrap;min-width:0}
+#thk .thk-tabs{display:flex;gap:6px;flex:0 1 auto;min-width:0}
+#thk .thk-tab{text-decoration:none;border:2px solid #FFD400;background:transparent;color:#FFD400;border-radius:999px;padding:.35em .9em;font:inherit;font-weight:900;font-size:clamp(13px,2.2vmin,19px);white-space:nowrap;cursor:pointer}
+#thk .thk-tab[aria-selected="true"]{background:#FFD400;color:#111}
+#thk .thk-ttl{flex:1 1 auto;min-width:0;font-weight:900;font-size:clamp(14px,2.4vmin,22px);color:#FFD400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#thk .thk-dl{flex:0 0 auto;display:inline-flex;align-items:center;gap:.4em;border:0;border-radius:999px;background:#FFD400;color:#111;font:inherit;font-weight:900;font-size:clamp(13px,2.2vmin,19px);padding:.45em 1em;white-space:nowrap;cursor:pointer}
+#thk .thk-dl svg{width:1.1em;height:1.1em}
+#thk .thk-x{flex:0 0 auto;width:clamp(34px,5.6vmin,46px);height:clamp(34px,5.6vmin,46px);border:2px solid #fff;border-radius:50%;background:transparent;color:#fff;font-size:clamp(18px,3vmin,26px);line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+#thk .thk-body{position:relative;flex:1 1 auto;min-height:0;overflow:auto;background:#2A2A2A;border-radius:12px;display:flex;justify-content:center;align-items:flex-start;padding:clamp(8px,2vmin,24px)}
+#thk .thk-body img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;background:#fff;box-shadow:0 6px 30px rgba(0,0,0,.5);cursor:zoom-in;margin:auto}
+#thk .thk-body.thk-multi{flex-direction:column;justify-content:flex-start;align-items:center;gap:clamp(8px,2vmin,24px)}
+#thk .thk-body.thk-multi img{flex:0 0 auto;margin:0 auto}
+#thk .thk-body.thk-multi img{aspect-ratio:210/297}
+#thk .thk-body.thk-wide{padding:0 clamp(0px,1.2vw,24px)}
+#thk .thk-body.thk-wide.thk-zoom.thk-zoom img{width:100%}   /* 講義預設滿版寬（老師 2026-12-16）；點圖縮成整頁 */
+#thk .thk-body.thk-zoom img{max-height:none;width:min(100%,1240px);cursor:zoom-out;margin:0 auto}
+#thk .thk-bar,#thk .thk-note{flex:0 0 auto}   /* 大圖時不可被壓扁 */
+#thk .thk-note{color:#bbb;font-size:clamp(11px,1.8vmin,15px);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:560px){#thk .thk-ttl{display:none}#thk .thk-tabs{flex:1 1 auto}#thk .thk-tab{padding:.35em .6em}#thk .thk-dl{padding:.45em .7em}}
+@media (max-width:560px){#thk .thk-tab .tl{display:none}}    /* 附件名稱：講義(小組)、講義(個人)、A3 海報、簡報(小組)、簡報(個人)（老師 2026-12-17） */
+@media (max-width:480px){#thk .thk-bar,#thk .thk-tabs{gap:4px}#thk .thk-tab,#thk .thk-dl{font-size:12px}#thk .thk-tab{padding:.35em .45em;border-width:1.5px}#thk .thk-dl{padding:.45em .6em;margin-left:auto}#thk .thk-dl .dw{display:none}}
+@media (max-width:560px){#thk .thk-bar:has(.thk-tab:nth-child(4)){flex-wrap:wrap}#thk .thk-bar:has(.thk-tab:nth-child(4)) .thk-tabs{order:3;flex:1 0 100%}#thk .thk-tab:nth-child(4),#thk .thk-tab:has(~.thk-tab:nth-child(4)){flex:1 1 auto;text-align:center}#thk .thk-bar:has(.thk-tab:nth-child(4)) .thk-dl{margin-left:auto}}   /* 四個以上分頁：手機分頁自成一列 */
+@media (max-width:820px){#thk .thk-bar:has(.thk-tab:nth-child(5)){flex-wrap:wrap}#thk .thk-bar:has(.thk-tab:nth-child(5)) .thk-tabs{order:3;flex:1 0 100%}#thk .thk-bar:has(.thk-tab:nth-child(5)) .thk-tab{flex:1 1 auto;text-align:center;padding-left:.45em;padding-right:.45em}#thk .thk-bar:has(.thk-tab:nth-child(5)) .thk-ttl{display:block}}   /* 五個分頁（小組、個人各有講義與簡報）：平板以下分頁自成一列 */
+@media (max-width:380px){#thk .thk-bar:has(.thk-tab:nth-child(5)) .thk-tabs{flex-wrap:wrap}#thk .thk-bar:has(.thk-tab:nth-child(5)) .thk-ttl{display:none}}
+/* 2026-12-18 透明文字層（textlayer.py）：可圈選、複製講義文字 */
+#thk .tl{position:absolute;overflow:hidden;line-height:1;container-type:inline-size;font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif}#thk .tl>div{position:absolute;white-space:pre;transform-origin:0 0;color:transparent;cursor:text}#thk .tl>a.lk{position:absolute;display:block;cursor:pointer;border-radius:4px}#thk .tl>a.lk:hover,#thk .tl>a.lk:focus-visible{outline:3px solid #FFD400;background:rgba(255,212,0,.18)}#thk .tl ::selection{background:rgba(0,95,255,.32);color:transparent}@media print{#thk .tl{display:none}}
+#thk .tl,#thk .tl *{-webkit-user-select:text!important;user-select:text!important;-webkit-touch-callout:default!important}   /* 網頁本身禁選字，預覽的講義文字例外 */
+
+/* 本站 button 有最小高度與內距，預覽視窗的鈕要還原 */
+#thk button{min-height:0}#thk .thk-x{padding:0;min-width:0}#thk .thk-ttl{text-align:left}
+@media (max-width:560px){#thk .thk-ttl{display:block;font-size:clamp(11px,3.5vw,16px)}}
+@media(max-width:760px){.nav-in .nav-icon{padding:5px 0}}   /* 導覽格數由 plus.css 統一管（14 格） */
 </style>
 </head>
 <body>
@@ -1671,11 +1718,12 @@ body.overlay-open .toast{bottom:auto;top:calc(70px + env(safe-area-inset-top,0px
       </li>
       <li>我的最愛：本次開啟保存</li>
       <li>等級：唱歌累積 XP，進度只存在這個瀏覽器</li>
+      <li>紹介生字：解說、例句、錄音出自<a href="https://sutian.moe.edu.tw/" target="_blank" rel="noopener">教育部《臺灣台語常用詞辭典》</a>（CC BY-NC-ND 2.5 TW）</li>
       <li>字型：<a href="https://tauhu.tw/ji-hing/" target="_blank" rel="noopener">Tauhu Oo 豆腐烏</a>（子集分片載入，台羅聲調與台語漢字完整顯示）</li>
     </ul>
     <div class="ft-bottom">
       <span class="visit-badge" id="visitBadge">觸擊人次 <b>…</b></span>
-      <span class="visit-badge ft-updated">網頁更新：115/12/30/21時</span>
+      <span class="visit-badge ft-updated">網頁更新：115/12/31/08時</span>
       <p class="ft-copy">© 2026 詹宗龍（臺中明道中學）</p>
     </div>
   </footer>
@@ -4402,8 +4450,8 @@ function lvCard(tag){
     (l<20?"<span>距離 Lv."+(l+1)+"「"+LV[l]+"」</span> <span>還差 "+num(Math.max(0,b-lvS.xp))+' XP</span> <span class="k">（本級 '+num(x)+" / "+num(b-a)+"）</span>":"<span>已達最高級</span> <span>XP 繼續累計</span>")+"</small></span></"+tag+">";
 }
 function lvStats(){
-  const t=lvToday(),all=Object.keys(lvS.paid).filter(k=>k[0]==="s").length;
-  return '<div class="st4"><div><b>'+lvStreak()+"</b><span>連續天數</span></div><div><b>"+num(t.xp)+"</b><span>今日 XP</span></div><div><b>"+t.s.length+"</b><span>今日唱完</span></div><div><b>"+all+"</b><span>唱過的歌</span></div></div>";
+  const t=lvToday(),cnt=c=>Object.keys(lvS.paid).filter(k=>k[0]===c).length;
+  return '<div class="st4 x6"><div><b>'+lvStreak()+"</b><span>連續天數</span></div><div><b>"+num(t.xp)+"</b><span>今日 XP</span></div><div><b>"+t.s.length+"</b><span>今日唱完</span></div><div><b>"+cnt("s")+"</b><span>唱過的歌</span></div><div><b>"+cnt("i")+"</b><span>看過紹介</span></div><div><b>"+num(cnt("w"))+"</b><span>學過生字</span></div></div>";
 }
 let lvOpen=false;
 function paintLv(){
@@ -4417,9 +4465,9 @@ function renderLv(){
   const me=level();
   $("lvBody").innerHTML=lvCard("div")+lvStats()+'<h2>二十級總覽</h2><div class="lvs">'+LV.map((x,i)=>{const l=i+1;
       return '<div class="'+(l===me?"now":l<me?"ok":"")+'">'+bird(l,1)+"<b>Lv."+l+"</b><span>"+x+"</span><small>"+num(need(l))+" XP</small></div>";}).join("")+
-    '</div><h2>怎麼得到 XP</h2><div class="xpw">'+[["10","唱完一首"],["10","第一次唱這首"],["2","新歌聽 30 秒"],["2","重播一句練習"],["1","點歌詞跳播"],["1","加入最愛"],["1","看風格說明"]]
+    '</div><h2>怎麼得到 XP</h2><div class="xpw">'+[["10","唱完一首"],["10","第一次唱這首"],["2","新歌聽 30 秒"],["2","重播一句練習"],["1","點歌詞跳播"],["1","加入最愛"],["1","看風格說明"],["2","看歌曲紹介"],["1","學一個生字"],["3","學完一首生字"]]
       .map(x=>"<div><b>+"+x[0]+"</b><span>"+x[1]+"</span></div>").join("")+
-    '</div><ul class="lnote"><li>影片實際播過八成就算唱完，快轉跳過的不算。</li><li>同一首歌每天只計一次「唱完一首」，其他項目每首只計一次。</li></ul>'+
+    '</div><ul class="lnote"><li>影片實際播過八成就算唱完，快轉跳過的不算。</li><li>同一首歌每天只計一次「唱完一首」，其他項目每首只計一次；同一個生字只計一次。</li></ul>'+
     '<h2>進度備份</h2><p>進度只存在這個瀏覽器。換手機或電腦時，先下載，再到新裝置匯入。</p><div class="row"><button type="button" class="primary" id="lvExp">下載進度</button><button type="button" id="lvImp">匯入進度</button><input type="file" id="lvFile" accept=".json,application/json" hidden></div>';
   $("lvExp").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(lvS)],{type:"application/json"}));
     a.download="台語歌等級_進度_"+lvDay()+".json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);};
@@ -4474,6 +4522,120 @@ const _genre=openGenreInfo;
 openGenreInfo=function(k){_genre(k);gain(1,"g"+k);};
 paintLv();
 
+
+/* ---- 紹介：約 150 字全台語字介紹，文內生字可以點讀，字卡連教育部辭典（資料 assets/intro.json 由 tools/intro/build_intro.py 產生） ---- */
+const INTRO=new Set("785sf7xodmY PJJhHihvDpo X06y7ZuT7_Y x-OinY-8bxc 3Y0Ut5ozaKs 0rp3pP2Xwhs Q-Y-C_S5HFY x3bDhtuC5yk DP3TSMhKZnk sQDBYHhCvps zKeBFUgxdsI UocMW7BG0ls BuuIbTF0_b0 k1YQE3YeMyw hUbOOql7P1U xwwMSXolD7U lgLF1eMF-zI UdnSKw0wI8I TAgVVc5hAiE riNecvPcmTE RYRYGxF3lvY 16PEvBa_LXw bV9o1UGVooQ jnjQ8-ggs_o JEPqsxagpyk -fdtRgantgo 0syeyyTBDOU ns_ju2JWyhw _tYLXc7BKD8 Zg3SEaYLq5Y gqpGr_QlUR0 W4dOifzE6R4 I9ubijMNO3U Ez7sOZ2CTbQ Qd33i-OoOk4 j7mNwY6IJmQ kELXLkU08aY _lGnRQHv0DU mNMH7SLGDOw Ou92wShJaAU D3cLm-AuMU0 lKe0k2pF9pc bl_SCkq6m8Q 1nFImzIyYCw GeLTLpaxGkA SnEko_SIf3U 3wrto8oJu5A JJhlRIN90YY ObSPLQ-1fJI gD14iiXq7Xw Wd8rajY3-ag xrXtveuEZjs 0E_UWytH-6U HfboDBASKZ4 ulKrn-3GraI MaJYdrJP3uw M9m_peQvgO8 ra6FtwuNMVU N-Qe9GvGKNI l5VtOPVif1o 8nwJknqCPb8 CTY_8TTz70A SXJwFVMqoKQ Q8seAlZ5PMA z_OHuXPrTBs Nk1FoNw7G2g UapMQdq0NB4 JvkqZrYJUe8 hRyh5c9LVpI qu7PteBRKOM EjdvI22Bmuo 4TundgWpJA4 4BhG-XJAzX8 ybfWYpYhTQQ Y1H22SMnS5M XesGaDpBgLA s8MKF5o6lco vkKPaQoD83Y lYhIKRYIaXs rTLL3p8Tdtk SJ-o1OsyMQk nhkWfr4jScA bTPEofbCxB8 tDmX0qpCTO0 B-nfZnomUWA EBBw4fBZRTg Jg9tai2dQwo lbpgKhi3S0U aXOqPZdDeRE vmNIJewHIJ8 cxpFzRESmPg oLuXwZFtiug YRMg3smsZTo kEXCoQNY6Mc kkUWlcjmOew p_fEh6dBAG0 jekAZlNv29A qXv7POo5MNI _YWlFub_BB4 IE06OrYg_qk xzxoqLBNVvw vkOm4zCyjFw vo7cLogL4Xc 6LOann-uYj0 OoWZ7CwQ09M xqDAHc0_RNE SqnZvP8ylFc 6P_9we_rWgM icrNtldC0dg KSq5wxw9-9Q c9PEYJdwdwI Roxj9OR6ufk IQoXh8eaOHo WzedDxXnPCs -A77BmS_rks 5VUUGZ1-nlY 1j_mpwKmlJg AbEH2CToyBM K_e4fJHs4XQ a5z-AOdCAx8 Wil6crOV6DU Fahq1RfycXY _ymz7g8gP54 Sj8vtJYlHOg m60hjpNtq5k WmoS8-HEqFQ 2AF4jzO656Q 1D6nutuBytE 8thCxnYT7UQ e_2e13YQ2bY WNxbzeI0i0s XsOh9rcv7Eo oy2tkzNErxA mwe7MXvC8yQ 3JfH2f_3eFU g4HZ0pMBYLI 9f1t2PNfHQ0 h86GKso7ACU _uHrNwioG38 OU99A2KP3HU 8yoh5hefVxE e7TrLzXwSbg EERUGGCCj7Y zCeVMbufeAk -AZb7CeSr2o _qKjS7wxZXE p8NkkbfkCqs sQB_Sxks9Tk qUHeJi6FXzE F-NbD2VX0lQ 6ICYWGPISNQ wMisfntRANI mD0g8KITitA ry7Q0oFq-74 DWNBdIOP1a8 pZrUtHVnQdM YcwfU5ewvts WXKnqw1M_wY -KJO6Ht1IKc DL_dUWgssIw yG7E6smLIEM iysQ6nzofn0 F-f8fHMmcQU 2xkCJVzkjQc zTDC0iTz7_I 7sHgRJrTYxQ WrDCEp_RpnE qztnB35MR2Q pYh9HEMpaJA 0B1e83rdUB0 Q5yKI4XaaFQ yPsijC67-pI asAAhcmOp1A kjtAWN8lRVY eSJxBd1WhV4 o2QB8TkXWA4 i2GjXqhPXRw XI4S4xUQI58 vdPNS2hrRh0 pjM14Xr9p08 XRty1mOj2PA ZknnvjxUqdI Ey9naUtuv0s VjQqu6zDqzE MJXSRt2zSLE MH74E4YFHWI ALo_iaBponQ wRnhhV7hmhg bR0aWg3d_n0 m45fUda0xP4 NXEgjlJ4pdo v2zjxM4wtZc ajbfxPnpInU tH3K5tEHtt8 uyQIh_ss7nM 4oTDJkVtWgU EqoQhUaLYsI AyH8yjY1tkg -v8DxrOVUds PAREZioJE-M ofEmXJsl1hc fgnjmqr8lcY RU5Z8GPxYIE gJueqw1DPVs 1tyDacXXHmI wi-iK-787hM DCs5SzQzppk vEaUVkop5c0 lPMarJqNyuk _giBCPrNzjw pRGZHF8EUWY _P-VdZnqcRw NAtRUVUQYis 7HxmljnwTOA TETgKjSSxpc -ku1lXbCJ6o GaREgcP3bpo jTIldq-m2cY i0CHSIYHKPI ZdYNIL16z-4 EhAZpi4TWAI XFTIb6ERtL4 L8-DobqhvnY uHBtsmMnH9I iesIF4SQl7w Bz3XV5o15es E8QoYoWrWQQ 1M4-w5-ybhk 1mihfJ8KsFw fdfOygUpdeg Xpv1jKEtkJw 4HUbdfYHHzs 0jCuYbFGoHs -laWz7wzEU4 X6XLLMuOhHM pbRcXNBP82Y 0Ju869k8dFY mxQpr5B_SIg U-G1NVxN8Hg 4VdGg5i2S2U Jf-0DeVIBl8 U9W2k_G7BaI loDQqS0EUqI 6h7mPGFfvEI Nv40JAXYG_w -t66PUIRppU lS5wQzrFBMo tmsxfutuTqM ydbb7SJCZu0 zuAnjj8b5MM 6p2FeVXBM5s TroJ8sC6Tck G2UJhUCmuy8 atSwDi-b5QA vuJbqgEb8VQ pFSLu6jzKUQ j21GkfmEvIM pks18TGlPTY 5W9VA9OiojQ KbAf8jqhFy8 3xOUfC-N0xs GIgBEQfrmZk vSqwlp_xMAw Wv7LRrZRT6A xDcG2jz90ak ml8v88wLc3s VsF6sLnX9ZA PxUJtNcd39o GTqs5TOFifQ F5Ab7BytIZU mAY9FRCaNi4 mQJ4pNLzw8o rYxykvZAWfc Vi0X0ZbmzUc XmdTVAOJNlM 3GY31MKa9nk 7okRZnDHmnE moP3CzhVNHQ dcKkfXYtDAQ Xv4hUqkWIm8 aM9E7fFn990 TAWqTKL64qM 5DBzkQZOm1U BBOX8nClhfs G7wajiv02HA fh_gSLX9QI4 fOKQcemzjDU S5g3yi6jInY WKnPHmb3J38 jJjdVYTKAIQ uwBpXyWGDh4 Dr0U0djfwIk wLNu6MQlIOk INmTY0Gm8Bs EJqRWSolcC4 rJQRS18-aI4 0nqHVxp2gmY P96cju35j54 aiH-qnATCR8 3_NVTGLlm5g 2QcpIElXlko j9l0uRgfGFE 6GRdebCGobc swJ1LHSs-Go Mwb4UnIQKqU wRwG_z1SzAk J5G5oOeX5gE 89UX_D_mwaQ WHANnuPJ_1M fNwsF9JDoF8 Rm2cKXmxR9Y CtYwf13i0EU -9FRe85bNnc Z7N8ZqiXV-M kK9a7e5zS4g NMl8gvdjzx8 17K8agMX8Dw -B28iXJFA04 qxie9hUP6Io oayWx1Hr-TQ mAF0rLDssDw Zjrxeip7bIw WJ_7K6LBets nQXwhPjonyo D3xB2c2p6QQ Feoa9sBrY54 pSuygkRy8Y8 ZwPlcV-HIMQ EAOlhoZkZvE rLi5FinL9dY juUedbC7J0s 2iOTunnAXqg CV_6_FtJ380 Odkp6LprUko eX4hdrEcVTo 52aCL_0NGVg 3NPObybepko IrOcQ9H6qGA CrdtPGWcC4w CFwcLZKyRVE 6wEZNlIAaAY e8aV1rrEKf4 lVjGxpH2tT0 0v0rXoxHq2Q kYjjWQI6YW4 Ml3R-4a9ayc HQ4ePemE2Ao qQudrt5vXhg PtaCEXkZxA4 XMVC-4U_veI wJ2YIVJRbP0 rkg12G-jX3Q PNyjQ5pWOUs RKfzzYbl9Ug X022NDpVl60 8bEMCKhPx34 nUoG0OCl6FI 5LjeMHMbx68 oJv3LTLpRkk Ww-qhAcWd1s 32qnRirU7ZA S2Z6YsVGNNs do0YE8y3GgQ xX0MosYl54Q 52G0XuXvOKc 1r7eLP4703k q0M-ycHnr1Q idU-KNeFkII 0qXQNNUDK_A q3iKK-rBix4 eogs49ty6Fk LGv1MaEknn8 c7CgGqSDLpo PTaXHjz6okQ lQEvASlTMvo qCaQMPAa8fs lc_Nri9ctEk 0BTMQVDiWfE s_jFrZn_kV4 j48sRP-89eE ok3mjAQnRQY p3YoakIW9Rc FNNRUgI-fgA tJ2f0oCWAMQ hJuK2p_yYJE bEM4_669qRk oJ1KxOAGv7A 55W2m60bTWc YoTYV4-qftw xapB8FuZZCI bpojVYkBLhc xyZXiQKBuKw tb49WwFBy_c v34HcM6vSCM Qnq6G6MsEE0 QY9Ms074ypA D89WsZCBEW8 o5xuXAnvHX0 LCK66ysppZ0 -lsmOgdVgAs IhU6-F_bUZg 4Dv3VbPQNHI 20Ww_9xs5q0 EmIKoJfxg2k 6IGKb1fVt_Q JajiE38M-5M OXsSy_LT5Pg Nwsb-AaJzi8 9u4_d3Nyyao ggWWEg84-4w N02PGc2YllY syhV5tDM8dk pvMYjxZU56w Y11bQg8lKTc TyIvowgDz7w 5ki3c8Szt7Y MRLqFDpJXk4 9mBksJVwZRU OTOX7OhRRiU UhmNntftBp8 Goqr2Q6vBB0 V_XyRk_zqP4 oP7YQ9WyznQ wRvibcF_RQY UBsyzTZKvEQ od9OOVNZPVY jz_S_3vYxBE rNi3_TUASJQ ehl-pc0syCU Kdwo0GAXj1o ssRfm60CHE8 vf1tsPWVOOU dfsEV0Uaug8 Vt_gPIykbsk y5ZTkQg6-No NBRN1aRzQa0 nc3pUuXK_MU RyRpwacKLIY xas4G-bM6Ic pNYsmS-WXoA 4grTeVVdviA X9YN66gwsNA y_6fOEVOl5Y kAtJ2o3WxY8 ooKiMcInnoo eid1o0MDE74 Hv4UhCPEgns MGFP-cHP8Nk tz4XyZMOqFc 1u18YBEiAWU PXa0P3lPSts QiaQY4oj24Y Vs5271_7Fys TFToozGW8jU EGZyecHCxAc 0G3bmGOoajI h3Y1zZK7AfQ V5ZC8gNnpkw FJMZDqO3yNg Wntk07vT520 PfC2LyJaEUM soIFah4Dk2o LtunmrE1i5I 4vZMeHykGlk 7PLjFx7hpWI pUW48JSLfT4 UpshcR9Zjik pxButJNOYtg QdhN_wD7Lw8 WrlDbeJVAJg PkVbYIMRigU YKFvBpol-D4 dupkKrTAgZo R9pPiKJN5Ic xbAm02UrCeg kh4In2OpfQI g4mQmLZ-lEw Eesynd-2to0 AQvUS1otyfs B7qfk64FpEw -A3tKkPFBd8 RT1EiLGKkzA QMYN8ch1WGc jPu3u8kfxCw kNZhRS0Mnhk 3MNqX2JPQLY TFOfEXlfLJo 5h_mxY1At7E C7UZvsTM1mY D4yJ85oqjzQ W8Qa5YQ9UzA qogG4fdeUIk a__QJ39ba1o lGF2QrDLXCM ouK4gL8xUyU OV9p5TYHdyY vlY5Fvzy9Yg g3kfnn_dWdU scQJ16SLZUo 5kRZn_jkb6s".split(" "));
+const SUTIAN="https://sutian.moe.edu.tw/", IMT=SUTIAN+"media/senn/mp3/imtong/";
+const SND_SVG='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3l15 9-15 9z"/></svg>';
+let introData=null, introLoad=null, introNow=null, introOpen=false, wcOpen=false, introThen=null, wAudio=null, sndPlus=null;
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;if(t==="button")e.type="button";return e;};
+document.body.insertAdjacentHTML("beforeend",
+  '<div class="in-modal" id="inModal" hidden role="dialog" aria-modal="true" aria-labelledby="inTitle"><div class="in-panel"><div class="in-head"><div><h2 id="inTitle"></h2><p id="inSub"></p></div><button type="button" class="btn-close" id="btnInClose" aria-label="關閉"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div><div class="in-body" id="inBody"></div><div class="in-foot"><span id="inCnt"></span><button type="button" class="primary" id="btnInPlay">'+SND_SVG+'聽這條歌</button></div></div></div>'+
+  '<div class="wc-modal" id="wcModal" hidden role="dialog" aria-modal="true" aria-label="生字卡"><div class="wc" id="wcBox"></div></div>');
+qCard=function(card,name,items,x,type){
+  card.querySelector(".thumb").onclick=()=>qFrom(name,items,type,x);
+  if(INTRO.has(x.ytId)){
+    const b=el("button","in-btn","紹介"), tag=card.querySelector(".tag"), r=el("div","in-row");
+    b.title="看《"+x.title+"》的紹介，學歌裡的生字"; b.setAttribute("aria-label",b.title);
+    b.onclick=e=>{e.stopPropagation();openIntro(x,()=>qFrom(name,items,type,x));};
+    tag.replaceWith(r); r.append(tag,b);
+  }
+  return card;
+};
+function wPlay(src,tl,btn){
+  if(!wAudio){wAudio=new Audio();wAudio.onended=wAudio.onpause=()=>document.querySelectorAll(".wc .on").forEach(b=>b.classList.remove("on"));}
+  wAudio.pause();
+  document.querySelectorAll(".wc .on").forEach(b=>b.classList.remove("on"));
+  const plus=()=>{ /* 辭典沒有整詞錄音才用 snd-plus 逐音節播 */
+    if(!sndPlus) sndPlus=new Promise((ok,no)=>{const s=el("script");s.src="https://cyril-mingdao.github.io/taigi-class-games/assets/snd-plus.js";s.onload=ok;s.onerror=no;document.head.append(s);});
+    sndPlus.then(()=>holo(btn,tl)).catch(()=>toast("發音載入失敗，請檢查網路"));
+  };
+  if(!src){plus();return;}
+  if(btn) btn.classList.add("on");
+  wAudio.src=src;
+  wAudio.play().catch(e=>{if(e.name==="NotSupportedError"&&tl)plus();else if(e.name!=="AbortError")toast("發音載入失敗，請檢查網路");});
+}
+function introWords(){return introNow?Object.keys(introNow.d[1]):[];}
+function paintIntro(){
+  const w=introWords(), n=w.filter(h=>lvS.paid["w"+h]).length;
+  $("inCnt").textContent="生字學過 "+n+"／"+w.length;
+  $("inCnt").classList.toggle("ok",n===w.length);
+  document.querySelectorAll("#inBody .iw").forEach(b=>b.classList.toggle("ok",!!lvS.paid["w"+b.textContent]));
+}
+function openIntro(x,play){
+  if(introOpen) return;
+  introOpen=true; introThen=null; introNow={x,play,d:["",{}]};
+  $("inTitle").textContent=x.title; $("inSub").textContent=x.singer||"";
+  $("inBody").innerHTML='<p class="in-tip">載入中…</p>'; $("inCnt").textContent="";
+  $("inModal").hidden=false; document.body.classList.add("overlay-open");
+  try{history.pushState({intro:1},"");}catch(e){}
+  $("btnInClose").focus({preventScroll:true});
+  if(!introLoad) introLoad=fetch("assets/intro.json?v=0f103207").then(r=>{if(!r.ok)throw 0;return r.json();}).then(d=>{introData=d;}).catch(e=>{introLoad=null;throw e;});
+  introLoad.then(()=>{
+    if(!introOpen||introNow.x!==x) return;
+    introNow.d=introData.s[x.ytId];
+    const box=$("inBody"), p=el("p","in-text"); box.innerHTML="";
+    box.append(el("p","in-tip","揤黃底的字，聽發音、看意思。"),p);
+    introNow.d[0].split(/(\{[^}]+\})/).forEach(s=>{
+      if(s[0]!=="{"){p.append(s);return;}
+      const h=s.slice(1,-1), b=el("button","iw",h); b.setAttribute("aria-label","生字："+h); b.onclick=()=>openWord(h); p.append(b);
+    });
+    box.scrollTop=0; paintIntro(); gain(2,"i"+x.ytId);
+  }).catch(()=>{if(introOpen)$("inBody").innerHTML='<p class="in-tip">載入失敗，請檢查網路後再點一次。</p>';});
+}
+function shutIntro(){
+  shutWord(); introOpen=false; $("inModal").hidden=true;
+  document.body.classList.remove("overlay-open");
+  const f=introThen; introThen=null; if(f) f();
+}
+function closeIntro(then){
+  introThen=typeof then==="function"?then:null;
+  if(history.state&&history.state.intro) history.back(); else shutIntro();
+}
+function openWord(h){
+  const id=introNow.d[1][h], w=introData.w[id]; if(!w) return;
+  const [han,tl,mean,ex,au]=w, box=$("wcBox"); box.innerHTML="";
+  const x=el("button","wc-x"); x.innerHTML=$("btnInClose").innerHTML; x.setAttribute("aria-label","關閉字卡"); x.onclick=closeWord;
+  const head=el("div","wc-h"), a=el("a","wc-d","辭典↗");
+  a.href=SUTIAN+"zh-hant/su/"+id+"/"; a.target="_blank"; a.rel="noopener"; a.title="在教育部《臺灣台語常用詞辭典》看「"+han+"」";
+  head.append(el("b","",han),a);
+  const src=au?IMT+(typeof au==="number"?"subak/"+Math.floor(au/1000)+"/"+au:au)+".mp3":"";
+  const b1=el("button","wc-p"); b1.innerHTML=SND_SVG+"聽發音"; b1.onclick=()=>wPlay(src,tl,b1);
+  const m=el("div","wc-m"); m.append(el("span","","華語："));
+  const ms=el("div"); mean.forEach((t,i)=>ms.append(el("p","",(mean.length>1?(i+1)+". ":"")+t))); m.append(ms);
+  box.append(x,el("span","wc-k","生字"),head,el("p","wc-t",tl),m,b1);
+  if(ex){
+    const e=el("div","wc-e"), r=el("p","wc-eh"); r.append("例句："+ex[0]); e.append(r);
+    if(ex[3]){const b2=el("button","wc-p"); b2.innerHTML=SND_SVG+"例句"; b2.onclick=()=>wPlay(IMT+"leku/"+ex[3]+".mp3","",b2); e.append(b2);}
+    e.append(el("p","wc-t",ex[1])); if(ex[2]) e.append(el("p","wc-tr","翻譯："+ex[2]));
+    box.append(e);
+  }
+  box.append(el("p","wc-src","解說、例句、錄音：教育部《臺灣台語常用詞辭典》"));
+  wcOpen=true; $("wcModal").hidden=false; box.scrollTop=0; x.focus({preventScroll:true}); b1.click();
+  let n=0; if(!lvS.paid["w"+h]){lvS.paid["w"+h]=1;n=1;}
+  if(!lvS.paid["c"+introNow.x.ytId]&&introWords().every(k=>lvS.paid["w"+k])){lvS.paid["c"+introNow.x.ytId]=1;n+=3;toast("這首的生字攏學過囉！");}
+  if(n) addXp(n);
+  paintIntro();
+}
+function shutWord(){wcOpen=false;$("wcModal").hidden=true;if(wAudio)wAudio.pause();}
+function closeWord(){shutWord();$("btnInClose").focus({preventScroll:true});}
+$("btnInClose").onclick=closeIntro;
+$("btnInPlay").onclick=()=>closeIntro(introNow.play);
+$("inModal").onclick=e=>{if(e.target===$("inModal"))closeIntro();};
+$("wcModal").onclick=e=>{if(e.target===$("wcModal"))closeWord();};
+window.addEventListener("popstate",e=>{
+  if(!introOpen) return;
+  e.stopImmediatePropagation();
+  if(wcOpen){shutWord();try{history.pushState({intro:1},"");}catch(_){}return;} /* 返回鍵先關字卡 */
+  shutIntro();
+},true);
+document.addEventListener("keydown",e=>{
+  if(!introOpen||e.key!=="Escape") return;
+  e.stopImmediatePropagation(); if(wcOpen) closeWord(); else closeIntro();
+},true);
+/* 返回鍵關紹介或等級頁時，底下的分類頁要留著（window 的 popstate 依登記順序執行，攔不住原本那支） */
+const _closeCat=closeCategory;
+closeCategory=function(r){if(introOpen||lvOpen)return;_closeCat(r);};
 /*plus-end*/
 /* ============ 啟動 ============ */
 renderTop100(); /* 首屏只渲染各類前 10 張；台羅詞典／歌詞檔／3 萬首目錄都點歌才載 */
@@ -4561,7 +4723,7 @@ $("btnCatBack").onclick=()=>{
 /* 下載鈕：先預覽（不進入全螢幕），再按「下載 PDF」。Chrome／Edge 電腦版開「另存新檔」並預設桌面，其他瀏覽器用一般下載。
    © 2026 詹宗龍（臺中明道中學） */
 (() => {
-  const DOCS = [{"tab": "講義(個人)", "title": "學思達講義(個人)《我欲推薦ê台語歌》", "img": ["assets/handout/handout-1.webp?v=d316dd8d"], "wide": true, "tl": "assets/handout/handout-text.json?v=b27af206", "pdf": "assets/handout/handout.pdf?v=41586cdf", "name": "詹宗龍-我欲推薦ê台語歌-學思達講義(個人).pdf"}], LINKS = [];
+  const DOCS = [{"tab": "講義(個人)", "title": "學思達講義(個人)《我欲推薦ê台語歌》", "img": ["assets/handout/handout-1.webp?v=beafac43", "assets/handout/handout-2.webp?v=822a26d1"], "wide": true, "tl": "assets/handout/handout-text.json?v=381bc326", "pdf": "assets/handout/handout.pdf?v=fc173c3c", "name": "詹宗龍-我欲推薦ê台語歌-學思達講義(個人).pdf"}], LINKS = [];
   const d = document, $ = id => d.getElementById(id);
   const ov = d.createElement('div');
   ov.id = 'thk'; ov.hidden = true; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', '下載');
