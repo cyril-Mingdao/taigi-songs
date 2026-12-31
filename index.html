@@ -1444,9 +1444,13 @@ body.overlay-open .toast{bottom:auto;top:calc(70px + env(safe-area-inset-top,0px
 @media(max-width:480px){.home-head h1{font-size:10vw;white-space:nowrap}}
 
 /* ===== 紹介鈕、紹介視窗、生字卡（版式比照情緒象限字卡） ===== */
-.in-row{display:flex;align-items:flex-end;gap:8px;margin-top:auto;padding-top:4px;min-width:0}
-.in-row .tag{flex:1 1 auto;min-width:0;align-self:center}
-.in-btn{flex:none;min-height:40px;padding:4px 16px;font-size:15.5px;white-space:nowrap;background:#111;color:var(--yellow);border-color:#111}
+.in-row{display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:4px;min-width:0}
+.in-row .tag{text-wrap:balance;flex:1 1 auto;min-width:0;align-self:center}
+/* 紹介鈕與風格小標同寬、同高、同圓角；::after 放大可點範圍，手機才好按 */
+.nf-card .genre-tag,.in-btn{flex:none;width:8.9em;min-height:0;padding:0;text-align:center;font-size:12.5px;font-weight:900;line-height:1.6;border:2px solid #111;border-radius:999px;white-space:nowrap}
+.in-btn{position:relative;background:#111;color:var(--yellow)}
+.in-btn::after{content:"";position:absolute;inset:-7px -8px -11px}
+@media(max-width:760px){.nf-card .genre-tag,.in-btn{font-size:11.5px}}
 .in-btn:hover,.in-btn:focus-visible{background:var(--yellow);color:#111}
 .in-modal,.wc-modal{position:fixed;inset:0;z-index:121;background:rgba(0,0,0,.66);display:flex;align-items:center;justify-content:center;padding:14px}
 .wc-modal{z-index:123}
