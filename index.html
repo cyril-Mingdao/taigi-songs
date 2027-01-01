@@ -1510,6 +1510,25 @@ body.overlay-open .toast{bottom:auto;top:calc(70px + env(safe-area-inset-top,0px
   .in-head{padding:9px 12px 9px 16px}.in-body{padding:10px 16px 14px}.in-foot{padding:9px 12px}.in-foot button{padding:8px 14px}
   .wc{padding:14px 16px 12px}}
 @media(max-height:520px){.in-head{padding:4px 12px 4px 16px;border-bottom-width:3px}.in-body{padding:6px 16px}.in-foot{padding:4px 12px}.in-foot button{padding:4px 14px;min-height:36px}.in-tip{margin:0}}
+/* ===== 字幕逐字對照：漢字佇頂、羅馬字佇正下跤 ===== */
+.lyric-line{display:flex;align-items:baseline}
+.lyric-line .ln{flex:none}
+.lyric-body{flex:1 1 auto;min-width:0;display:block}
+.lyric-body.al{text-wrap:balance;line-height:1.25}
+.lw{display:inline-flex;flex-wrap:wrap;max-width:100%;vertical-align:top;margin:1px .35em 3px 0}
+.lw.gap{margin-left:.55em}
+.lt{display:inline-block;max-width:100%;vertical-align:top}.sub-han .lt{display:inline}
+.lc{display:inline-flex;flex-direction:column;align-items:center}
+.lh{white-space:nowrap}
+.lr{white-space:nowrap;font-size:15px;font-weight:600;color:#6b6b63;line-height:1.3;padding:0 .04em}
+.lyric-line.done .lr{color:#a3a398}
+.lyric-line.active .lr{color:#2a2a24}
+.sub-han .lr,.sub-rom .lh{display:none}
+.sub-han .lyric-body.al{line-height:1.45}
+.sub-han .lw,.sub-han .lc{display:inline;margin-right:0}
+.sub-rom .lr{font-size:19px;color:inherit}
+.sub-rom .lw{margin:0 .4em 0 0}
+.lyrics .lyric-line:first-child,.lyrics .lyric-line:first-of-type{padding-right:14px}   /* 第一句袂碰著複製鈕，免留位 */
 </style>
 <style id="thk-css">
 /* 學思達講義／A3 海報 下載預覽（add_dl.py）© 2026 詹宗龍（臺中明道中學） */
@@ -1719,7 +1738,7 @@ body.overlay-open .toast{bottom:auto;top:calc(70px + env(safe-area-inset-top,0px
     </ul>
     <div class="ft-bottom">
       <span class="visit-badge" id="visitBadge">觸擊人次 <b>…</b></span>
-      <span class="visit-badge ft-updated">網頁更新：115/12/31/20時</span>
+      <span class="visit-badge ft-updated">網頁更新：116/01/01/10時</span>
       <p class="ft-copy">© 2026 詹宗龍（臺中明道中學）</p>
     </div>
   </footer>
@@ -2298,6 +2317,8 @@ function renderStage(beat){
 function applySubtitleMode(){
   document.querySelectorAll("[data-sub]").forEach(b=>
     b.classList.toggle("on",b.dataset.sub===subtitleMode));
+  $("lyricsList").classList.toggle("sub-han",subtitleMode==="han");
+  $("lyricsList").classList.toggle("sub-rom",subtitleMode==="rom");
   document.querySelectorAll(".lyric-line").forEach(el=>{
     const han=el.querySelector(".lyric-han"), rom=el.querySelector("small");
     if(han) han.hidden=subtitleMode==="rom"&&!!rom;
@@ -3304,7 +3325,7 @@ function maybeRepickLyrics(){
 }
 async function loadLyrics(song){
   const token=++lyricToken;
-  await Promise.all([loadGroupLyrics(),loadSyncBaked()]);
+  await Promise.all([loadGroupLyrics(),loadSyncBaked(),loadAlign()]);
   if(token!==lyricToken||current!==song) return;
   if(applyBakedSync(song)) return; /* 500 首逐首檢查烘入結果優先 */
   if(song.plainFirst&&song.plainFallback){ /* MV劇情長、LRCLIB時間對不上：說明欄歌詞約略跟播 */
@@ -3335,9 +3356,7 @@ function renderLyricsList(song){
     const b=document.createElement("button");
     b.className="lyric-line"; b.type="button";
     b.innerHTML='<span class="ln">'+(i+1)+'</span>';
-    const han=document.createElement("span"); han.className="lyric-han"; han.textContent=line.t;
-    b.append(han);
-    if(line.r){const sm=document.createElement("small");sm.textContent=line.r;b.append(sm);}
+    b.append(lyricBody(line)); /* 逐字對照，見 plus.js */
     b.title="點這句跳播";
     b.onclick=()=>seekToLine(i,true);
     list.append(b);
@@ -3446,7 +3465,7 @@ function loadSong(song,autoplay){
 }
 /* 動漫／樂團烘入歌詞延後載入：影片先播，歌詞檔到再套上（仍是同一首才套） */
 async function loadBakedLyrics(song){
-  await Promise.all([loadGroupLyrics(),loadSyncBaked()]);
+  await Promise.all([loadGroupLyrics(),loadSyncBaked(),loadAlign()]);
   if(current!==song) return;
   if(applyBakedSync(song)){song.needsBaked=false;return;} /* 逐首檢查烘入優先 */
   try{
@@ -4232,6 +4251,59 @@ $("searchInput").oninput=e=>{
 };
 
 /*plus-start*/
+/* ===== 字幕逐字對照：羅馬字囥佇家己彼字的下跤 =====
+   字數＝音節數就一字一音；夾華語、日語、合音的句照 lyric-align.json（tools/align/build_align.py 產生）；
+   對袂起來的句（值是空的、抑是表內無）整句頂下排，無硬配。 */
+let LYRIC_ALIGN=null;
+const loadAlign=()=>LYRIC_ALIGN?Promise.resolve():fetch("assets/lyric-align.json?v=bf14cddb").then(r=>r.json()).then(j=>{LYRIC_ALIGN=j;}).catch(()=>{LYRIC_ALIGN={};});
+const RO_RE="[A-Za-z0-9\u00c0-\u024f\u0300-\u036f\u1e00-\u1eff\u207f'\u2019]+",
+  HA_RE="[\u2e80-\u2fff\u3005-\u3007\u3040-\u30ff\u3400-\u9fff\uf900-\ufaff\ue000-\uf8ff\u{20000}-\u{3ffff}]";
+/* 切做單位，標點黏佇邊仔的單位：開括號黏後壁，其他黏頭前；sp＝頭前有空格 */
+function cutUnits(s,re){
+  const o=[]; let p=0,pre="",m; const R=new RegExp(re,"gu");
+  const gap=g=>{
+    const sp=/\s/.test(g), q=g.match(/^(\S*)(?:\s+([\s\S]*))?$/)||[0,g,""];
+    let a=q[1]||"", b=(q[2]||"").replace(/\s+/g,"");
+    if(!sp){const k=a.search(/[(（【\[「『“]/); if(k>=0){b=a.slice(k);a=a.slice(0,k);}}
+    if(o.length) o[o.length-1].x+=a; else b=a+b;
+    return [b,sp||!o.length];
+  };
+  while((m=R.exec(s))){const [b,sp]=gap(s.slice(p,m.index)); o.push({x:b+m[0],sp}); p=m.index+m[0].length;}
+  if(o.length) o[o.length-1].x+=s.slice(p).replace(/\s+/g,"");
+  return o;
+}
+/* 回傳 [詞…]，詞＝[[漢字,羅馬字]…]；null＝整句頂下排 */
+function alignLine(t,r){
+  const a=cutUnits(t,RO_RE+"|"+HA_RE), b=cutUnits(r,RO_RE), k=LYRIC_ALIGN&&LYRIC_ALIGN[t+"|"+r];
+  if(!a.length||!b.length||k==="") return null;
+  const seg=k?k.split(" ").map(x=>x.split(":").map(Number)):a.length===b.length?a.map(()=>[1,1]):null;
+  if(!seg) return null;
+  const W=[]; let i=0,j=0;
+  const join=(l)=>l.map((u,n)=>(n&&u.sp?" ":"")+u.x).join("");
+  for(const [x,y] of seg){
+    const A=a.slice(i,i+x), B=b.slice(j,j+y);
+    const cell=[join(A),join(B)], stick=i&&y&&j&&!B[0].sp&&!A[0].sp&&W.length;
+    if(stick) W[W.length-1].push(cell); else {W.push([cell]); if(i&&A[0].sp) W[W.length-1].gap=true;}
+    i+=x; j+=y;
+  }
+  return i===a.length&&j===b.length?W:null;
+}
+function lyricBody(line){
+  const h=document.createElement("span"); h.className="lyric-body";
+  const mk=(c,x,p)=>{const e=document.createElement("span");e.className=c;if(x!=null)e.textContent=x;p.append(e);return e;};
+  const W=line.r?alignLine(line.t,line.r):null;
+  if(!W){ mk("lyric-han",line.t,h); if(line.r){const s=document.createElement("small");s.textContent=line.r;h.append(s);} return h; }
+  h.classList.add("al");
+  for(const w of W){
+    const e=mk("lw"+(w.gap?" gap":""),null,h);
+    for(const [t,r] of w){const c=mk("lc",null,e); mk("lh",t,c); mk("lr",r||"\u00a0",c);}
+  }
+  /* 尾溜至少三字黏做伙，折行袂賰一兩字 */
+  const N=e=>[...e.querySelectorAll(".lh")].reduce((n,x)=>n+[...x.textContent].length,0);
+  if(N(h)>4){const t=document.createElement("span");t.className="lt";h.append(t);while(N(t)<3)t.prepend(t.previousSibling);}
+  return h;
+}
+
 /* ============ v5：項目循環隨機、汽車上下首、等級系統（tools/plus/plus.js） ============ */
 const SHUF_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2.5l4 4-4 4M3 11.500V10a3.500 3.500 0 0 1 3.500-3.500H21M7 21.500l-4-4 4-4M21 12.500V14a3.500 3.500 0 0 1-3.500 3.500H3"/></svg>';
 /* 播放鈕：圖示＋文字，手機只留圖示 */
