@@ -2113,7 +2113,7 @@ let ANIME_LYRICS=null, animeLyricsPromise=null; /* 歌詞拆到 assets/lyrics-an
 function loadAnimeLyrics(){
   if(ANIME_LYRICS) return Promise.resolve(ANIME_LYRICS);
   if(!animeLyricsPromise){
-    animeLyricsPromise=fetch("assets/lyrics-anime.json?v=01012300")
+    animeLyricsPromise=fetch("assets/lyrics-anime.json?v=1148501a")
       .then(r=>{if(!r.ok)throw new Error(r.status);return r.json();})
       .then(j=>{ANIME_LYRICS=j.lyrics||{};return ANIME_LYRICS;})
       .catch(e=>{animeLyricsPromise=null;throw e;});
@@ -3046,7 +3046,7 @@ let GROUP_LYRICS=null, groupLyricsPromise=null;
 function loadGroupLyrics(){
   if(GROUP_LYRICS) return Promise.resolve(GROUP_LYRICS);
   if(!groupLyricsPromise){
-    groupLyricsPromise=fetch("assets/lyrics-group.json?v=4604c7b1")
+    groupLyricsPromise=fetch("assets/lyrics-group.json?v=b29b0ae4")
       .then(r=>{if(!r.ok)throw new Error(r.status);return r.json();})
       .then(j=>{GROUP_LYRICS=j.lyrics||{};return GROUP_LYRICS;})
       .catch(()=>{GROUP_LYRICS={};return GROUP_LYRICS;});
@@ -3438,7 +3438,9 @@ window.addEventListener("resize",fitStageMeta);document.addEventListener("fullsc
 window.addEventListener("orientationchange",()=>setTimeout(fitStageMeta,60));
 if(document.fonts&&document.fonts.ready) document.fonts.ready.then(fitStageMeta);
 /* 感謝該首的正字編修者（貼文者）；有翻譯者以翻譯者為主。名字在 lyrics-group.json 的 by */
-function groupThanks(song){const g=groupEntryOf(song);return g&&g.by?"_感謝"+g.by:"";}
+function groupThanks(song){const g=groupEntryOf(song);return g&&g.tr?"_感謝"+g.tr+"翻譯":g&&g.by?"_感謝"+g.by:"";}
+/* 翻唱歌、沒用社團歌詞的：直接寫翻譯者（lyrics-anime.json 的 tr） */
+function coverTr(song){const c=song.kind==="anime"&&song.yt&&ANIME_LYRICS?ANIME_LYRICS[song.yt.id]:null;return c&&c.tr||"";}
 function renderStageHint(song){
   const hint=$("stageHint");
   if(song.kind!=="top"&&song.kind!=="catalog"&&song.kind!=="anime"&&song.kind!=="band"&&song.kind!=="extra"){hint.hidden=true;return;}
@@ -3454,6 +3456,8 @@ function renderStageHint(song){
     text=song.plainFirst
       ?"歌詞：YouTube 說明欄・約略跟播"
       :"歌詞：LRCLIB・約略跟播";
+  else if(coverTr(song)&&song.lyricState==="synced")
+    text="歌詞翻譯："+coverTr(song);
   else if((song.kind==="anime"||song.kind==="band")&&song.lyricState==="synced")
     text=song.lyricSrc==="auto-ja"
       ?"字幕：YouTube 自動字幕（日文）・逐句跟播"
