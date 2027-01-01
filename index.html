@@ -2746,7 +2746,7 @@ function loadTailo(){
       .catch(()=>{tailoWords={};return tailoWords;});
     /* 145 首逐句台羅：陽明交大台語 TTS（ivoice）批次轉換後烘入；
        未收錄的新句才用 taibun 詞典即時轉換 */
-    const fix=fetch("assets/lyric-fix.json").then(r=>{if(!r.ok)throw new Error(r.status);return r.json();})
+    const fix=fetch("assets/lyric-fix.json?v=01011500").then(r=>{if(!r.ok)throw new Error(r.status);return r.json();})
       .then(j=>{lyricFix=j||{};return lyricFix;})
       .catch(()=>{lyricFix={};return lyricFix;});
     tailoPromise=Promise.all([words,fix]).then(()=>tailoWords);
@@ -3040,7 +3040,7 @@ let GROUP_LYRICS=null, groupLyricsPromise=null;
 function loadGroupLyrics(){
   if(GROUP_LYRICS) return Promise.resolve(GROUP_LYRICS);
   if(!groupLyricsPromise){
-    groupLyricsPromise=fetch("assets/lyrics-group.json?v=01011600")
+    groupLyricsPromise=fetch("assets/lyrics-group.json?v=01011500")
       .then(r=>{if(!r.ok)throw new Error(r.status);return r.json();})
       .then(j=>{GROUP_LYRICS=j.lyrics||{};return GROUP_LYRICS;})
       .catch(()=>{GROUP_LYRICS={};return GROUP_LYRICS;});
@@ -4711,7 +4711,7 @@ function openIntro(x,play){
   $("inModal").hidden=false; document.body.classList.add("overlay-open");
   try{history.pushState({intro:1},"");}catch(e){}
   $("btnInClose").focus({preventScroll:true});
-  if(!introLoad) introLoad=fetch("assets/intro.json?v=492396e5").then(r=>{if(!r.ok)throw 0;return r.json();}).then(d=>{introData=d;}).catch(e=>{introLoad=null;throw e;});
+  if(!introLoad) introLoad=fetch("assets/intro.json?v=4d84105d").then(r=>{if(!r.ok)throw 0;return r.json();}).then(d=>{introData=d;}).catch(e=>{introLoad=null;throw e;});
   introLoad.then(()=>{
     if(!introOpen||introNow.x!==x) return;
     introNow.d=introData.s[x.ytId];
