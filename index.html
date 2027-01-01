@@ -3039,7 +3039,7 @@ let GROUP_LYRICS=null, groupLyricsPromise=null;
 function loadGroupLyrics(){
   if(GROUP_LYRICS) return Promise.resolve(GROUP_LYRICS);
   if(!groupLyricsPromise){
-    groupLyricsPromise=fetch("assets/lyrics-group.json?v=fbfb9a93")
+    groupLyricsPromise=fetch("assets/lyrics-group.json?v=e3bab4e9")
       .then(r=>{if(!r.ok)throw new Error(r.status);return r.json();})
       .then(j=>{GROUP_LYRICS=j.lyrics||{};return GROUP_LYRICS;})
       .catch(()=>{GROUP_LYRICS={};return GROUP_LYRICS;});
@@ -3055,7 +3055,7 @@ let SYNC_BAKED=null, syncBakedPromise=null;
 function loadSyncBaked(){
   if(SYNC_BAKED) return Promise.resolve(SYNC_BAKED);
   if(!syncBakedPromise){
-    syncBakedPromise=fetch("assets/lyrics-sync.json?v=ba4dd83e")
+    syncBakedPromise=fetch("assets/lyrics-sync.json?v=d57c2056")
       .then(r=>{if(!r.ok)throw new Error(r.status);return r.json();})
       .then(j=>{SYNC_BAKED=j.songs||{};return SYNC_BAKED;})
       .catch(()=>{SYNC_BAKED={};return SYNC_BAKED;});
