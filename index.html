@@ -3046,7 +3046,7 @@ let GROUP_LYRICS=null, groupLyricsPromise=null;
 function loadGroupLyrics(){
   if(GROUP_LYRICS) return Promise.resolve(GROUP_LYRICS);
   if(!groupLyricsPromise){
-    groupLyricsPromise=fetch("assets/lyrics-group.json?v=e3bab4e9")
+    groupLyricsPromise=fetch("assets/lyrics-group.json?v=4604c7b1")
       .then(r=>{if(!r.ok)throw new Error(r.status);return r.json();})
       .then(j=>{GROUP_LYRICS=j.lyrics||{};return GROUP_LYRICS;})
       .catch(()=>{GROUP_LYRICS={};return GROUP_LYRICS;});
@@ -3437,6 +3437,8 @@ function fitStageMeta(){
 window.addEventListener("resize",fitStageMeta);document.addEventListener("fullscreenchange",()=>setTimeout(fitStageMeta,120));
 window.addEventListener("orientationchange",()=>setTimeout(fitStageMeta,60));
 if(document.fonts&&document.fonts.ready) document.fonts.ready.then(fitStageMeta);
+/* 感謝該首的正字編修者（貼文者）；有翻譯者以翻譯者為主。名字在 lyrics-group.json 的 by */
+function groupThanks(song){const g=groupEntryOf(song);return g&&g.by?"_感謝"+g.by:"";}
 function renderStageHint(song){
   const hint=$("stageHint");
   if(song.kind!=="top"&&song.kind!=="catalog"&&song.kind!=="anime"&&song.kind!=="band"&&song.kind!=="extra"){hint.hidden=true;return;}
@@ -3445,9 +3447,9 @@ function renderStageHint(song){
   let text="";
   if(song.lyricState==="loading") text="歌詞載入中…";
   else if(song.lyricSrc==="group"&&song.lyricState==="synced")
-    text="歌詞：臺語歌真正正字歌詞網";
+    text="歌詞：臺語歌真正正字歌詞網"+groupThanks(song);
   else if(song.lyricSrc==="group")
-    text="歌詞：臺語歌真正正字歌詞網・約略跟播";
+    text="歌詞：臺語歌真正正字歌詞網"+groupThanks(song)+"・約略跟播";
   else if(song.lyricState==="plain")
     text=song.plainFirst
       ?"歌詞：YouTube 說明欄・約略跟播"
