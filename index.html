@@ -1529,6 +1529,40 @@ body.overlay-open .toast{bottom:auto;top:calc(70px + env(safe-area-inset-top,0px
 .sub-rom .lr{font-size:19px;color:inherit}
 .sub-rom .lw{margin:0 .4em 0 0}
 .lyrics .lyric-line:first-child,.lyrics .lyric-line:first-of-type{padding-right:14px}   /* 第一句袂碰著複製鈕，免留位 */
+/* ===== 我的生字（儲存、複習） ===== */
+.wc-bs{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}
+.wc-s{background:#111;color:var(--yellow)}.wc-s[aria-pressed=true]{background:#fff;color:#111;border-color:#fff}
+.wc-go{background:none;border:0;color:#fff;padding:6px 4px;white-space:nowrap;text-decoration:underline;text-underline-offset:4px}
+.wc-go[hidden]{display:none}
+#btnVb{display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}#btnVb svg{width:22px;height:22px;flex:none}
+.vb-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px;margin-bottom:16px}
+.vb-top p{margin:0;font-weight:800;font-size:clamp(17px,2vw,24px)}.vb-top p b{font-size:1.5em}
+.vb-sheet .primary,.vb-a button{min-height:52px;padding:10px 28px;font-size:clamp(18px,1.8vw,24px);border-width:3px;white-space:nowrap}
+.vb-gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.vb-c{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0;text-align:left;background:#fff;color:#111;border:2.5px solid #111;border-radius:16px;padding:12px 16px;min-height:0;line-height:1.45}
+.vb-c:hover,.vb-c:focus-visible{background:var(--yellow-soft)}
+.vb-c b{font-size:30px;font-weight:900;line-height:1.25}.vb-c i{font-style:normal;font-weight:700;font-size:18px;color:#6a5300}
+.vb-c span{font-weight:700;font-size:16px;text-wrap:balance;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.vb-c small{margin-top:auto;padding-top:6px;font-weight:800;font-size:14px;color:#55554e}
+.vb-c small.due{background:var(--yellow);border:2px solid #111;border-radius:99px;padding:0 12px;margin-top:auto;color:#111}
+.vb-src{margin:18px 0 0;font-size:14px;font-weight:700;color:#55554e;text-wrap:pretty}
+.vb-no{min-height:60dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center}
+.vb-no svg{width:84px;height:84px;fill:var(--yellow);stroke:#111;stroke-width:1.6}.vb-no b{font-size:clamp(24px,3vw,38px)}.vb-no p{margin:0 0 10px;font-weight:700;font-size:clamp(17px,1.9vw,24px);text-wrap:balance}
+.vb-sheet.rv{display:flex;flex-direction:column;overflow:hidden;padding-bottom:0}.vb-sheet.rv[hidden]{display:none}
+.rv .lv-top{flex:none}.rv #vbBody{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}.rv .vb-no{flex:1;min-height:0}
+.vb-q{flex:1 1 auto;min-height:0;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:safe center;text-align:center;gap:calc(12px*var(--z,1))}
+.vb-q p{margin:0}.vb-h{font-weight:900;line-height:1.2;font-size:calc(clamp(58px,13vw,150px)*var(--z,1));max-width:100%}
+.vb-f{display:flex;flex-direction:column;align-items:center;gap:calc(10px*var(--z,1));max-width:min(100%,1100px)}
+.vb-tip{font-weight:700;color:#55554e;font-size:clamp(17px,2vw,26px)}
+.vb-t{font-weight:800;color:#6a5300;font-size:calc(clamp(27px,4.4vw,54px)*var(--z,1));line-height:1.3}
+.vb-m{font-weight:800;font-size:calc(clamp(20px,2.7vw,34px)*var(--z,1));line-height:1.5;text-wrap:balance}
+.vb-e{border-top:2.5px solid #111;padding-top:calc(10px*var(--z,1));font-weight:800;font-size:calc(clamp(19px,2.4vw,30px)*var(--z,1));line-height:1.5;text-wrap:balance}
+.vb-e p{text-wrap:balance}.vb-et{color:#6a5300;font-size:.86em}.vb-ez{color:#55554e;font-size:.86em}
+.vb-a{flex:none;display:flex;justify-content:center;gap:12px;padding:12px 0 calc(14px + env(safe-area-inset-bottom,0px))}
+.vb-a button{flex:1 1 0;max-width:340px}
+@media(max-width:480px){.vb-gr{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.vb-c{padding:10px 11px}.vb-c b{font-size:25px}.vb-c i{font-size:16px}.vb-c span{font-size:15px}.vb-top .primary{width:100%}}
+@media(max-height:520px){.rv .lv-top{padding-top:3px;padding-bottom:3px;margin-bottom:4px;border-bottom-width:3px}.vb-a{padding:5px 0}.vb-a button{min-height:42px;padding:4px 20px}.vb-h{font-size:calc(58px*var(--z,1))}}
+.vb-q .wc-p,.vb-q .wc-p.on{border-color:#111}
 </style>
 <style id="thk-css">
 /* 學思達講義／A3 海報 下載預覽（add_dl.py）© 2026 詹宗龍（臺中明道中學） */
@@ -1738,7 +1772,7 @@ body.overlay-open .toast{bottom:auto;top:calc(70px + env(safe-area-inset-top,0px
     </ul>
     <div class="ft-bottom">
       <span class="visit-badge" id="visitBadge">觸擊人次 <b>…</b></span>
-      <span class="visit-badge ft-updated">網頁更新：116/01/01/10時</span>
+      <span class="visit-badge ft-updated">網頁更新：116/01/01/11時</span>
       <p class="ft-copy">© 2026 詹宗龍（臺中明道中學）</p>
     </div>
   </footer>
@@ -4545,12 +4579,12 @@ function renderLv(){
     '</div><h2>怎麼得到 XP</h2><div class="xpw">'+[["10","唱完一首"],["10","第一次唱這首"],["2","新歌聽 30 秒"],["2","重播一句練習"],["1","點歌詞跳播"],["1","加入最愛"],["1","看風格說明"],["2","看歌曲紹介"],["1","學一個生字"],["3","學完一首生字"]]
       .map(x=>"<div><b>+"+x[0]+"</b><span>"+x[1]+"</span></div>").join("")+
     '</div><ul class="lnote"><li>影片實際播過八成就算唱完，快轉跳過的不算。</li><li>同一首歌每天只計一次「唱完一首」，其他項目每首只計一次；同一個生字只計一次。</li></ul>'+
-    '<h2>進度備份</h2><p>進度只存在這個瀏覽器。換手機或電腦時，先下載，再到新裝置匯入。</p><div class="row"><button type="button" class="primary" id="lvExp">下載進度</button><button type="button" id="lvImp">匯入進度</button><input type="file" id="lvFile" accept=".json,application/json" hidden></div>';
-  $("lvExp").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(lvS)],{type:"application/json"}));
+    '<h2>進度備份</h2><p>等級和「我的生字」只存在這個瀏覽器。換手機或電腦時，先下載，再到新裝置匯入。</p><div class="row"><button type="button" class="primary" id="lvExp">下載進度</button><button type="button" id="lvImp">匯入進度</button><input type="file" id="lvFile" accept=".json,application/json" hidden></div>';
+  $("lvExp").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(Object.assign({},lvS,{words:vbLoad()}))],{type:"application/json"}));
     a.download="台語歌等級_進度_"+lvDay()+".json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);};
   $("lvImp").onclick=()=>$("lvFile").click();
   $("lvFile").onchange=e=>{const f=e.target.files[0];if(!f)return;
-    f.text().then(t=>{const o=JSON.parse(t);if(!o||typeof o.xp!=="number"||typeof o.paid!=="object")throw 0;lvS=lvMerge(o);lvSave();paintLv();toast("進度已匯入");})
+    f.text().then(t=>{const o=JSON.parse(t);if(!o||typeof o.xp!=="number"||typeof o.paid!=="object")throw 0;lvS=lvMerge(o);lvSave();vbImport(o.words);paintLv();toast("進度已匯入");})
       .catch(()=>toast("這不是台語歌的進度檔"));};
 }
 function openLv(){
@@ -4713,16 +4747,25 @@ function closeIntro(then){
 }
 function openWord(h,hk){
   const w=hk?introData.g[h]:introData.w[introNow.d[1][h]], id=hk?w&&w[5]:introNow.d[1][h]; if(!w) return;
+  drawWord(w,hk,id);
+  let n=0; if(!lvS.paid["w"+h]){lvS.paid["w"+h]=1;n=1;}
+  if(!lvS.paid["c"+introNow.x.ytId]&&introWords().every(k=>lvS.paid["w"+k])){lvS.paid["c"+introNow.x.ytId]=1;n+=3;toast("這首的生字攏學過囉！");}
+  if(n) addXp(n);
+  paintIntro();
+}
+const wSrc=au=>au?IMT+(typeof au==="number"?"subak/"+Math.floor(au/1000)+"/"+au:au)+".mp3":"";
+function drawWord(w,hk,id){
   const [han,tl,mean,ex,au]=w, box=$("wcBox"); box.innerHTML="";
   const x=el("button","wc-x"); x.innerHTML=$("btnInClose").innerHTML; x.setAttribute("aria-label","關閉字卡"); x.onclick=closeWord;
   const head=el("div","wc-h"), a=el("a","wc-d","辭典↗");
   a.href=SUTIAN+(id?"zh-hant/su/"+id+"/":"zh-hant/tshiau/?lui=tai_su&tsha="+encodeURIComponent(w[0])); a.target="_blank"; a.rel="noopener"; a.title="在教育部《臺灣台語常用詞辭典》看「"+han+"」";
   head.append(el("b","",han),a);
-  const src=au?IMT+(typeof au==="number"?"subak/"+Math.floor(au/1000)+"/"+au:au)+".mp3":"";
+  const src=wSrc(au);
   const b1=el("button","wc-p"); b1.innerHTML=SND_SVG+"聽發音"; b1.onclick=()=>wPlay(src,tl,b1);
   const m=el("div","wc-m"); m.append(el("span","","華語："));
   const ms=el("div"); mean.forEach((t,i)=>ms.append(el("p","",(mean.length>1?(i+1)+". ":"")+t))); m.append(ms);
-  box.append(x,el("span","wc-k",hk?"語詞":"生字"),head,el("p","wc-t",tl),m,b1);
+  const bs=el("div","wc-bs"); bs.append(b1,...vbBtns(w,hk,id));
+  box.append(x,el("span","wc-k",hk?"語詞":"生字"),head,el("p","wc-t",tl),m,bs);
   if(ex){
     const e=el("div","wc-e"), r=el("p","wc-eh"); r.append("例句："+ex[0]); e.append(r);
     if(ex[3]){const b2=el("button","wc-p"); b2.innerHTML=SND_SVG+"例句"; b2.onclick=()=>wPlay(IMT+"leku/"+ex[3]+".mp3","",b2); e.append(b2);}
@@ -4731,13 +4774,9 @@ function openWord(h,hk){
   }
   box.append(el("p","wc-src",(hk?"例句、錄音：":"解說、例句、錄音：")+"教育部《臺灣台語常用詞辭典》"));
   wcOpen=true; $("wcModal").hidden=false; box.scrollTop=0; x.focus({preventScroll:true}); b1.click();
-  let n=0; if(!lvS.paid["w"+h]){lvS.paid["w"+h]=1;n=1;}
-  if(!lvS.paid["c"+introNow.x.ytId]&&introWords().every(k=>lvS.paid["w"+k])){lvS.paid["c"+introNow.x.ytId]=1;n+=3;toast("這首的生字攏學過囉！");}
-  if(n) addXp(n);
-  paintIntro();
 }
 function shutWord(){wcOpen=false;$("wcModal").hidden=true;if(wAudio)wAudio.pause();}
-function closeWord(){shutWord();$("btnInClose").focus({preventScroll:true});}
+function closeWord(){shutWord();if(vbOpen&&!introOpen){vbList();$("btnVbClose").focus({preventScroll:true});}else $("btnInClose").focus({preventScroll:true});}
 $("btnInClose").onclick=closeIntro;
 $("btnInTl").onclick=()=>{try{localStorage.setItem("introTl",introTl()?"0":"1");}catch(e){} paintTl(); fitIntro();}; paintTl();
 $("btnInPlay").onclick=()=>closeIntro(introNow.play);
@@ -4755,7 +4794,104 @@ document.addEventListener("keydown",e=>{
 },true);
 /* 返回鍵關紹介或等級頁時，底下的分類頁要留著（window 的 popstate 依登記順序執行，攔不住原本那支） */
 const _closeCat=closeCategory;
-closeCategory=function(r){if(introOpen||lvOpen)return;_closeCat(r);};
+closeCategory=function(r){if(introOpen||lvOpen||vbOpen)return;_closeCat(r);};
+
+/* ---- 我的生字：字卡揤「儲存生字」，照間隔複習（今天、1、2、4、7、15、30 天） ---- */
+const VBKEY="taigi-words-1", VBGAP=[0,1,2,4,7,15,30];
+let vbOpen=false, rv=null;
+const STAR=on=>'<svg viewBox="0 0 24 24" fill="'+(on?"currentColor":"none")+'" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.800l2.900 6 6.500.9-4.700 4.600 1.100 6.500L12 17.700l-5.800 3.100 1.100-6.500L2.600 9.700l6.500-.9z"/></svg>';
+function vbLoad(){try{const o=JSON.parse(localStorage.getItem(VBKEY)||"{}");return o&&typeof o==="object"&&!Array.isArray(o)?o:{};}catch(e){return {};}}
+function vbSave(o){try{localStorage.setItem(VBKEY,JSON.stringify(o));paintVb();return true;}catch(e){toast("這個瀏覽器無法儲存，請關閉無痕模式再試");return false;}}
+function vbImport(w){ /* 匯入時合併，同一個字留較熟的 */
+  if(!w||typeof w!=="object") return; const o=vbLoad();
+  for(const k in w){const x=w[k]; if(x&&Array.isArray(x.w)&&typeof x.w[0]==="string"&&Array.isArray(x.w[2])&&typeof x.d==="string"&&x.b>=0&&x.b<VBGAP.length&&(!o[k]||o[k].b<x.b)) o[k]=x;}
+  vbSave(o);
+}
+const vbKey=(w,id)=>String(id||w[0]+"|"+w[1]);
+const vbDue=o=>Object.keys(o).filter(k=>o[k].d<=lvDay());
+function paintVb(){const n=Object.keys(vbLoad()).length; $("vbCnt").textContent=n; $("vbCnt").hidden=!n;}
+function vbBtns(w,hk,id){
+  const k=vbKey(w,id), b=el("button","wc-p wc-s"), go=el("button","wc-go");
+  const paint=()=>{const o=vbLoad(), on=!!o[k]; b.innerHTML=STAR(on)+(on?"已儲存":"儲存生字"); b.setAttribute("aria-pressed",on); b.title=on?"再按一次就移除":"存到「我的生字」，之後可以複習";
+    go.textContent="我的生字 "+Object.keys(o).length+" ›"; go.hidden=vbOpen||!Object.keys(o).length;};
+  b.onclick=()=>{const o=vbLoad(), had=!!o[k];
+    if(had) delete o[k]; else o[k]={w:[w[0],w[1],w[2],w[3]||0,w[4]||0],hk:hk?1:0,id:id||0,b:0,d:lvDay(),t:Date.now(),s:introNow&&introOpen?introNow.x.title:""};
+    vbSave(o); paint();};
+  go.onclick=()=>{shutWord();closeIntro(openVb);};
+  paint(); return [b,go];
+}
+document.body.insertAdjacentHTML("beforeend",'<div class="lv-sheet vb-sheet" id="vbSheet" hidden role="dialog" aria-modal="true" aria-label="我的生字"><div class="lv-top"><b id="vbTitle">我的生字</b><button type="button" class="btn-close" id="btnVbClose" aria-label="關閉" title="關閉">'+$("btnInClose").innerHTML+'</button></div><div id="vbBody"></div></div>');
+document.querySelector(".home-actions").insertAdjacentHTML("beforeend",'<button type="button" id="btnVb">'+STAR(1)+'我的生字<span class="fav-count" id="vbCnt" hidden></span></button>');
+$("btnVb").onclick=openVb; paintVb();
+function vbList(){
+  rv=null; $("vbSheet").classList.remove("rv"); $("vbTitle").textContent="我的生字";
+  const o=vbLoad(), K=Object.keys(o).sort((a,b)=>o[a].d<o[b].d?-1:o[a].d>o[b].d?1:o[b].t-o[a].t), due=vbDue(o).length, box=$("vbBody"); box.innerHTML="";
+  if(!K.length){
+    const p=el("div","vb-no"); p.innerHTML=STAR(0)+"<b>還沒有儲存生字</b><p>點歌曲的「紹介」，再點黃底的生字，<br>按「儲存生字」，就會收到這裡。</p>"; box.append(p); return;
+  }
+  const top=el("div","vb-top"), t=el("p","",due?"今天要複習 ":"今天都複習好了，共 "); t.append(el("b","",due||K.length),due?" 個，共 "+K.length+" 個生字":" 個生字"); top.append(t);
+  const g=el("button","primary",due?"開始複習":"全部再複習一次"); g.onclick=()=>vbStart(due?vbDue(vbLoad()):Object.keys(vbLoad())); top.append(g); box.append(top);
+  const gr=el("div","vb-gr"), td=lvDay();
+  K.forEach(k=>{const x=o[k], b=el("button","vb-c"), n=Math.round((new Date(x.d)-new Date(td))/864e5);
+    b.append(el("b","",x.w[0]),el("i","",x.w[1]),el("span","",x.w[2][0]),el("small",n<1?"due":"",n<1?"今天複習":n===1?"明天複習":n+" 天後複習"));
+    b.onclick=()=>drawWord(x.w,x.hk,x.id); gr.append(b);});
+  box.append(gr,el("p","vb-src","生字存在這個瀏覽器；換手機或電腦時，到「我的等級」下載進度、再匯入。解說、例句、錄音出自教育部《臺灣台語常用詞辭典》。"));
+}
+function vbStart(K){rv={q:qShuffle(K),n:K.length,ok:0,miss:new Set()}; $("vbSheet").classList.add("rv"); $("vbSheet").scrollTop=0; vbAsk();}
+function vbAsk(){
+  const o=vbLoad(); rv.q=rv.q.filter(k=>o[k]); const box=$("vbBody"); box.innerHTML="";
+  if(!rv.q.length){
+    $("vbTitle").textContent="複習完成";
+    const m=rv.miss.size, d=el("div","vb-no"); d.innerHTML=STAR(1); d.append(el("b","","複習好 "+rv.ok+" 個生字"),el("p","",m?"其中 "+m+" 個還不熟，明天會再出現。":"全部都記得，過幾天再來複習。"));
+    const b=el("button","primary","回我的生字"); b.onclick=vbList; d.append(b); box.append(d); b.focus({preventScroll:true}); return;
+  }
+  $("vbTitle").textContent="複習 "+(rv.ok+1)+"／"+rv.n;
+  const k=rv.q[0], x=o[k], w=x.w, c=el("div","vb-q"), f=el("div","vb-f"), a=el("div","vb-a");
+  c.append(el("b","vb-h",w[0]),f); box.append(c,a);
+  f.append(el("p","vb-tip","先唸出來，想想看是什麼意思"));
+  const s=el("button","primary","看答案"); a.append(s);
+  s.onclick=()=>{
+    f.innerHTML=""; a.innerHTML="";
+    const p=el("button","wc-p"); p.innerHTML=SND_SVG+"聽發音"; p.onclick=()=>wPlay(wSrc(w[4]),w[1],p);
+    f.append(el("p","vb-t",w[1]),p,el("p","vb-m",w[2].map((t,i)=>(w[2].length>1?(i+1)+". ":"")+t).join(" ")));
+    if(w[3]){const e=el("div","vb-e"); e.append(el("p","",w[3][0]),el("p","vb-et",w[3][1])); if(w[3][2])e.append(el("p","vb-ez",w[3][2])); f.append(e);}
+    const no=el("button","","還不熟"), ok=el("button","primary","記得了"); no.onclick=()=>vbMark(k,0); ok.onclick=()=>vbMark(k,1); a.append(no,ok);
+    vbFit(); p.click(); ok.focus({preventScroll:true});
+  };
+  vbFit(); s.focus({preventScroll:true});
+}
+function vbMark(k,ok){
+  const o=vbLoad(), x=o[k]; if(wAudio)wAudio.pause(); rv.q.shift();
+  if(x){
+    if(ok){rv.ok++; if(x.d<=lvDay()){x.b=rv.miss.has(k)?1:Math.min(x.b+1,VBGAP.length-1); x.d=lvDay(VBGAP[x.b]);}}
+    else{rv.miss.add(k); x.b=0; x.d=lvDay(); rv.q.splice(Math.min(3,rv.q.length),0,k);} /* 隔幾个閣問一擺 */
+    vbSave(o);
+  }
+  vbAsk();
+}
+function vbFit(){ /* 一屏看完：囥袂落就規个縮細 */
+  const c=document.querySelector(".vb-q"); if(!vbOpen||!c) return; let z=1; c.style.setProperty("--z",z);
+  while(z>.45&&(c.scrollHeight>c.clientHeight+1||c.scrollWidth>c.clientWidth+1)){z-=.04;c.style.setProperty("--z",z.toFixed(2));}
+}
+addEventListener("resize",vbFit);
+if(document.fonts) document.fonts.addEventListener("loadingdone",vbFit);
+function openVb(){
+  if(vbOpen) return; if(overlayOpen) closeOverlay();
+  vbOpen=true; vbList(); $("vbSheet").hidden=false; $("vbSheet").scrollTop=0; document.body.classList.add("overlay-open");
+  try{history.pushState({vb:1},"");}catch(e){}
+  $("btnVbClose").focus({preventScroll:true});
+}
+function shutVb(){if(wcOpen)shutWord();if(wAudio)wAudio.pause();rv=null;vbOpen=false;$("vbSheet").hidden=true;document.body.classList.remove("overlay-open");}
+function closeVb(){if(rv){if(wAudio)wAudio.pause();vbList();}else if(history.state&&history.state.vb)history.back();else shutVb();}
+$("btnVbClose").onclick=closeVb;
+window.addEventListener("popstate",e=>{
+  if(!vbOpen||introOpen) return; e.stopImmediatePropagation();
+  if(wcOpen||rv){if(wcOpen)closeWord();else closeVb();try{history.pushState({vb:1},"");}catch(_){}return;} /* 先關字卡、複習，才關規頁 */
+  shutVb();
+},true);
+document.addEventListener("keydown",e=>{
+  if(!vbOpen||introOpen||e.key!=="Escape") return; e.stopImmediatePropagation(); if(wcOpen)closeWord(); else closeVb();
+},true);
 /*plus-end*/
 /* ============ 啟動 ============ */
 renderTop100(); /* 首屏只渲染各類前 10 張；台羅詞典／歌詞檔／3 萬首目錄都點歌才載 */
