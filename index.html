@@ -1759,8 +1759,8 @@ body.overlay-open .toast{bottom:auto;top:calc(70px + env(safe-area-inset-top,0px
 
   <footer>
     <ul class="ft-notes">
-      <li>官方 MV・歌詞跟播：539 首依歌聲逐句校準、2 首依字幕時間、2 首約略跟播，可微調同步</li>
-      <li>歌詞：全站 543 首，其中 542 首引用社團正字歌詞（漢字＋台羅照貼文原樣），逐首附原貼文連結</li>
+      <li>官方 MV・歌詞跟播：540 首依歌聲逐句校準、2 首依字幕時間、2 首約略跟播，可微調同步</li>
+      <li>歌詞：全站 544 首，其中 542 首引用社團正字歌詞（漢字＋台羅照貼文原樣），逐首附原貼文連結</li>
       <li>經典必點核對好樂迪／錢櫃台語點播與經典金曲；復古情歌納入 KKBOX／點播現行熱門，皆以社團正字歌詞為準</li>
       <li>正字歌詞：<a href="https://docs.google.com/spreadsheets/u/1/d/1Ymv6n10Gp4kQHA8ewqCYCbgd01J9aTSjnYMHsErDQj4/htmlview#gid=0" target="_blank" rel="noopener">歌單試算表（30,400 首）</a>→<a href="https://www.facebook.com/groups/922800454445724/" target="_blank" rel="noopener">正字歌詞社團</a></li>
       <li>字幕：台語漢字＋台羅（社團正字歌詞照原引用；其餘<a href="http://tts001.ivoice.tw:8804/" target="_blank" rel="noopener">陽明交大台語 TTS</a>／taibun 轉換）</li>
@@ -1772,7 +1772,7 @@ body.overlay-open .toast{bottom:auto;top:calc(70px + env(safe-area-inset-top,0px
     </ul>
     <div class="ft-bottom">
       <span class="visit-badge" id="visitBadge">觸擊人次 <b>…</b></span>
-      <span class="visit-badge ft-updated">網頁更新：116/01/01/16時</span>
+      <span class="visit-badge ft-updated">網頁更新：116/01/01/21時</span>
       <p class="ft-copy">© 2026 詹宗龍（臺中明道中學）</p>
     </div>
   </footer>
@@ -2070,7 +2070,7 @@ let BAND_LYRICS=null, bandLyricsPromise=null; /* 歌詞拆到 assets/lyrics-band
 function loadBandLyrics(){
   if(BAND_LYRICS) return Promise.resolve(BAND_LYRICS);
   if(!bandLyricsPromise){
-    bandLyricsPromise=fetch("assets/lyrics-band.json?v=01011930")
+    bandLyricsPromise=fetch("assets/lyrics-band.json?v=01012100")
       .then(r=>{if(!r.ok)throw new Error(r.status);return r.json();})
       .then(j=>{BAND_LYRICS=j.lyrics||{};BAND_PLAIN=j.plain||{};return BAND_LYRICS;})
       .catch(e=>{bandLyricsPromise=null;throw e;});
@@ -2087,6 +2087,7 @@ const BAND_PLAIN_FIRST=new Set(["Roxj9OR6ufk", "IQoXh8eaOHo", "WzedDxXnPCs"]);
    〈紅蓮華〉〈Get Over〉無字幕軌；4 首說明欄皆無歌詞，標暫無、不編造。 */
 const ANIME=[
 ["Idol", "柏慎", "我推的孩子 OP", "u1RuIH4guO0", "台語翻唱"],
+["Touch Me", "洌暮", "飛天小女警Z OP", "jFQM0jHNNIY", "台語翻唱"],
 ["勇者", "柏慎", "葬送的芙莉蓮 OP", "xzxoqLBNVvw", "台語翻唱"],
 ["Anytime Anywhere", "Coxib 可希", "葬送的芙莉蓮 ED", "vkOm4zCyjFw", "台語翻唱"],
 ["Cha-La Head-Cha-La", "柏慎", "七龍珠Z OP", "vo7cLogL4Xc", "台語改編"],
@@ -2108,7 +2109,7 @@ let ANIME_LYRICS=null, animeLyricsPromise=null; /* 歌詞拆到 assets/lyrics-an
 function loadAnimeLyrics(){
   if(ANIME_LYRICS) return Promise.resolve(ANIME_LYRICS);
   if(!animeLyricsPromise){
-    animeLyricsPromise=fetch("assets/lyrics-anime.json?v=01011930")
+    animeLyricsPromise=fetch("assets/lyrics-anime.json?v=01012100")
       .then(r=>{if(!r.ok)throw new Error(r.status);return r.json();})
       .then(j=>{ANIME_LYRICS=j.lyrics||{};return ANIME_LYRICS;})
       .catch(e=>{animeLyricsPromise=null;throw e;});
@@ -2747,7 +2748,7 @@ function loadTailo(){
       .catch(()=>{tailoWords={};return tailoWords;});
     /* 145 首逐句台羅：陽明交大台語 TTS（ivoice）批次轉換後烘入；
        未收錄的新句才用 taibun 詞典即時轉換 */
-    const fix=fetch("assets/lyric-fix.json?v=01011930").then(r=>{if(!r.ok)throw new Error(r.status);return r.json();})
+    const fix=fetch("assets/lyric-fix.json?v=01012100").then(r=>{if(!r.ok)throw new Error(r.status);return r.json();})
       .then(j=>{lyricFix=j||{};return lyricFix;})
       .catch(()=>{lyricFix={};return lyricFix;});
     tailoPromise=Promise.all([words,fix]).then(()=>tailoWords);
@@ -3041,7 +3042,7 @@ let GROUP_LYRICS=null, groupLyricsPromise=null;
 function loadGroupLyrics(){
   if(GROUP_LYRICS) return Promise.resolve(GROUP_LYRICS);
   if(!groupLyricsPromise){
-    groupLyricsPromise=fetch("assets/lyrics-group.json?v=01011930")
+    groupLyricsPromise=fetch("assets/lyrics-group.json?v=01012100")
       .then(r=>{if(!r.ok)throw new Error(r.status);return r.json();})
       .then(j=>{GROUP_LYRICS=j.lyrics||{};return GROUP_LYRICS;})
       .catch(()=>{GROUP_LYRICS={};return GROUP_LYRICS;});
@@ -3057,7 +3058,7 @@ let SYNC_BAKED=null, syncBakedPromise=null;
 function loadSyncBaked(){
   if(SYNC_BAKED) return Promise.resolve(SYNC_BAKED);
   if(!syncBakedPromise){
-    syncBakedPromise=fetch("assets/lyrics-sync.json?v=01011930")
+    syncBakedPromise=fetch("assets/lyrics-sync.json?v=01012100")
       .then(r=>{if(!r.ok)throw new Error(r.status);return r.json();})
       .then(j=>{SYNC_BAKED=j.songs||{};return SYNC_BAKED;})
       .catch(()=>{SYNC_BAKED={};return SYNC_BAKED;});
@@ -3453,7 +3454,7 @@ function renderStageHint(song){
       :song.lyricSrc==="desc-sub"
       ?"歌詞：YouTube 說明欄・逐句跟播"
       :song.lyricSrc==="teacher"
-      ?"歌詞：台語漢字＋臺羅・逐句跟播"
+      ?"歌詞：自行轉換跟播"
       :"字幕：YouTube 手動字幕・逐句跟播";
   else if(song.lyricState==="synced")
     text="歌詞：LRCLIB・逐句跟播";
@@ -3617,7 +3618,7 @@ const MUSIC_OVERRIDE={
   "揣啊揣":"rock",            /* 農村武裝青年：樂團民謠搖滾，歸搖滾 */
   "Bling-Bang-Bang-Born":"rap","Otonoke":"rap",        /* Creepy Nuts 嘻哈 */
   "紅蓮的弓矢":"rock","紅蓮華":"rock","好想大聲說喜歡你":"rock",
-  "Idol":"electronic","Cha-La Head-Cha-La":"rock","Departure!":"rock",      /* 動漫搖滾原曲 */
+  "Idol":"electronic","Touch Me":"pop","Cha-La Head-Cha-La":"rock","Departure!":"rock",      /* 動漫搖滾原曲 */
   "チキチキバンバン":"electronic","Get Over":"electronic", /* 動漫舞曲／電子原曲 */
   "練舞功":"electronic","造飛機":"electronic", /* 謝金燕電音舞曲 */
   "遊戲王 Overlap":"rock","Hot Limit（熱度盡磅）":"electronic",
@@ -3984,7 +3985,7 @@ function postUrl(code){
 function loadCatalog(){ /* 只供「正字歌詞」查社團貼文；缺歌詞時才載 3 萬首目錄，首屏不載 */
   if(catalogReady) return Promise.resolve();
   if(!catalogPromise){
-    catalogPromise=fetch("assets/catalog.json?v=01011930")
+    catalogPromise=fetch("assets/catalog.json?v=01012100")
       .then(r=>{if(!r.ok)throw new Error(r.status);return r.json();})
       .then(data=>{
         catalog=data.songs; catalogReady=true;
@@ -4638,7 +4639,7 @@ paintLv();
 
 
 /* ---- 紹介：約 150 字全台語字介紹，文內生字可以點讀，字卡連教育部辭典（資料 assets/intro.json 由 tools/intro/build_intro.py 產生） ---- */
-const INTRO=new Set("785sf7xodmY PJJhHihvDpo X06y7ZuT7_Y x-OinY-8bxc 3Y0Ut5ozaKs 0rp3pP2Xwhs Q-Y-C_S5HFY x3bDhtuC5yk DP3TSMhKZnk sQDBYHhCvps zKeBFUgxdsI UocMW7BG0ls BuuIbTF0_b0 k1YQE3YeMyw hUbOOql7P1U xwwMSXolD7U lgLF1eMF-zI UdnSKw0wI8I TAgVVc5hAiE riNecvPcmTE RYRYGxF3lvY 16PEvBa_LXw bV9o1UGVooQ jnjQ8-ggs_o JEPqsxagpyk -fdtRgantgo 0syeyyTBDOU ns_ju2JWyhw _tYLXc7BKD8 Zg3SEaYLq5Y gqpGr_QlUR0 W4dOifzE6R4 I9ubijMNO3U Ez7sOZ2CTbQ Qd33i-OoOk4 j7mNwY6IJmQ kELXLkU08aY _lGnRQHv0DU mNMH7SLGDOw Ou92wShJaAU D3cLm-AuMU0 lKe0k2pF9pc bl_SCkq6m8Q 1nFImzIyYCw GeLTLpaxGkA SnEko_SIf3U 3wrto8oJu5A JJhlRIN90YY ObSPLQ-1fJI gD14iiXq7Xw Wd8rajY3-ag xrXtveuEZjs 0E_UWytH-6U HfboDBASKZ4 ulKrn-3GraI MaJYdrJP3uw M9m_peQvgO8 ra6FtwuNMVU N-Qe9GvGKNI l5VtOPVif1o 8nwJknqCPb8 CTY_8TTz70A SXJwFVMqoKQ Q8seAlZ5PMA z_OHuXPrTBs Nk1FoNw7G2g UapMQdq0NB4 JvkqZrYJUe8 hRyh5c9LVpI qu7PteBRKOM EjdvI22Bmuo 4TundgWpJA4 4BhG-XJAzX8 ybfWYpYhTQQ Y1H22SMnS5M XesGaDpBgLA s8MKF5o6lco vkKPaQoD83Y lYhIKRYIaXs rTLL3p8Tdtk SJ-o1OsyMQk nhkWfr4jScA bTPEofbCxB8 tDmX0qpCTO0 B-nfZnomUWA EBBw4fBZRTg Jg9tai2dQwo lbpgKhi3S0U aXOqPZdDeRE vmNIJewHIJ8 cxpFzRESmPg oLuXwZFtiug YRMg3smsZTo kEXCoQNY6Mc kkUWlcjmOew p_fEh6dBAG0 jekAZlNv29A qXv7POo5MNI _YWlFub_BB4 IE06OrYg_qk xzxoqLBNVvw vkOm4zCyjFw vo7cLogL4Xc 6LOann-uYj0 OoWZ7CwQ09M xqDAHc0_RNE SqnZvP8ylFc 6P_9we_rWgM icrNtldC0dg KSq5wxw9-9Q c9PEYJdwdwI Roxj9OR6ufk IQoXh8eaOHo WzedDxXnPCs -A77BmS_rks 5VUUGZ1-nlY 1j_mpwKmlJg AbEH2CToyBM K_e4fJHs4XQ a5z-AOdCAx8 Wil6crOV6DU Fahq1RfycXY _ymz7g8gP54 Sj8vtJYlHOg m60hjpNtq5k WmoS8-HEqFQ 2AF4jzO656Q 1D6nutuBytE 8thCxnYT7UQ e_2e13YQ2bY WNxbzeI0i0s XsOh9rcv7Eo oy2tkzNErxA mwe7MXvC8yQ nJjk2-UJiTI g4HZ0pMBYLI 9f1t2PNfHQ0 h86GKso7ACU _uHrNwioG38 OU99A2KP3HU 8yoh5hefVxE e7TrLzXwSbg EERUGGCCj7Y zCeVMbufeAk -AZb7CeSr2o _qKjS7wxZXE p8NkkbfkCqs sQB_Sxks9Tk qUHeJi6FXzE F-NbD2VX0lQ 6ICYWGPISNQ wMisfntRANI mD0g8KITitA ry7Q0oFq-74 DWNBdIOP1a8 pZrUtHVnQdM YcwfU5ewvts WXKnqw1M_wY -KJO6Ht1IKc DL_dUWgssIw yG7E6smLIEM iysQ6nzofn0 F-f8fHMmcQU 2xkCJVzkjQc zTDC0iTz7_I 7sHgRJrTYxQ WrDCEp_RpnE qztnB35MR2Q pYh9HEMpaJA 0B1e83rdUB0 Q5yKI4XaaFQ yPsijC67-pI asAAhcmOp1A kjtAWN8lRVY eSJxBd1WhV4 o2QB8TkXWA4 i2GjXqhPXRw XI4S4xUQI58 vdPNS2hrRh0 pjM14Xr9p08 XRty1mOj2PA ZknnvjxUqdI Ey9naUtuv0s VjQqu6zDqzE MJXSRt2zSLE MH74E4YFHWI ALo_iaBponQ wRnhhV7hmhg bR0aWg3d_n0 m45fUda0xP4 NXEgjlJ4pdo v2zjxM4wtZc ajbfxPnpInU tH3K5tEHtt8 uyQIh_ss7nM 4oTDJkVtWgU EqoQhUaLYsI AyH8yjY1tkg -v8DxrOVUds PAREZioJE-M ofEmXJsl1hc fgnjmqr8lcY RU5Z8GPxYIE gJueqw1DPVs 1tyDacXXHmI wi-iK-787hM DCs5SzQzppk vEaUVkop5c0 lPMarJqNyuk _giBCPrNzjw pRGZHF8EUWY _P-VdZnqcRw NAtRUVUQYis 7HxmljnwTOA TETgKjSSxpc -ku1lXbCJ6o GaREgcP3bpo jTIldq-m2cY i0CHSIYHKPI ZdYNIL16z-4 EhAZpi4TWAI XFTIb6ERtL4 L8-DobqhvnY uHBtsmMnH9I iesIF4SQl7w Bz3XV5o15es E8QoYoWrWQQ 1M4-w5-ybhk 1mihfJ8KsFw fdfOygUpdeg Xpv1jKEtkJw 4HUbdfYHHzs 0jCuYbFGoHs -laWz7wzEU4 X6XLLMuOhHM pbRcXNBP82Y 0Ju869k8dFY mxQpr5B_SIg U-G1NVxN8Hg 4VdGg5i2S2U Jf-0DeVIBl8 U9W2k_G7BaI loDQqS0EUqI 6h7mPGFfvEI Nv40JAXYG_w -t66PUIRppU lS5wQzrFBMo tmsxfutuTqM ydbb7SJCZu0 zuAnjj8b5MM 6p2FeVXBM5s TroJ8sC6Tck G2UJhUCmuy8 atSwDi-b5QA vuJbqgEb8VQ pFSLu6jzKUQ j21GkfmEvIM pks18TGlPTY 5W9VA9OiojQ KbAf8jqhFy8 3xOUfC-N0xs GIgBEQfrmZk vSqwlp_xMAw Wv7LRrZRT6A xDcG2jz90ak ml8v88wLc3s VsF6sLnX9ZA PxUJtNcd39o GTqs5TOFifQ F5Ab7BytIZU mAY9FRCaNi4 mQJ4pNLzw8o rYxykvZAWfc Vi0X0ZbmzUc XmdTVAOJNlM 3GY31MKa9nk 7okRZnDHmnE moP3CzhVNHQ dcKkfXYtDAQ Xv4hUqkWIm8 aM9E7fFn990 TAWqTKL64qM 5DBzkQZOm1U BBOX8nClhfs G7wajiv02HA fh_gSLX9QI4 fOKQcemzjDU S5g3yi6jInY WKnPHmb3J38 jJjdVYTKAIQ uwBpXyWGDh4 Dr0U0djfwIk wLNu6MQlIOk INmTY0Gm8Bs EJqRWSolcC4 rJQRS18-aI4 0nqHVxp2gmY P96cju35j54 aiH-qnATCR8 3_NVTGLlm5g 2QcpIElXlko j9l0uRgfGFE 6GRdebCGobc swJ1LHSs-Go Mwb4UnIQKqU wRwG_z1SzAk J5G5oOeX5gE 89UX_D_mwaQ WHANnuPJ_1M fNwsF9JDoF8 Rm2cKXmxR9Y CtYwf13i0EU -9FRe85bNnc Z7N8ZqiXV-M kK9a7e5zS4g NMl8gvdjzx8 17K8agMX8Dw -B28iXJFA04 qxie9hUP6Io oayWx1Hr-TQ mAF0rLDssDw Zjrxeip7bIw WJ_7K6LBets nQXwhPjonyo D3xB2c2p6QQ Feoa9sBrY54 pSuygkRy8Y8 ZwPlcV-HIMQ EAOlhoZkZvE rLi5FinL9dY juUedbC7J0s 2iOTunnAXqg CV_6_FtJ380 Odkp6LprUko eX4hdrEcVTo 52aCL_0NGVg 3NPObybepko IrOcQ9H6qGA CrdtPGWcC4w CFwcLZKyRVE 6wEZNlIAaAY e8aV1rrEKf4 lVjGxpH2tT0 0v0rXoxHq2Q kYjjWQI6YW4 Ml3R-4a9ayc HQ4ePemE2Ao qQudrt5vXhg PtaCEXkZxA4 XMVC-4U_veI wJ2YIVJRbP0 rkg12G-jX3Q PNyjQ5pWOUs RKfzzYbl9Ug X022NDpVl60 8bEMCKhPx34 nUoG0OCl6FI 5LjeMHMbx68 oJv3LTLpRkk Ww-qhAcWd1s 32qnRirU7ZA S2Z6YsVGNNs do0YE8y3GgQ xX0MosYl54Q 52G0XuXvOKc 1r7eLP4703k q0M-ycHnr1Q idU-KNeFkII 0qXQNNUDK_A q3iKK-rBix4 eogs49ty6Fk LGv1MaEknn8 c7CgGqSDLpo PTaXHjz6okQ lQEvASlTMvo qCaQMPAa8fs lc_Nri9ctEk 0BTMQVDiWfE s_jFrZn_kV4 j48sRP-89eE ok3mjAQnRQY p3YoakIW9Rc FNNRUgI-fgA tJ2f0oCWAMQ hJuK2p_yYJE bEM4_669qRk oJ1KxOAGv7A 55W2m60bTWc YoTYV4-qftw xapB8FuZZCI bpojVYkBLhc xyZXiQKBuKw tb49WwFBy_c v34HcM6vSCM Qnq6G6MsEE0 QY9Ms074ypA D89WsZCBEW8 o5xuXAnvHX0 LCK66ysppZ0 -lsmOgdVgAs IhU6-F_bUZg 4Dv3VbPQNHI 20Ww_9xs5q0 EmIKoJfxg2k 6IGKb1fVt_Q JajiE38M-5M OXsSy_LT5Pg Nwsb-AaJzi8 9u4_d3Nyyao ggWWEg84-4w N02PGc2YllY syhV5tDM8dk pvMYjxZU56w Y11bQg8lKTc TyIvowgDz7w 5ki3c8Szt7Y MRLqFDpJXk4 9mBksJVwZRU OTOX7OhRRiU UhmNntftBp8 Goqr2Q6vBB0 V_XyRk_zqP4 oP7YQ9WyznQ wRvibcF_RQY UBsyzTZKvEQ od9OOVNZPVY jz_S_3vYxBE rNi3_TUASJQ ehl-pc0syCU Kdwo0GAXj1o ssRfm60CHE8 vf1tsPWVOOU dfsEV0Uaug8 Vt_gPIykbsk y5ZTkQg6-No NBRN1aRzQa0 nc3pUuXK_MU RyRpwacKLIY xas4G-bM6Ic pNYsmS-WXoA 4grTeVVdviA X9YN66gwsNA y_6fOEVOl5Y kAtJ2o3WxY8 ooKiMcInnoo eid1o0MDE74 Hv4UhCPEgns MGFP-cHP8Nk tz4XyZMOqFc 1u18YBEiAWU PXa0P3lPSts QiaQY4oj24Y Vs5271_7Fys TFToozGW8jU EGZyecHCxAc 0G3bmGOoajI h3Y1zZK7AfQ V5ZC8gNnpkw FJMZDqO3yNg Wntk07vT520 PfC2LyJaEUM soIFah4Dk2o LtunmrE1i5I 4vZMeHykGlk 7PLjFx7hpWI pUW48JSLfT4 UpshcR9Zjik pxButJNOYtg QdhN_wD7Lw8 WrlDbeJVAJg PkVbYIMRigU YKFvBpol-D4 dupkKrTAgZo R9pPiKJN5Ic xbAm02UrCeg kh4In2OpfQI g4mQmLZ-lEw Eesynd-2to0 AQvUS1otyfs B7qfk64FpEw -A3tKkPFBd8 RT1EiLGKkzA QMYN8ch1WGc jPu3u8kfxCw kNZhRS0Mnhk 3MNqX2JPQLY TFOfEXlfLJo 5h_mxY1At7E C7UZvsTM1mY D4yJ85oqjzQ W8Qa5YQ9UzA qogG4fdeUIk a__QJ39ba1o lGF2QrDLXCM ouK4gL8xUyU OV9p5TYHdyY vlY5Fvzy9Yg g3kfnn_dWdU scQJ16SLZUo 5kRZn_jkb6s I9LDJl7SfIw drqG1CubjFE ewEcFMaK2p0 7yih3_aTzxE q9du_dWxLuU FpWl1ZC_xvQ GFNVHB5ih68 aZlKzB3kjio 1c0E2bLzXZ0 wPTBu1giA3A 9ss9I0aIf_4 7KLuezBBCMA cxaTDi9o6i0 ag5AVHQDFNI 37Zcwk9SvRU OqVmTARUvl8 V_zaOjQ6kb0 fFtfX3nd4q8 R8z-XwSdEtQ s-n7Vh_6uKA zOPB0sySxok tvAuwa1umVs -i8hodIo7HA L_QI5_I2_Yc qTd7E2hWWmY gz6y6RECVvg nYO-0g4fjXk wwkkVyhvJaI MZdkwuc4WNs kFXSJYmbfiY -6c_xMjKUrs GlWIshE5cqE CNBGHe-ro_s qYifpiLYk6k JP8uVlAebTI HQqVe9h8eAc mXSKtLvK-Vw BpOnvAT5FZU EfNwYyGVMQw UH0cbBM-DYU 7soriCFz40c vuNUUlgW9ik u1RuIH4guO0".split(" "));
+const INTRO=new Set("785sf7xodmY PJJhHihvDpo X06y7ZuT7_Y x-OinY-8bxc 3Y0Ut5ozaKs 0rp3pP2Xwhs Q-Y-C_S5HFY x3bDhtuC5yk DP3TSMhKZnk sQDBYHhCvps zKeBFUgxdsI UocMW7BG0ls BuuIbTF0_b0 k1YQE3YeMyw hUbOOql7P1U xwwMSXolD7U lgLF1eMF-zI UdnSKw0wI8I TAgVVc5hAiE riNecvPcmTE RYRYGxF3lvY 16PEvBa_LXw bV9o1UGVooQ jnjQ8-ggs_o JEPqsxagpyk -fdtRgantgo 0syeyyTBDOU ns_ju2JWyhw _tYLXc7BKD8 Zg3SEaYLq5Y gqpGr_QlUR0 W4dOifzE6R4 I9ubijMNO3U Ez7sOZ2CTbQ Qd33i-OoOk4 j7mNwY6IJmQ kELXLkU08aY _lGnRQHv0DU mNMH7SLGDOw Ou92wShJaAU D3cLm-AuMU0 lKe0k2pF9pc bl_SCkq6m8Q 1nFImzIyYCw GeLTLpaxGkA SnEko_SIf3U 3wrto8oJu5A JJhlRIN90YY ObSPLQ-1fJI gD14iiXq7Xw Wd8rajY3-ag xrXtveuEZjs 0E_UWytH-6U HfboDBASKZ4 ulKrn-3GraI MaJYdrJP3uw M9m_peQvgO8 ra6FtwuNMVU N-Qe9GvGKNI l5VtOPVif1o 8nwJknqCPb8 CTY_8TTz70A SXJwFVMqoKQ Q8seAlZ5PMA z_OHuXPrTBs Nk1FoNw7G2g UapMQdq0NB4 JvkqZrYJUe8 hRyh5c9LVpI qu7PteBRKOM EjdvI22Bmuo 4TundgWpJA4 4BhG-XJAzX8 ybfWYpYhTQQ Y1H22SMnS5M XesGaDpBgLA s8MKF5o6lco vkKPaQoD83Y lYhIKRYIaXs rTLL3p8Tdtk SJ-o1OsyMQk nhkWfr4jScA bTPEofbCxB8 tDmX0qpCTO0 B-nfZnomUWA EBBw4fBZRTg Jg9tai2dQwo lbpgKhi3S0U aXOqPZdDeRE vmNIJewHIJ8 cxpFzRESmPg oLuXwZFtiug YRMg3smsZTo kEXCoQNY6Mc kkUWlcjmOew p_fEh6dBAG0 jekAZlNv29A qXv7POo5MNI _YWlFub_BB4 IE06OrYg_qk xzxoqLBNVvw vkOm4zCyjFw vo7cLogL4Xc 6LOann-uYj0 OoWZ7CwQ09M xqDAHc0_RNE SqnZvP8ylFc 6P_9we_rWgM icrNtldC0dg KSq5wxw9-9Q c9PEYJdwdwI Roxj9OR6ufk IQoXh8eaOHo WzedDxXnPCs -A77BmS_rks 5VUUGZ1-nlY 1j_mpwKmlJg AbEH2CToyBM K_e4fJHs4XQ a5z-AOdCAx8 Wil6crOV6DU Fahq1RfycXY _ymz7g8gP54 Sj8vtJYlHOg m60hjpNtq5k WmoS8-HEqFQ 2AF4jzO656Q 1D6nutuBytE 8thCxnYT7UQ e_2e13YQ2bY WNxbzeI0i0s XsOh9rcv7Eo oy2tkzNErxA mwe7MXvC8yQ nJjk2-UJiTI g4HZ0pMBYLI 9f1t2PNfHQ0 h86GKso7ACU _uHrNwioG38 OU99A2KP3HU 8yoh5hefVxE e7TrLzXwSbg EERUGGCCj7Y zCeVMbufeAk -AZb7CeSr2o _qKjS7wxZXE p8NkkbfkCqs sQB_Sxks9Tk qUHeJi6FXzE F-NbD2VX0lQ 6ICYWGPISNQ wMisfntRANI mD0g8KITitA ry7Q0oFq-74 DWNBdIOP1a8 pZrUtHVnQdM YcwfU5ewvts WXKnqw1M_wY -KJO6Ht1IKc DL_dUWgssIw yG7E6smLIEM iysQ6nzofn0 F-f8fHMmcQU 2xkCJVzkjQc zTDC0iTz7_I 7sHgRJrTYxQ WrDCEp_RpnE qztnB35MR2Q pYh9HEMpaJA 0B1e83rdUB0 Q5yKI4XaaFQ yPsijC67-pI asAAhcmOp1A kjtAWN8lRVY eSJxBd1WhV4 o2QB8TkXWA4 i2GjXqhPXRw XI4S4xUQI58 vdPNS2hrRh0 pjM14Xr9p08 XRty1mOj2PA ZknnvjxUqdI Ey9naUtuv0s VjQqu6zDqzE MJXSRt2zSLE MH74E4YFHWI ALo_iaBponQ wRnhhV7hmhg bR0aWg3d_n0 m45fUda0xP4 NXEgjlJ4pdo v2zjxM4wtZc ajbfxPnpInU tH3K5tEHtt8 uyQIh_ss7nM 4oTDJkVtWgU EqoQhUaLYsI AyH8yjY1tkg -v8DxrOVUds PAREZioJE-M ofEmXJsl1hc fgnjmqr8lcY RU5Z8GPxYIE gJueqw1DPVs 1tyDacXXHmI wi-iK-787hM DCs5SzQzppk vEaUVkop5c0 lPMarJqNyuk _giBCPrNzjw pRGZHF8EUWY _P-VdZnqcRw NAtRUVUQYis 7HxmljnwTOA TETgKjSSxpc -ku1lXbCJ6o GaREgcP3bpo jTIldq-m2cY i0CHSIYHKPI ZdYNIL16z-4 EhAZpi4TWAI XFTIb6ERtL4 L8-DobqhvnY uHBtsmMnH9I iesIF4SQl7w Bz3XV5o15es E8QoYoWrWQQ 1M4-w5-ybhk 1mihfJ8KsFw fdfOygUpdeg Xpv1jKEtkJw 4HUbdfYHHzs 0jCuYbFGoHs -laWz7wzEU4 X6XLLMuOhHM pbRcXNBP82Y 0Ju869k8dFY mxQpr5B_SIg U-G1NVxN8Hg 4VdGg5i2S2U Jf-0DeVIBl8 U9W2k_G7BaI loDQqS0EUqI 6h7mPGFfvEI Nv40JAXYG_w -t66PUIRppU lS5wQzrFBMo tmsxfutuTqM ydbb7SJCZu0 zuAnjj8b5MM 6p2FeVXBM5s TroJ8sC6Tck G2UJhUCmuy8 atSwDi-b5QA vuJbqgEb8VQ pFSLu6jzKUQ j21GkfmEvIM pks18TGlPTY 5W9VA9OiojQ KbAf8jqhFy8 3xOUfC-N0xs GIgBEQfrmZk vSqwlp_xMAw Wv7LRrZRT6A xDcG2jz90ak ml8v88wLc3s VsF6sLnX9ZA PxUJtNcd39o GTqs5TOFifQ F5Ab7BytIZU mAY9FRCaNi4 mQJ4pNLzw8o rYxykvZAWfc Vi0X0ZbmzUc XmdTVAOJNlM 3GY31MKa9nk 7okRZnDHmnE moP3CzhVNHQ dcKkfXYtDAQ Xv4hUqkWIm8 aM9E7fFn990 TAWqTKL64qM 5DBzkQZOm1U BBOX8nClhfs G7wajiv02HA fh_gSLX9QI4 fOKQcemzjDU S5g3yi6jInY WKnPHmb3J38 jJjdVYTKAIQ uwBpXyWGDh4 Dr0U0djfwIk wLNu6MQlIOk INmTY0Gm8Bs EJqRWSolcC4 rJQRS18-aI4 0nqHVxp2gmY P96cju35j54 aiH-qnATCR8 3_NVTGLlm5g 2QcpIElXlko j9l0uRgfGFE 6GRdebCGobc swJ1LHSs-Go Mwb4UnIQKqU wRwG_z1SzAk J5G5oOeX5gE 89UX_D_mwaQ WHANnuPJ_1M fNwsF9JDoF8 Rm2cKXmxR9Y CtYwf13i0EU -9FRe85bNnc Z7N8ZqiXV-M kK9a7e5zS4g NMl8gvdjzx8 17K8agMX8Dw -B28iXJFA04 qxie9hUP6Io oayWx1Hr-TQ mAF0rLDssDw Zjrxeip7bIw WJ_7K6LBets nQXwhPjonyo D3xB2c2p6QQ Feoa9sBrY54 pSuygkRy8Y8 ZwPlcV-HIMQ EAOlhoZkZvE rLi5FinL9dY juUedbC7J0s 2iOTunnAXqg CV_6_FtJ380 Odkp6LprUko eX4hdrEcVTo 52aCL_0NGVg 3NPObybepko IrOcQ9H6qGA CrdtPGWcC4w CFwcLZKyRVE 6wEZNlIAaAY e8aV1rrEKf4 lVjGxpH2tT0 0v0rXoxHq2Q kYjjWQI6YW4 Ml3R-4a9ayc HQ4ePemE2Ao qQudrt5vXhg PtaCEXkZxA4 XMVC-4U_veI wJ2YIVJRbP0 rkg12G-jX3Q PNyjQ5pWOUs RKfzzYbl9Ug X022NDpVl60 8bEMCKhPx34 nUoG0OCl6FI 5LjeMHMbx68 oJv3LTLpRkk Ww-qhAcWd1s 32qnRirU7ZA S2Z6YsVGNNs do0YE8y3GgQ xX0MosYl54Q 52G0XuXvOKc 1r7eLP4703k q0M-ycHnr1Q idU-KNeFkII 0qXQNNUDK_A q3iKK-rBix4 eogs49ty6Fk LGv1MaEknn8 c7CgGqSDLpo PTaXHjz6okQ lQEvASlTMvo qCaQMPAa8fs lc_Nri9ctEk 0BTMQVDiWfE s_jFrZn_kV4 j48sRP-89eE ok3mjAQnRQY p3YoakIW9Rc FNNRUgI-fgA tJ2f0oCWAMQ hJuK2p_yYJE bEM4_669qRk oJ1KxOAGv7A 55W2m60bTWc YoTYV4-qftw xapB8FuZZCI bpojVYkBLhc xyZXiQKBuKw tb49WwFBy_c v34HcM6vSCM Qnq6G6MsEE0 QY9Ms074ypA D89WsZCBEW8 o5xuXAnvHX0 LCK66ysppZ0 -lsmOgdVgAs IhU6-F_bUZg 4Dv3VbPQNHI 20Ww_9xs5q0 EmIKoJfxg2k 6IGKb1fVt_Q JajiE38M-5M OXsSy_LT5Pg Nwsb-AaJzi8 9u4_d3Nyyao ggWWEg84-4w N02PGc2YllY syhV5tDM8dk pvMYjxZU56w Y11bQg8lKTc TyIvowgDz7w 5ki3c8Szt7Y MRLqFDpJXk4 9mBksJVwZRU OTOX7OhRRiU UhmNntftBp8 Goqr2Q6vBB0 V_XyRk_zqP4 oP7YQ9WyznQ wRvibcF_RQY UBsyzTZKvEQ od9OOVNZPVY jz_S_3vYxBE rNi3_TUASJQ ehl-pc0syCU Kdwo0GAXj1o ssRfm60CHE8 vf1tsPWVOOU dfsEV0Uaug8 Vt_gPIykbsk y5ZTkQg6-No NBRN1aRzQa0 nc3pUuXK_MU RyRpwacKLIY xas4G-bM6Ic pNYsmS-WXoA 4grTeVVdviA X9YN66gwsNA y_6fOEVOl5Y kAtJ2o3WxY8 ooKiMcInnoo eid1o0MDE74 Hv4UhCPEgns MGFP-cHP8Nk tz4XyZMOqFc 1u18YBEiAWU PXa0P3lPSts QiaQY4oj24Y Vs5271_7Fys TFToozGW8jU EGZyecHCxAc 0G3bmGOoajI h3Y1zZK7AfQ V5ZC8gNnpkw FJMZDqO3yNg Wntk07vT520 PfC2LyJaEUM soIFah4Dk2o LtunmrE1i5I 4vZMeHykGlk 7PLjFx7hpWI pUW48JSLfT4 UpshcR9Zjik pxButJNOYtg QdhN_wD7Lw8 WrlDbeJVAJg PkVbYIMRigU YKFvBpol-D4 dupkKrTAgZo R9pPiKJN5Ic xbAm02UrCeg kh4In2OpfQI g4mQmLZ-lEw Eesynd-2to0 AQvUS1otyfs B7qfk64FpEw -A3tKkPFBd8 RT1EiLGKkzA QMYN8ch1WGc jPu3u8kfxCw kNZhRS0Mnhk 3MNqX2JPQLY TFOfEXlfLJo 5h_mxY1At7E C7UZvsTM1mY D4yJ85oqjzQ W8Qa5YQ9UzA qogG4fdeUIk a__QJ39ba1o lGF2QrDLXCM ouK4gL8xUyU OV9p5TYHdyY vlY5Fvzy9Yg g3kfnn_dWdU scQJ16SLZUo 5kRZn_jkb6s I9LDJl7SfIw drqG1CubjFE ewEcFMaK2p0 7yih3_aTzxE q9du_dWxLuU FpWl1ZC_xvQ GFNVHB5ih68 aZlKzB3kjio 1c0E2bLzXZ0 wPTBu1giA3A 9ss9I0aIf_4 7KLuezBBCMA cxaTDi9o6i0 ag5AVHQDFNI 37Zcwk9SvRU OqVmTARUvl8 V_zaOjQ6kb0 fFtfX3nd4q8 R8z-XwSdEtQ s-n7Vh_6uKA zOPB0sySxok tvAuwa1umVs -i8hodIo7HA L_QI5_I2_Yc qTd7E2hWWmY gz6y6RECVvg nYO-0g4fjXk wwkkVyhvJaI MZdkwuc4WNs kFXSJYmbfiY -6c_xMjKUrs GlWIshE5cqE CNBGHe-ro_s qYifpiLYk6k JP8uVlAebTI HQqVe9h8eAc mXSKtLvK-Vw BpOnvAT5FZU EfNwYyGVMQw UH0cbBM-DYU 7soriCFz40c vuNUUlgW9ik u1RuIH4guO0 jFQM0jHNNIY".split(" "));
 const SUTIAN="https://sutian.moe.edu.tw/", IMT=SUTIAN+"media/senn/mp3/imtong/";
 const SND_SVG='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3l15 9-15 9z"/></svg>';
 let introData=null, introLoad=null, introNow=null, introOpen=false, wcOpen=false, introThen=null, wAudio=null, sndPlus=null;
@@ -4714,7 +4715,7 @@ function openIntro(x,play){
   $("inModal").hidden=false; document.body.classList.add("overlay-open");
   try{history.pushState({intro:1},"");}catch(e){}
   $("btnInClose").focus({preventScroll:true});
-  if(!introLoad) introLoad=fetch("assets/intro.json?v=4067bdae").then(r=>{if(!r.ok)throw 0;return r.json();}).then(d=>{introData=d;}).catch(e=>{introLoad=null;throw e;});
+  if(!introLoad) introLoad=fetch("assets/intro.json?v=3aca4339").then(r=>{if(!r.ok)throw 0;return r.json();}).then(d=>{introData=d;}).catch(e=>{introLoad=null;throw e;});
   introLoad.then(()=>{
     if(!introOpen||introNow.x!==x) return;
     introNow.d=introData.s[x.ytId];
