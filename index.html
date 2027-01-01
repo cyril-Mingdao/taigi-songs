@@ -1773,7 +1773,7 @@ body.overlay-open .toast{bottom:auto;top:calc(70px + env(safe-area-inset-top,0px
     </ul>
     <div class="ft-bottom">
       <span class="visit-badge" id="visitBadge">觸擊人次 <b>…</b></span>
-      <span class="visit-badge ft-updated">網頁更新：116/01/01/17時</span>
+      <span class="visit-badge ft-updated">網頁更新：116/01/01/19時</span>
       <p class="ft-copy">© 2026 詹宗龍（臺中明道中學）</p>
     </div>
   </footer>
@@ -3039,7 +3039,7 @@ let GROUP_LYRICS=null, groupLyricsPromise=null;
 function loadGroupLyrics(){
   if(GROUP_LYRICS) return Promise.resolve(GROUP_LYRICS);
   if(!groupLyricsPromise){
-    groupLyricsPromise=fetch("assets/lyrics-group.json?v=045f937e")
+    groupLyricsPromise=fetch("assets/lyrics-group.json?v=fbfb9a93")
       .then(r=>{if(!r.ok)throw new Error(r.status);return r.json();})
       .then(j=>{GROUP_LYRICS=j.lyrics||{};return GROUP_LYRICS;})
       .catch(()=>{GROUP_LYRICS={};return GROUP_LYRICS;});
@@ -3055,7 +3055,7 @@ let SYNC_BAKED=null, syncBakedPromise=null;
 function loadSyncBaked(){
   if(SYNC_BAKED) return Promise.resolve(SYNC_BAKED);
   if(!syncBakedPromise){
-    syncBakedPromise=fetch("assets/lyrics-sync.json?v=01020600")
+    syncBakedPromise=fetch("assets/lyrics-sync.json?v=e6beccf9")
       .then(r=>{if(!r.ok)throw new Error(r.status);return r.json();})
       .then(j=>{SYNC_BAKED=j.songs||{};return SYNC_BAKED;})
       .catch(()=>{SYNC_BAKED={};return SYNC_BAKED;});
