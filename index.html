@@ -1625,7 +1625,7 @@ body.overlay-open .toast{bottom:auto;top:calc(70px + env(safe-area-inset-top,0px
   <div class="home-head">
     <div class="home-title"><div class="home-sub">唱歌學台語</div>
     <h1>我欲推薦的<span class="y">台語歌</span></h1>
-    <p class="home-tagline">從一首歌開始，聽懂台語、唱出台語。</p></div>
+    <p class="home-tagline">對一條歌開始，聽捌台語、唱出台語</p></div>
     <div class="home-lv" id="lvHome"></div>
   </div>
 
@@ -2237,10 +2237,28 @@ function secToBeat(sec){
   return (t-syncMap[syncMap.length-1].off)/k;
 }
 function fmt(sec){sec=Math.max(0,Math.round(sec));return Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0");}
+/* 廣告期間歌詞停住：YouTube 播廣告時狀態是 -1，回報的卻是廣告的秒數，不可拿來跑歌詞。
+   歌真正開始（狀態 1）以前，以及中間插播廣告時，一律停在原本的位置（ytHold）。 */
+let ytHold=0, ytStarted=false, ytAdRaw=null, ytAdOn=false;
+function ytReset(sec){ytHold=sec||0;ytStarted=false;ytAdRaw=null;ytAdOn=false;}
+function ytSec(){
+  const t=player.getCurrentTime()||0, st=player.getPlayerState?player.getPlayerState():1;
+  if(st===-1){
+    ytStarted=false;
+    if(ytAdRaw===null) ytAdRaw=t; else if(t!==ytAdRaw&&playing) ytAdOn=true; /* 秒數會動＝真的在播廣告，不是載入中 */
+    return ytHold;
+  }
+  if(!ytStarted){
+    const v=player.getVideoData?(player.getVideoData()||{}).video_id:"";
+    if(st!==1||(v&&v!==ytLoadedId)) return ytHold;
+    ytStarted=true; ytAdRaw=null; ytAdOn=false;
+  }
+  return ytHold=t;
+}
 function curBeat(){
   if(!current||!timeline) return 0;
   if(ytLoadedId&&player&&player.getCurrentTime){
-    try{return secToBeat(player.getCurrentTime()||0);}catch(e){}
+    try{return secToBeat(ytSec()||0);}catch(e){}
   }
   if(playing&&!current.yt)
     return startBeat+(performance.now()-timerStartMs)/1000/spb()*speedFactor;
@@ -2263,6 +2281,8 @@ function startPoll(){
     if(loopRange&&beat>=loopRange.end-0.05&&playing){seekBeat(loopRange.start,true);return;}
     if(!current.yt&&playing&&beat>=timeline.total){onSongEnd();return;}
     renderStage(beat);
+    if(ytAdOn&&playing) $("passInfo").textContent="廣告中…歌詞暫停";
+    else if($("passInfo").textContent.startsWith("廣告中")) $("passInfo").textContent="";
   },100);
 }
 function play(fromBeat){
@@ -2298,6 +2318,7 @@ function seekBeat(beat,autoplay){
   finished=false; startBeat=beat;
   if(current.yt){
     if(ytLoadedId===current.yt.id&&player&&player.seekTo){
+      if(!ytStarted) ytHold=beatToSec(beat);
       player.seekTo(beatToSec(beat),true);
       if(autoplay) player.playVideo();
     }else if(autoplay){loadYtEmbed(current.yt.id,true,beat);playing=true;paused=false;}
@@ -2322,7 +2343,7 @@ function renderStage(beat){
   if(!current||!timeline) return;
   const totalSec=durationSec||timeline.total*spb();
   const nowSec=(ytLoadedId&&player&&player.getCurrentTime)
-    ?(()=>{try{return player.getCurrentTime()||0;}catch(e){return beatToSec(beat);}})()
+    ?(()=>{try{return ytSec()||0;}catch(e){return beatToSec(beat);}})()
     :beatToSec(beat);
   const pct=Math.min(100,Math.max(0,nowSec/Math.max(1,totalSec)*100));
   $("progressFill").style.width=pct+"%";
@@ -2592,7 +2613,7 @@ function hideFacade(){
 function createPlayer(id,autoplay,beat){
   const wrap=ensureFrame().querySelector(".yt-player-wrap");
   wrap.innerHTML='<div id="ytPlayer"></div>';
-  ytLoadedId=id; durationSec=0; scaledSpb=0; playerReady=false;
+  ytLoadedId=id; durationSec=0; scaledSpb=0; ytReset(beatToSec(beat||0)); playerReady=false;
   player=new YT.Player("ytPlayer",{
     videoId:id,
     playerVars:{autoplay:autoplay?1:0,rel:0,playsinline:1,start:Math.floor(beatToSec(beat||0))},
@@ -2640,7 +2661,7 @@ function createFallbackPlayer(id,autoplay,beat){
   ifr.allowFullscreen=true;
   ifr.src=ytEmbedUrl(id,autoplay,beatToSec(beat||0));
   wrap.append(ifr);
-  ytLoadedId=id; durationSec=0; scaledSpb=0; playerReady=false;
+  ytLoadedId=id; durationSec=0; scaledSpb=0; ytReset(beatToSec(beat||0)); playerReady=false;
   let cur=beatToSec(beat||0), dur=0, state=-1, curAt=performance.now(), gotInfo=false, wantStop=false;
   let wantPlay=!!autoplay; /* 已要求播放但還沒收到狀態時，用牆鐘估計時間，不凍結跟播 */
   function cmd(func,args){
@@ -2681,6 +2702,7 @@ function createFallbackPlayer(id,autoplay,beat){
         ?cur+(performance.now()-curAt)/1000*speedFactor:cur;
     },
     getDuration(){return dur;},
+    getPlayerState(){return gotInfo?state:1;},
     _info(info){
       gotInfo=true;
       if(typeof info.currentTime==="number"){cur=info.currentTime;curAt=performance.now();}
@@ -2706,7 +2728,7 @@ function loadYtEmbed(id,autoplay,beat){
   hideFacade();
   if(player&&player.loadVideoById){
     if(!playerReady){pendingLoad={id,autoplay,beat};return;} /* 就緒後由 flushPendingLoad 接上 */
-    ytLoadedId=id; durationSec=0; scaledSpb=0;
+    ytLoadedId=id; durationSec=0; scaledSpb=0; ytReset(beatToSec(beat||0));
     const startSec=beatToSec(beat||0);
     try{
       if(autoplay) player.loadVideoById({videoId:id,startSeconds:startSec});
@@ -3098,7 +3120,7 @@ function applyBakedSync(song){
     syncCalibrated=!!syncCalOf(song); /* 烘入時間已含校準，標籤照舊 */
     updateSyncOut();
     const nowSec=(ytLoadedId&&player&&player.getCurrentTime)
-      ?(()=>{try{return player.getCurrentTime()||0;}catch(err){return 0;}})():0;
+      ?(()=>{try{return ytSec()||0;}catch(err){return 0;}})():0;
     timeline=buildTimeline(song);
     applyPlainScale();
     lastHighlight=-2;
@@ -3341,7 +3363,7 @@ function applyLyrics(song,cand){
   updateSyncOut();
   if(current!==song) return;
   const nowSec=(ytLoadedId&&player&&player.getCurrentTime)
-    ?(()=>{try{return player.getCurrentTime()||0;}catch(e){return 0;}})():0;
+    ?(()=>{try{return ytSec()||0;}catch(e){return 0;}})():0;
   timeline=buildTimeline(song);
   applyPlainScale();
   lastHighlight=-2;
@@ -3544,7 +3566,7 @@ async function loadBakedLyrics(song){
   song.repeatEntries=[];
   applyGroupLyrics(song); /* 社團有正字歌詞就完全引用（動漫無字幕者改約略跟播） */
   const nowSec=(ytLoadedId&&player&&player.getCurrentTime)
-    ?(()=>{try{return player.getCurrentTime()||0;}catch(e){return 0;}})():0;
+    ?(()=>{try{return ytSec()||0;}catch(e){return 0;}})():0;
   timeline=buildTimeline(song);
   applyPlainScale();
   lastHighlight=-2;
@@ -4239,7 +4261,8 @@ $("syncReset").onclick=()=>{setSyncAdj(0);toast(syncCalibrated?"已回到校準�
 $("btnAlign").onclick=()=>{
   if(!ytLoadedId||!player||!player.getCurrentTime){toast("先播放影片再對齊");return;}
   const e=currentEntry(); if(!e) return;
-  setSyncAdj(syncAdj+player.getCurrentTime()-beatToSec(e.start));
+  if(!ytStarted){toast("等歌曲開始再對齊");return;}
+  setSyncAdj(syncAdj+ytSec()-beatToSec(e.start));
   toast("已對齊第 "+(e.lineIdx+1)+" 句，本次開啟會記住");
 };
 $("btnLoopLine").onclick=loopCurrentLine;
@@ -4623,7 +4646,7 @@ setInterval(()=>{
   const id=current&&current.yt?current.yt.id:"";
   if(id!==heardId){heard=new Set();heardId=id;heardT=-1;}
   if(!id||!overlayOpen||!playing||ytLoadedId!==id||!player||!player.getCurrentTime){heardT=-1;return;}
-  let t=0;try{t=player.getCurrentTime()||0;}catch(e){return;}
+  let t=0;try{t=ytSec();}catch(e){return;}
   const now=performance.now(), gap=t-heardT;
   if(heardT>=0&&gap>0&&gap<=(now-heardAt)/1000*Math.max(1,speedFactor)+1.5)
     for(let s=Math.floor(heardT);s<Math.floor(t);s++) heard.add(s);
