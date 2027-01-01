@@ -1433,14 +1433,17 @@ body.overlay-open .toast{bottom:auto;top:calc(70px + env(safe-area-inset-top,0px
 @media(max-width:480px){.home-head h1{font-size:10vw;white-space:nowrap}}
 
 /* ===== 紹介鈕、紹介視窗、生字卡（版式比照情緒象限字卡） ===== */
-.in-row{display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:4px;min-width:0}
-.in-row .tag{text-wrap:balance;flex:1 1 auto;min-width:0;align-self:center}
-/* 紹介鈕與風格小標同寬、同高、同圓角；::after 放大可點範圍，手機才好按 */
-.nf-card .genre-tag,.in-btn{flex:none;width:8.9em;min-height:0;padding:0;text-align:center;font-size:12.5px;font-weight:900;line-height:1.6;border:2px solid #111;border-radius:999px;white-space:nowrap}
-.in-btn{position:relative;background:#111;color:var(--yellow)}
-.in-btn::after{content:"";position:absolute;inset:-7px -8px -11px}
-@media(max-width:760px){.nf-card .genre-tag,.in-btn{font-size:11.5px}}
-.in-btn:hover,.in-btn:focus-visible{background:var(--yellow);color:#111}
+/* 歌名右邊四顆圖示鈕同一水平；浮在右上，長歌名第 2 行可以寫滿整張卡片 */
+.nf-card .nf-title-row{display:flow-root}
+.nf-card .nf-title-row h3{display:block;overflow:visible}
+.nf-ics{float:right;display:flex;margin:-9px -9px -10px 4px}
+.nf-ics button{flex:none;width:38px;height:44px;min-width:0;min-height:44px;margin:0;padding:0;display:grid;place-items:center;background:transparent;border:0;border-radius:12px;box-shadow:none;color:#111}
+.nf-ics button:hover,.nf-ics button:focus-visible{background:var(--yellow-soft)}
+.nf-ics .nf-fav{font-size:32px}
+.nf-ics .nf-fav.fav-on{color:#e0245e}
+@media(max-width:350px){.nf-ics button{width:33px}.nf-ics svg{width:22px;height:22px}.nf-ics .nf-fav{font-size:28px}.nf-body h3{font-size:17px}}
+.nf-ics svg{display:block;width:25px;height:25px}
+.nf-card .tag{text-wrap:balance}
 .in-modal,.wc-modal{position:fixed;inset:0;z-index:121;background:rgba(0,0,0,.66);display:flex;align-items:center;justify-content:center;padding:14px}
 .wc-modal{z-index:123}
 /* 紹介：左右滿版，內文字級由 fitIntro() 依螢幕填滿一屏 */
@@ -1557,9 +1560,6 @@ body.overlay-open .toast{bottom:auto;top:calc(70px + env(safe-area-inset-top,0px
 @media(max-height:520px){.rv .lv-top{padding-top:3px;padding-bottom:3px;margin-bottom:4px;border-bottom-width:3px}.vb-a{padding:5px 0}.vb-a button{min-height:42px;padding:4px 20px}.vb-h{font-size:calc(58px*var(--z,1))}}
 .vb-q .wc-p,.vb-q .wc-p.on{border-color:#111}
 /* ===== 歌詞頁：卡片愛心左邊的字幕圖示鈕，漢字＋羅馬字全文，可全螢幕、可複製 ===== */
-.nf-ly{flex:none;width:44px;height:44px;min-height:44px;padding:0;margin:-7px -4px 0 0;display:grid;place-items:center;background:transparent;border:0;border-radius:50%;color:#111;box-shadow:none}
-.nf-ly:hover,.nf-ly:focus-visible{background:var(--yellow)}
-.nf-ly svg{width:28px;height:28px;display:block}
 #lyModal{padding:0}
 .ly-head{gap:8px}
 .ly-head .ly-ic{flex:none;width:44px;height:44px;min-width:44px;min-height:44px;padding:0;display:grid;place-items:center;background:transparent;color:var(--yellow);border:2.5px solid var(--yellow);border-radius:50%;box-shadow:none}
@@ -1570,7 +1570,7 @@ body.overlay-open .toast{bottom:auto;top:calc(70px + env(safe-area-inset-top,0px
 .ly-line{display:flex;gap:14px;padding:9px 0;border-bottom:1.5px solid #e6e6df;font-size:clamp(23px,3.1vw,40px);font-weight:800;color:#111}
 .ly-no{flex:none;width:1.9em;padding-top:.45em;text-align:right;font-size:15px;font-weight:800;color:#77776e}
 .ly-line .lr,.ly-line small{display:block;font-size:max(15px,.62em);font-weight:700;color:#4a4a44}
-@media(max-width:760px){.nf-ly svg{width:26px;height:26px}.ly-body{padding:8px 12px 32px}.ly-line{gap:9px}.ly-head h2{font-size:21px}.ly-no{width:1.5em;font-size:13px;padding-top:.6em}}
+@media(max-width:760px){.ly-body{padding:8px 12px 32px}.ly-line{gap:9px}.ly-head h2{font-size:21px}.ly-no{width:1.5em;font-size:13px;padding-top:.6em}}
 </style>
 <style id="thk-css">
 /* 學思達講義／A3 海報 下載預覽（add_dl.py）© 2026 詹宗龍（臺中明道中學） */
@@ -1780,7 +1780,7 @@ body.overlay-open .toast{bottom:auto;top:calc(70px + env(safe-area-inset-top,0px
     </ul>
     <div class="ft-bottom">
       <span class="visit-badge" id="visitBadge">觸擊人次 <b>…</b></span>
-      <span class="visit-badge ft-updated">網頁更新：116/01/02/06時</span>
+      <span class="visit-badge ft-updated">網頁更新：116/01/02/07時</span>
       <p class="ft-copy">© 2026 詹宗龍（臺中明道中學）</p>
     </div>
   </footer>
@@ -4658,13 +4658,32 @@ const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=nu
 document.body.insertAdjacentHTML("beforeend",
   '<div class="in-modal" id="inModal" hidden role="dialog" aria-modal="true" aria-labelledby="inTitle"><div class="in-panel"><div class="in-head"><div><h2 id="inTitle"></h2><p id="inSub"></p></div><button type="button" class="btn-close" id="btnInClose" aria-label="關閉"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div><div class="in-body" id="inBody"></div><div class="in-foot"><span id="inCnt"></span><button type="button" class="in-tl" id="btnInTl" aria-pressed="true">臺羅</button><button type="button" class="primary" id="btnInPlay">'+SND_SVG+'聽這條歌</button></div></div></div>'+
   '<div class="wc-modal" id="wcModal" hidden role="dialog" aria-modal="true" aria-label="生字卡"><div class="wc" id="wcBox"></div></div>');
+const NF_SVG=p=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+"</svg>",
+  NF_BOOK='<path d="M12 7v14M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>',
+  NF_GENRE={ /* 每種風格一個圖：音符、電吉他、麥克風、聲波、薩克斯風、黑膠唱片 */
+    pop:'<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+    rock:'<path d="M11.9 12.1l4.500-4.500M6 16l2 2M20.100 2.300a1 1 0 0 0-1.400 0l-1.100 1.100A2 2 0 0 0 17 4.800v1.400a2 2 0 0 1-.6 1.400 2 2 0 0 1 1.400-.6h1.400a2 2 0 0 0 1.400-.6l1.100-1.100a1 1 0 0 0 0-1.400zM8.200 9.900A3 3 0 0 1 11 8a5 5 0 0 1 5 5 3 3 0 0 1-1.900 2.800l-.9.4A2 2 0 0 0 12 18a4 4 0 0 1-4 4 6 6 0 0 1-6-6 4 4 0 0 1 4-4 2 2 0 0 0 1.900-1.200z"/>',
+    rap:'<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M19 10v1.500a7 7 0 0 1-14 0V10M12 18.500V22M8.500 22h7"/>',
+    electronic:'<path d="M2 10v4M6 6v12M10 3v18M14 8v8M18 5v14M22 10v4"/>',
+    jazz:'<path d="M4 3.500l4-1.500 3.500 12.500a2.300 2.300 0 0 0 4.500-.6V11h-2.500H22l-1.200 4.500A6.500 6.500 0 0 1 8.200 16L5.500 6"/>',
+    folk:'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="2.500"/><path d="M6 12a6 6 0 0 1 6-6M18 12a6 6 0 0 1-6 6"/>'};
 qCard=function(card,name,items,x,type){
   card.querySelector(".thumb").onclick=()=>qFrom(name,items,type,x);
+  /* 歌名右邊四顆圖示鈕：音樂風格、紹介、歌詞、最愛 */
+  const gt=card.querySelector(".genre-tag"), row=card.querySelector(".nf-title-row"), box=el("span","nf-ics");
+  box.append(...row.querySelectorAll(".nf-fav")); row.prepend(box);
+  const h3=row.querySelector("h3"), cs=[...h3.textContent]; /* 歌名折兩行時，最後一行至少 3 字 */
+  if(cs.length>4&&cs.slice(-3).every(c=>c.codePointAt(0)>0x2fff)){const t=el("span",0,cs.splice(-3).join("")); t.style.whiteSpace="nowrap"; h3.textContent=cs.join(""); h3.append(t);}
+  if(gt){
+    const k=Object.keys(MUSIC_GENRES).find(g=>MUSIC_GENRES[g]===gt.textContent);
+    gt.className="nf-ic nf-genre"; gt.title="音樂風格："+gt.textContent; gt.setAttribute("aria-label",gt.title);
+    gt.innerHTML=NF_SVG(NF_GENRE[k]); box.prepend(gt);
+  }
   if(INTRO.has(x.ytId)){
-    const b=el("button","in-btn","紹介 siāu-kài"), tag=card.querySelector(".tag"), r=el("div","in-row");
-    b.title="看《"+x.title+"》的紹介，學歌裡的生字"; b.setAttribute("aria-label",b.title);
+    const b=el("button","nf-ic nf-in"); b.innerHTML=NF_SVG(NF_BOOK);
+    b.title="紹介 siāu-kài：看《"+x.title+"》的紹介，學歌裡的生字"; b.setAttribute("aria-label",b.title);
     b.onclick=e=>{e.stopPropagation();openIntro(x,()=>qFrom(name,items,type,x));};
-    tag.replaceWith(r); r.append(tag,b);
+    card.querySelector(".nf-fav").before(b);
   }
   return card;
 };
@@ -4920,7 +4939,7 @@ const _lyCard=qCard;
 qCard=function(card,name,items,x,type){
   const c=_lyCard(card,name,items,x,type), f=c.querySelector(".nf-fav");
   if(f&&x.ytId){
-    const b=el("button","nf-ly"); b.innerHTML=LY_CC; b.title="看《"+x.title+"》的歌詞"; b.setAttribute("aria-label",b.title);
+    const b=el("button","nf-ly"); b.innerHTML=LY_CC; b.title="歌詞：看《"+x.title+"》的歌詞"; b.setAttribute("aria-label",b.title);
     b.onclick=e=>{e.stopPropagation();openLyrics(x,b);}; f.before(b);
   }
   return c;
