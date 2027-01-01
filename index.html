@@ -80,6 +80,10 @@ nav{position:sticky;top:0;z-index:50;background:var(--black);border-bottom:4px s
   font-weight:900;font-size:14px;white-space:nowrap}
 .hero-stats span.w{background:#fff}
 
+.mg-card{display:flex;align-items:center;gap:14px;margin-top:22px;padding:14px 18px;background:#fff;color:#111;border:3px solid #111;border-radius:20px;box-shadow:var(--shadow);text-decoration:none;white-space:nowrap}
+.mg-card svg{width:46px;height:46px;padding:9px;background:var(--yellow);border:2.5px solid #111;border-radius:12px;flex:none;box-sizing:border-box}
+.mg-card b{font-size:21px;flex:1}.mg-card span{background:#111;color:#fff;border-radius:999px;padding:6px 16px;font-size:16px;font-weight:700}
+.mg-card:focus-visible{outline:4px solid var(--yellow);outline-offset:3px}
 /* 年輕人 Top 100 */
 .top100{margin-top:14px}
 .top100-head{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}
@@ -1745,6 +1749,12 @@ body.overlay-open .toast{bottom:auto;top:calc(70px + env(safe-area-inset-top,0px
       <button id="btnClearQueue" class="ghost">清空</button>
     </div>
   </section>
+
+  <!-- 管理設定：加密專區（manage.html，要輸入密碼才能進入） -->
+  <a class="mg-card" href="manage.html" aria-label="管理設定，需要密碼">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10.5" width="16" height="10.5" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5M12 14.5v2.5"/></svg>
+    <b>管理設定</b><span>輸入密碼</span>
+  </a>
 
 </div><!-- /homeView 下半 -->
 
