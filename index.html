@@ -4711,7 +4711,7 @@ function openIntro(x,play){
   $("inModal").hidden=false; document.body.classList.add("overlay-open");
   try{history.pushState({intro:1},"");}catch(e){}
   $("btnInClose").focus({preventScroll:true});
-  if(!introLoad) introLoad=fetch("assets/intro.json?v=1c8f2c38").then(r=>{if(!r.ok)throw 0;return r.json();}).then(d=>{introData=d;}).catch(e=>{introLoad=null;throw e;});
+  if(!introLoad) introLoad=fetch("assets/intro.json?v=492396e5").then(r=>{if(!r.ok)throw 0;return r.json();}).then(d=>{introData=d;}).catch(e=>{introLoad=null;throw e;});
   introLoad.then(()=>{
     if(!introOpen||introNow.x!==x) return;
     introNow.d=introData.s[x.ytId];
