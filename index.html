@@ -2070,7 +2070,7 @@ let BAND_LYRICS=null, bandLyricsPromise=null; /* 歌詞拆到 assets/lyrics-band
 function loadBandLyrics(){
   if(BAND_LYRICS) return Promise.resolve(BAND_LYRICS);
   if(!bandLyricsPromise){
-    bandLyricsPromise=fetch("assets/lyrics-band.json")
+    bandLyricsPromise=fetch("assets/lyrics-band.json?v=01011529")
       .then(r=>{if(!r.ok)throw new Error(r.status);return r.json();})
       .then(j=>{BAND_LYRICS=j.lyrics||{};BAND_PLAIN=j.plain||{};return BAND_LYRICS;})
       .catch(e=>{bandLyricsPromise=null;throw e;});
@@ -2107,7 +2107,7 @@ let ANIME_LYRICS=null, animeLyricsPromise=null; /* 歌詞拆到 assets/lyrics-an
 function loadAnimeLyrics(){
   if(ANIME_LYRICS) return Promise.resolve(ANIME_LYRICS);
   if(!animeLyricsPromise){
-    animeLyricsPromise=fetch("assets/lyrics-anime.json")
+    animeLyricsPromise=fetch("assets/lyrics-anime.json?v=01011529")
       .then(r=>{if(!r.ok)throw new Error(r.status);return r.json();})
       .then(j=>{ANIME_LYRICS=j.lyrics||{};return ANIME_LYRICS;})
       .catch(e=>{animeLyricsPromise=null;throw e;});
@@ -2746,7 +2746,7 @@ function loadTailo(){
       .catch(()=>{tailoWords={};return tailoWords;});
     /* 145 首逐句台羅：陽明交大台語 TTS（ivoice）批次轉換後烘入；
        未收錄的新句才用 taibun 詞典即時轉換 */
-    const fix=fetch("assets/lyric-fix.json?v=01011500").then(r=>{if(!r.ok)throw new Error(r.status);return r.json();})
+    const fix=fetch("assets/lyric-fix.json?v=01011529").then(r=>{if(!r.ok)throw new Error(r.status);return r.json();})
       .then(j=>{lyricFix=j||{};return lyricFix;})
       .catch(()=>{lyricFix={};return lyricFix;});
     tailoPromise=Promise.all([words,fix]).then(()=>tailoWords);
@@ -3040,7 +3040,7 @@ let GROUP_LYRICS=null, groupLyricsPromise=null;
 function loadGroupLyrics(){
   if(GROUP_LYRICS) return Promise.resolve(GROUP_LYRICS);
   if(!groupLyricsPromise){
-    groupLyricsPromise=fetch("assets/lyrics-group.json?v=01011512")
+    groupLyricsPromise=fetch("assets/lyrics-group.json?v=01011529")
       .then(r=>{if(!r.ok)throw new Error(r.status);return r.json();})
       .then(j=>{GROUP_LYRICS=j.lyrics||{};return GROUP_LYRICS;})
       .catch(()=>{GROUP_LYRICS={};return GROUP_LYRICS;});
@@ -3056,7 +3056,7 @@ let SYNC_BAKED=null, syncBakedPromise=null;
 function loadSyncBaked(){
   if(SYNC_BAKED) return Promise.resolve(SYNC_BAKED);
   if(!syncBakedPromise){
-    syncBakedPromise=fetch("assets/lyrics-sync.json?v=01011512")
+    syncBakedPromise=fetch("assets/lyrics-sync.json?v=01011529")
       .then(r=>{if(!r.ok)throw new Error(r.status);return r.json();})
       .then(j=>{SYNC_BAKED=j.songs||{};return SYNC_BAKED;})
       .catch(()=>{SYNC_BAKED={};return SYNC_BAKED;});
@@ -3981,7 +3981,7 @@ function postUrl(code){
 function loadCatalog(){ /* 只供「正字歌詞」查社團貼文；缺歌詞時才載 3 萬首目錄，首屏不載 */
   if(catalogReady) return Promise.resolve();
   if(!catalogPromise){
-    catalogPromise=fetch("assets/catalog.json?v=12311430")
+    catalogPromise=fetch("assets/catalog.json?v=01011529")
       .then(r=>{if(!r.ok)throw new Error(r.status);return r.json();})
       .then(data=>{
         catalog=data.songs; catalogReady=true;
@@ -4289,7 +4289,7 @@ $("searchInput").oninput=e=>{
    字數＝音節數就一字一音；夾華語、日語、合音的句照 lyric-align.json（tools/align/build_align.py 產生）；
    對袂起來的句（值是空的、抑是表內無）整句頂下排，無硬配。 */
 let LYRIC_ALIGN=null;
-const loadAlign=()=>LYRIC_ALIGN?Promise.resolve():fetch("assets/lyric-align.json?v=bf14cddb").then(r=>r.json()).then(j=>{LYRIC_ALIGN=j;}).catch(()=>{LYRIC_ALIGN={};});
+const loadAlign=()=>LYRIC_ALIGN?Promise.resolve():fetch("assets/lyric-align.json?v=01011529").then(r=>r.json()).then(j=>{LYRIC_ALIGN=j;}).catch(()=>{LYRIC_ALIGN={};});
 const RO_RE="[A-Za-z0-9\u00c0-\u024f\u0300-\u036f\u1e00-\u1eff\u207f'\u2019]+",
   HA_RE="[\u2e80-\u2fff\u3005-\u3007\u3040-\u30ff\u3400-\u9fff\uf900-\ufaff\ue000-\uf8ff\u{20000}-\u{3ffff}]";
 /* 切做單位，標點黏佇邊仔的單位：開括號黏後壁，其他黏頭前；sp＝頭前有空格 */
