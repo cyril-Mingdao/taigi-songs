@@ -687,22 +687,12 @@ body{padding-bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom
   .stage-split{gap:10px}
 }
 
-/* ===== 字幕框放大＋複製字幕圖示鈕 =====
-   歌詞框佔影片下方至控制列上方大面積，一次看更多句（跟播句置中）；
-   複製鈕浮在框右上角（實底黃圓，不蓋置中的跟播句）。 */
+/* ===== 字幕框放大 =====
+   歌詞框佔影片下方至控制列上方大面積，一次看更多句（跟播句置中）。 */
 .lyrics-wrap{position:relative}
 .stage-lyrics .lyrics{height:min(62vh,640px);max-height:none;min-height:460px}
-.copy-lyrics-btn{position:absolute;top:10px;right:10px;z-index:6;width:44px;height:44px;
-  display:grid;place-items:center;padding:0;background:var(--yellow);color:#111;
-  border:2.5px solid var(--line);border-radius:50%;box-shadow:3px 3px 0 var(--line);
-  cursor:pointer}
-.copy-lyrics-btn svg{width:20px;height:20px;display:block}
-.copy-lyrics-btn:active{transform:translate(1px,1px);box-shadow:2px 2px 0 var(--line)}
-.copy-lyrics-btn.copied{background:#111;color:var(--yellow)}
-.lyrics .lyric-line:first-child{padding-right:64px}/* 第一句不被複製鈕蓋住尾字 */
 @media(max-width:760px){
   .stage-lyrics .lyrics{height:min(58dvh,580px);max-height:none;min-height:400px}
-  .copy-lyrics-btn{width:42px;height:42px;top:8px;right:8px}
 }
 
 /* ===== 彈出視窗（仿台語自學網影片彈窗）：上影片／下字幕二分 ===== */
@@ -804,7 +794,6 @@ img,iframe,video,svg{max-width:100%}
 .overlay .lyrics-wrap{position:relative}
 .overlay .stage-lyrics .lyrics{overflow-x:hidden}
 .lyric-line{width:100%;max-width:100%;min-width:0}
-.copy-lyrics-btn{right:10px;max-width:calc(100% - 20px)}
 .overlay .controls button,.overlay .sync-bar button{min-width:0;max-width:100%;
   overflow:hidden;text-overflow:ellipsis}
 .overlay .yt-tools{min-width:0;max-width:100%}
@@ -821,7 +810,6 @@ img,iframe,video,svg{max-width:100%}
   .overlay #vocabSection{padding:0 12px 18px}
   .overlay .controls button{font-size:clamp(13px,3.9vw,15px);padding-left:2px;padding-right:2px}
   .overlay .sync-bar button{font-size:clamp(12.5px,3.7vw,14px);padding-left:4px;padding-right:4px}
-  .copy-lyrics-btn{right:8px}
   .btn-close{flex:0 1 auto;min-width:0}
 }
 @media(orientation:landscape) and (max-height:520px){
@@ -1200,7 +1188,6 @@ button.genre-tag:focus-visible,button.genre-badge:focus-visible{
   .compact-bar .vb-label{order:7;font-size:11.5px}
   .overlay .stage-split{gap:5px;margin-top:5px}
   .overlay .lyrics-wrap{min-height:150px}
-  .copy-lyrics-btn{width:36px;height:36px;top:7px;right:7px}
   .overlay .progress-row{margin-top:5px;font-size:11.5px;gap:6px}
   .overlay .progress-row .progress{height:6px}
   .overlay .stage-lyrics .controls{margin-top:5px;gap:4px}
@@ -1567,6 +1554,21 @@ body.overlay-open .toast{bottom:auto;top:calc(70px + env(safe-area-inset-top,0px
 @media(max-width:480px){.vb-gr{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.vb-c{padding:10px 11px}.vb-c b{font-size:25px}.vb-c i{font-size:16px}.vb-c span{font-size:15px}.vb-top .primary{width:100%}}
 @media(max-height:520px){.rv .lv-top{padding-top:3px;padding-bottom:3px;margin-bottom:4px;border-bottom-width:3px}.vb-a{padding:5px 0}.vb-a button{min-height:42px;padding:4px 20px}.vb-h{font-size:calc(58px*var(--z,1))}}
 .vb-q .wc-p,.vb-q .wc-p.on{border-color:#111}
+/* ===== 歌詞頁：卡片愛心左邊的字幕圖示鈕，漢字＋羅馬字全文，可全螢幕、可複製 ===== */
+.nf-ly{flex:none;width:44px;height:44px;min-height:44px;padding:0;margin:-7px -4px 0 0;display:grid;place-items:center;background:transparent;border:0;border-radius:50%;color:#111;box-shadow:none}
+.nf-ly:hover,.nf-ly:focus-visible{background:var(--yellow)}
+.nf-ly svg{width:28px;height:28px;display:block}
+#lyModal{padding:0}
+.ly-head{gap:8px}
+.ly-head .ly-ic{flex:none;width:44px;height:44px;min-width:44px;min-height:44px;padding:0;display:grid;place-items:center;background:transparent;color:var(--yellow);border:2.5px solid var(--yellow);border-radius:50%;box-shadow:none}
+.ly-head .ly-ic:hover,.ly-head .ly-ic:focus-visible,.ly-head .ly-ic.copied{background:#fff;color:#111;border-color:#fff}
+.ly-head .ly-ic svg{width:21px;height:21px;display:block}
+.ly-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:14px 20px 40px;outline:none}
+.ly-list{max-width:1180px;margin:0 auto}
+.ly-line{display:flex;gap:14px;padding:9px 0;border-bottom:1.5px solid #e6e6df;font-size:clamp(23px,3.1vw,40px);font-weight:800;color:#111}
+.ly-no{flex:none;width:1.9em;padding-top:.45em;text-align:right;font-size:15px;font-weight:800;color:#77776e}
+.ly-line .lr,.ly-line small{display:block;font-size:max(15px,.62em);font-weight:700;color:#4a4a44}
+@media(max-width:760px){.nf-ly svg{width:26px;height:26px}.ly-body{padding:8px 12px 32px}.ly-line{gap:9px}.ly-head h2{font-size:21px}.ly-no{width:1.5em;font-size:13px;padding-top:.6em}}
 </style>
 <style id="thk-css">
 /* 學思達講義／A3 海報 下載預覽（add_dl.py）© 2026 詹宗龍（臺中明道中學） */
@@ -1677,14 +1679,6 @@ body.overlay-open .toast{bottom:auto;top:calc(70px + env(safe-area-inset-top,0px
         <div class="lyrics-wrap">
           <div class="lyric-band" id="lyricBand" aria-hidden="true"><span>♪ 等待開始</span></div>
           <div class="lyrics" id="lyricsList" aria-label="逐行歌詞，點一句跳播"></div>
-          <button type="button" class="copy-lyrics-btn" id="btnCopyLyrics"
-            aria-label="複製字幕（漢字＋台羅全文）" title="複製字幕（漢字＋台羅全文）">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <rect x="9" y="9" width="11" height="11" rx="2"></rect>
-              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-            </svg>
-          </button>
         </div>
         <div class="deck">
         <div class="progress-row"><span id="timeNow">0:00</span><div class="progress" id="progressBar" role="slider" aria-label="播放進度" tabindex="0"><i id="progressFill"></i></div><span id="passInfo"></span><span id="timeTotal">0:00</span></div>
@@ -3049,7 +3043,7 @@ let GROUP_LYRICS=null, groupLyricsPromise=null;
 function loadGroupLyrics(){
   if(GROUP_LYRICS) return Promise.resolve(GROUP_LYRICS);
   if(!groupLyricsPromise){
-    groupLyricsPromise=fetch("assets/lyrics-group.json?v=01012200")
+    groupLyricsPromise=fetch("assets/lyrics-group.json?v=07095e4d")
       .then(r=>{if(!r.ok)throw new Error(r.status);return r.json();})
       .then(j=>{GROUP_LYRICS=j.lyrics||{};return GROUP_LYRICS;})
       .catch(()=>{GROUP_LYRICS={};return GROUP_LYRICS;});
@@ -4161,15 +4155,14 @@ function toast(msg){
   clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove("show"),2600);
 }
 /* 複製字幕：漢字＋台羅全文（跳過間奏／載入中／暫無歌詞的佔位句） */
-function lyricsCopyText(){
-  if(!current||!current.lines) return "";
-  const rows=current.lines.filter(l=>l.t&&!/^♪/.test(l.t)&&l.t!=="歌詞載入中…");
+function lyricsCopyText(s){
+  if(!s||!s.lines) return "";
+  const rows=s.lines.filter(l=>l.t&&!/^♪/.test(l.t)&&l.t!=="歌詞載入中…");
   if(!rows.length) return "";
-  const head="《"+current.title+"》"+(current.singer?" "+current.singer:"");
+  const head="《"+s.title+"》"+(s.singer?" "+s.singer:"");
   return head+"\n\n"+rows.map(l=>l.r?l.t+"\n"+l.r:l.t).join("\n\n");
 }
-async function copyLyrics(){
-  const text=lyricsCopyText();
+async function copyLyrics(text,b){ /* 由歌詞頁的複製鈕呼叫 */
   if(!text){toast("這首暫無歌詞可複製");return;}
   let ok=false;
   try{await navigator.clipboard.writeText(text);ok=true;}catch(e){}
@@ -4182,12 +4175,11 @@ async function copyLyrics(){
     ta.remove();
   }
   if(ok){
-    const b=$("btnCopyLyrics");b.classList.add("copied");
+    b.classList.add("copied");
     setTimeout(()=>b.classList.remove("copied"),1600);
-    toast("已複製字幕（漢字＋台羅）");
+    toast("已複製歌詞（漢字＋羅馬字）");
   }else toast("複製失敗，請長按歌詞手動複製");
 }
-$("btnCopyLyrics").onclick=copyLyrics;
 $("btnPlay").onclick=togglePlay;
 $("btnRestart").onclick=()=>{loopRange=null;$("loopInfo").textContent="";play(0);};
 $("btnNext").onclick=()=>{stopAll(0);playNextFavorite();};
@@ -4300,7 +4292,7 @@ $("searchInput").oninput=e=>{
    字數＝音節數就一字一音；夾華語、日語、合音的句照 lyric-align.json（tools/align/build_align.py 產生）；
    對袂起來的句（值是空的、抑是表內無）整句頂下排，無硬配。 */
 let LYRIC_ALIGN=null;
-const loadAlign=()=>LYRIC_ALIGN?Promise.resolve():fetch("assets/lyric-align.json?v=6ec31ae1").then(r=>r.json()).then(j=>{LYRIC_ALIGN=j;}).catch(()=>{LYRIC_ALIGN={};});
+const loadAlign=()=>LYRIC_ALIGN?Promise.resolve():fetch("assets/lyric-align.json?v=28c2079d").then(r=>r.json()).then(j=>{LYRIC_ALIGN=j;}).catch(()=>{LYRIC_ALIGN={};});
 const RO_RE="[A-Za-z0-9\u00c0-\u024f\u0300-\u036f\u1e00-\u1eff\u207f'\u2019]+",
   HA_RE="[\u2e80-\u2fff\u3005-\u3007\u3040-\u30ff\u3400-\u9fff\uf900-\ufaff\ue000-\uf8ff\u{20000}-\u{3ffff}]";
 /* 切做單位，標點黏佇邊仔的單位：開括號黏後壁，其他黏頭前；sp＝頭前有空格 */
@@ -4903,6 +4895,73 @@ window.addEventListener("popstate",e=>{
 document.addEventListener("keydown",e=>{
   if(!vbOpen||introOpen||e.key!=="Escape") return; e.stopImmediatePropagation(); if(wcOpen)closeWord(); else closeVb();
 },true);
+/* ---- 歌詞頁：愛心左邊的字幕圖示鈕，看全首漢字＋羅馬字；有複製、全螢幕、關閉 ---- */
+const LY_SVG=p=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+"</svg>",
+  LY_CC=LY_SVG('<rect x="2.500" y="4.500" width="19" height="15" rx="3"/><path d="M6.500 11.500h5M14.500 11.500h3M6.500 15.500h3M12.500 15.500h5"/>'),
+  LY_COPY=LY_SVG('<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>'),
+  LY_FS=LY_SVG('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'), LY_UNFS=LY_SVG('<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>');
+let lyOpen=false, lyNow=null, lyFs=false;
+document.body.insertAdjacentHTML("beforeend",'<div class="in-modal" id="lyModal" hidden role="dialog" aria-modal="true" aria-labelledby="lyTitle"><div class="in-panel"><div class="in-head ly-head"><div><h2 id="lyTitle"></h2><p id="lySub"></p></div>'+
+  '<button type="button" class="ly-ic" id="btnLyCopy" aria-label="複製歌詞（漢字＋羅馬字）" title="複製歌詞（漢字＋羅馬字）">'+LY_COPY+'</button><button type="button" class="ly-ic" id="btnLyFs" aria-label="全螢幕" title="全螢幕">'+LY_FS+'</button>'+
+  '<button type="button" class="btn-close" id="btnLyClose" aria-label="關閉" title="關閉">'+$("btnInClose").innerHTML+'</button></div><div class="ly-body" id="lyBody" tabindex="0"></div></div></div>');
+const _lyCard=qCard;
+qCard=function(card,name,items,x,type){
+  const c=_lyCard(card,name,items,x,type), f=c.querySelector(".nf-fav");
+  if(f&&x.ytId){
+    const b=el("button","nf-ly"); b.innerHTML=LY_CC; b.title="看《"+x.title+"》的歌詞"; b.setAttribute("aria-label",b.title);
+    b.onclick=e=>{e.stopPropagation();openLyrics(x,b);}; f.before(b);
+  }
+  return c;
+};
+async function lyLines(id){ /* 社團正字優先，無才用動漫、樂團的內嵌歌詞 */
+  await Promise.all([loadGroupLyrics(),loadAlign()]);
+  const ok=a=>a.filter(l=>l.t&&!/^♪/.test(l.t)), g=GROUP_LYRICS&&GROUP_LYRICS[id];
+  if(g&&g.lines&&g.lines.length>1) return ok(g.lines.map(([t,r])=>({t,r:r||""})));
+  for(const [load,get] of [[loadAnimeLyrics,()=>ANIME_LYRICS],[loadBandLyrics,()=>BAND_LYRICS]]){
+    await load(); const c=(get()||{})[id];
+    if(c&&c.lines) return ok(c.src==="teacher"?c.lines.map(([,,t,r])=>({t,r:r||""})):c.lines.map(bakedLine));
+  }
+  return [];
+}
+function lyHead(){ /* 歌名上濟兩逝 */
+  const t=$("lyTitle"); t.style.fontSize=""; let a=parseFloat(getComputedStyle(t).fontSize);
+  while(a>15&&t.offsetHeight>a*1.3*2.2) t.style.fontSize=(--a)+"px";
+}
+function openLyrics(x,from){
+  if(lyOpen) return;
+  lyOpen=true; lyNow={x,from,lines:[]};
+  $("lyTitle").textContent=x.title; $("lySub").textContent=x.singer||"";
+  const box=$("lyBody"); box.innerHTML='<p class="in-tip">載入中…</p>'; $("btnLyCopy").disabled=true;
+  $("lyModal").hidden=false; document.body.classList.add("overlay-open"); lyHead();
+  try{history.pushState({ly:1},"");}catch(e){}
+  $("btnLyClose").focus({preventScroll:true});
+  lyLines(x.ytId).then(ls=>{
+    if(!lyOpen||lyNow.x!==x) return;
+    if(!ls.length) throw 0;
+    lyNow.lines=ls; box.innerHTML=""; const list=el("div","ly-list");
+    ls.forEach((l,i)=>{const d=el("div","ly-line"); d.append(el("span","ly-no",i+1),lyricBody(l)); list.append(d);});
+    box.append(list); box.scrollTop=0; $("btnLyCopy").disabled=false;
+  }).catch(()=>{if(lyOpen&&lyNow.x===x)box.innerHTML='<p class="in-tip">歌詞載入失敗，請檢查網路後重新整理。</p>';});
+}
+function shutLyrics(){
+  lyOpen=false; $("lyModal").hidden=true; document.body.classList.remove("overlay-open");
+  if(lyFs&&document.fullscreenElement) document.exitFullscreen().catch(()=>{}); /* 家己開的全螢幕才收 */
+  lyFs=false; const f=lyNow&&lyNow.from; if(f&&f.isConnected) f.focus({preventScroll:true});
+}
+function closeLyrics(){if(history.state&&history.state.ly)history.back();else shutLyrics();}
+$("btnLyClose").onclick=closeLyrics;
+$("btnLyCopy").onclick=()=>copyLyrics(lyricsCopyText({title:lyNow.x.title,singer:lyNow.x.singer,lines:lyNow.lines}),$("btnLyCopy"));
+if(!document.documentElement.requestFullscreen) $("btnLyFs").hidden=true; /* iPhone 無全螢幕功能，這頁本來就滿版 */
+$("btnLyFs").onclick=async()=>{
+  try{if(document.fullscreenElement){await document.exitFullscreen();lyFs=false;}else{await document.documentElement.requestFullscreen();lyFs=true;}}
+  catch(e){toast("全螢幕被瀏覽器擋下");}
+};
+document.addEventListener("fullscreenchange",()=>{const on=!!document.fullscreenElement,b=$("btnLyFs"); if(!on)lyFs=false; b.innerHTML=on?LY_UNFS:LY_FS; b.title=on?"離開全螢幕":"全螢幕"; b.setAttribute("aria-label",b.title);});
+addEventListener("resize",()=>{if(lyOpen)lyHead();});
+window.addEventListener("popstate",e=>{if(!lyOpen)return;e.stopImmediatePropagation();shutLyrics();},true);
+document.addEventListener("keydown",e=>{if(!lyOpen||e.key!=="Escape")return;e.stopImmediatePropagation();closeLyrics();},true);
+const _lyCat=closeCategory;
+closeCategory=function(r){if(lyOpen)return;_lyCat(r);};
 /*plus-end*/
 /* ============ 啟動 ============ */
 renderTop100(); /* 首屏只渲染各類前 10 張；台羅詞典／歌詞檔／3 萬首目錄都點歌才載 */
