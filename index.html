@@ -3081,7 +3081,7 @@ let GROUP_LYRICS=null, groupLyricsPromise=null;
 function loadGroupLyrics(){
   if(GROUP_LYRICS) return Promise.resolve(GROUP_LYRICS);
   if(!groupLyricsPromise){
-    groupLyricsPromise=fetch("assets/lyrics-group.json?v=b9aba1f3")
+    groupLyricsPromise=fetch("assets/lyrics-group.json?v=ee6ec02f")
       .then(r=>{if(!r.ok)throw new Error(r.status);return r.json();})
       .then(j=>{GROUP_LYRICS=j.lyrics||{};return GROUP_LYRICS;})
       .catch(()=>{GROUP_LYRICS={};return GROUP_LYRICS;});
