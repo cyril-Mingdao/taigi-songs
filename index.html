@@ -5033,7 +5033,7 @@ document.addEventListener("keydown",e=>{if(!lyOpen||e.key!=="Escape")return;e.st
 const _lyCat=closeCategory;
 closeCategory=function(r){if(lyOpen)return;_lyCat(r);};
 /* ===== 回報這句：同步列最後一顆鈕 → 揀原因 → 寫進老師的試算表（tools/回報/Code.gs）。不收個資；專區不放 ===== */
-const RP_URL="";
+const RP_URL="https://script.google.com/macros/s/AKfycbwPVB7VW600MOmW51l_NDrGsVfmExU2RLJU1_EFvifoNNBP8-rtP9nubnFCN2J4lT0u/exec";
 (()=>{
   const bar=document.querySelector(".sync-bar"); if(!bar||!/^https:/.test(RP_URL)||document.querySelector(".mg-back")) return; /* 收件網址還沒填就不出現 */
   const b=el("button","","回報"); b.type="button"; b.id="btnReport"; b.title="字幕或歌詞有問題，按這裡告訴老師"; b.setAttribute("aria-haspopup","dialog"); bar.append(b);
