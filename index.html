@@ -1571,6 +1571,18 @@ body.overlay-open .toast{bottom:auto;top:calc(70px + env(safe-area-inset-top,0px
 .ly-no{flex:none;width:1.9em;padding-top:.45em;text-align:right;font-size:15px;font-weight:800;color:#77776e}
 .ly-line .lr,.ly-line small{display:block;font-size:max(15px,.62em);font-weight:700;color:#4a4a44}
 @media(max-width:760px){.ly-body{padding:8px 12px 32px}.ly-line{gap:9px}.ly-head h2{font-size:21px}.ly-no{width:1.5em;font-size:13px;padding-top:.6em}}
+/* ===== 回報這句 ===== */
+.rp{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:12px}.rp[hidden]{display:none}
+.rp-c{width:min(440px,100%);max-height:100%;overflow:auto;background:#fff;color:#111;border:4px solid #111;border-radius:16px;padding:14px 16px 16px}
+.rp-h{display:flex;justify-content:space-between;align-items:center;font-size:22px;font-weight:900}
+.rp .rp-x{width:40px;height:40px;min-width:40px;min-height:40px;padding:0;border-radius:50%;background:#111;color:#fff;font-size:18px;box-shadow:none}
+.rp-at{margin:6px 0 12px;font-size:16px;font-weight:700;color:#4a4a44;line-height:1.5;text-wrap:pretty}
+.rp-g{display:grid;grid-template-columns:1fr 1fr;gap:10px}.rp-g button{min-height:52px;font-size:19px;font-weight:900;background:var(--yellow);color:#111;white-space:nowrap;padding:4px 6px}
+.rp-f{display:flex;gap:8px;margin-top:12px}.rp-f input{flex:1 1 0;min-width:0;height:46px;border:2.5px solid #111;border-radius:10px;padding:0 10px;font:700 16px/1.2 inherit;font-family:inherit}.rp-f button{flex:none;min-height:46px;white-space:nowrap}
+.rp.busy .rp-c{opacity:.55;pointer-events:none}
+@media(max-height:420px){.rp-c{padding:8px 14px 10px}.rp-at{margin:2px 0 6px}.rp-g{grid-template-columns:repeat(4,1fr)}.rp-g button{min-height:42px;font-size:16px}.rp-f{margin-top:8px}}
+@media(max-width:400px){.overlay .sync-bar button{padding-left:2px;padding-right:2px}}
+@media(max-width:350px){.overlay .sync-bar .sync-label{display:none}}
 </style>
 <style id="thk-css">
 /* 學思達講義／A3 海報 下載預覽（add_dl.py）© 2026 詹宗龍（臺中明道中學） */
@@ -5020,6 +5032,50 @@ window.addEventListener("popstate",e=>{if(!lyOpen)return;e.stopImmediatePropagat
 document.addEventListener("keydown",e=>{if(!lyOpen||e.key!=="Escape")return;e.stopImmediatePropagation();closeLyrics();},true);
 const _lyCat=closeCategory;
 closeCategory=function(r){if(lyOpen)return;_lyCat(r);};
+/* ===== 回報這句：同步列最後一顆鈕 → 揀原因 → 寫進老師的試算表（tools/回報/Code.gs）。不收個資；專區不放 ===== */
+const RP_URL="";
+(()=>{
+  const bar=document.querySelector(".sync-bar"); if(!bar||!/^https:/.test(RP_URL)||document.querySelector(".mg-back")) return; /* 收件網址還沒填就不出現 */
+  const b=el("button","","回報"); b.type="button"; b.id="btnReport"; b.title="字幕或歌詞有問題，按這裡告訴老師"; b.setAttribute("aria-haspopup","dialog"); bar.append(b);
+  const bx=el("div","rp"); bx.hidden=true; bx.setAttribute("role","dialog"); bx.setAttribute("aria-modal","true"); bx.setAttribute("aria-label","回報這一句");
+  const KEY="taigi-report-1", DAY=20; let at=null, busy=false;
+  const load=()=>{const d=new Date().toLocaleDateString("sv"); try{const o=JSON.parse(localStorage.getItem(KEY)); if(o&&o.d===d) return o;}catch(e){} return {d,n:0,k:[]};};
+  const close=()=>{bx.hidden=true; at=null; if(b.isConnected) b.focus({preventScroll:true});};
+  const send=async(why,note)=>{
+    if(busy||!at) return;
+    const o=load(), k=at.id+"|"+at.line+"|"+why;
+    if(o.k.includes(k)){close();toast("這一句今天回報過了，感謝你");return;}
+    if(o.n>=DAY){close();toast("今天回報夠多了，明天再來");return;}
+    busy=true; bx.classList.add("busy");
+    try{
+      const c=new AbortController(), tm=setTimeout(()=>c.abort(),20000);
+      const r=await fetch(RP_URL,{method:"POST",signal:c.signal,headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({...at,why,note:note||""})});
+      const j=await r.json(); clearTimeout(tm); if(!j.ok) throw 0;
+      o.n++; o.k.push(k); try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}
+      close(); toast("收到了，感謝你！");
+    }catch(e){toast("沒有送出去，請等一下再按一次");}
+    busy=false; bx.classList.remove("busy");
+  };
+  const draw=()=>{
+    bx.innerHTML=""; const c=el("div","rp-c"), h=el("div","rp-h"), x=el("button","rp-x","✕"); x.type="button"; x.setAttribute("aria-label","關閉"); x.onclick=close;
+    h.append(el("b","","回報這一句"),x); c.append(h,el("p","rp-at",at.title+"　"+(at.line?"第 "+at.line+" 句":"第 1 句之前")+"　"+fmt(at.sec)));
+    const g=el("div","rp-g");
+    ["字幕太早","字幕太慢","字幕停住","歌詞不對"].forEach(w=>{const q=el("button","",w); q.type="button"; q.onclick=()=>send(w,i.value); g.append(q);});
+    const f=el("form","rp-f"), i=el("input"); i.type="text"; i.maxLength=100; i.placeholder="其他問題（別寫姓名）"; i.setAttribute("aria-label","其他問題，請不要寫姓名");
+    const s=el("button","primary","送出"); s.type="submit"; f.append(i,s);
+    f.onsubmit=e=>{e.preventDefault(); const v=i.value.trim(); if(!v){toast("先寫哪裡有問題");return;} send("其他",v);};
+    c.append(g,f); bx.append(c); bx.hidden=false; g.firstChild.focus({preventScroll:true});
+  };
+  b.onclick=()=>{
+    if(!current||!current.yt){toast("先播放歌曲再回報");return;}
+    const e=currentEntry(), sec=Math.max(0,ytLoadedId?(ytSec()||0):0);
+    at={id:current.yt.id,title:current.title,singer:current.singer||"",line:e&&lastHighlight>=0?e.lineIdx+1:0,sec:Math.round(sec*10)/10,adj:syncAdj};
+    draw();
+  };
+  bx.onclick=e=>{if(e.target===bx) close();};
+  window.addEventListener("keydown",e=>{if(bx.hidden) return; e.stopPropagation(); if(e.key==="Escape"){e.preventDefault();close();}},true);
+  bar.closest(".overlay-panel").append(bx);
+})();
 /*plus-end*/
 /* ============ 啟動 ============ */
 renderTop100(); /* 首屏只渲染各類前 10 張；台羅詞典／歌詞檔／3 萬首目錄都點歌才載 */
@@ -5107,7 +5163,7 @@ $("btnCatBack").onclick=()=>{
 /* 下載鈕：先預覽（不進入全螢幕），再按「下載 PDF」。Chrome／Edge 電腦版開「另存新檔」並預設桌面，其他瀏覽器用一般下載。
    © 2026 詹宗龍（臺中明道中學） */
 (() => {
-  const DOCS = [{"tab": "講義(個人)", "title": "學思達講義(個人)《我欲推薦ê台語歌》", "img": ["assets/handout/handout-1.webp?v=787c27b4"], "wide": true, "tl": "assets/handout/handout-text.json?v=c960c6e0", "pdf": "assets/handout/handout.pdf?v=0171f89b", "name": "詹宗龍-我欲推薦ê台語歌-學思達講義(個人).pdf"}], LINKS = [];
+  const DOCS = [{"tab": "講義(個人)", "title": "學思達講義(個人)《我欲推薦ê台語歌》", "img": ["assets/handout/handout-1.webp?v=d32e67ec"], "wide": true, "tl": "assets/handout/handout-text.json?v=df705e4c", "pdf": "assets/handout/handout.pdf?v=f5620f38", "name": "詹宗龍-我欲推薦ê台語歌-學思達講義(個人).pdf"}], LINKS = [];
   const d = document, $ = id => d.getElementById(id);
   const ov = d.createElement('div');
   ov.id = 'thk'; ov.hidden = true; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', '下載');
