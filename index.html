@@ -5050,7 +5050,10 @@ const RP_URL="https://script.google.com/macros/s/AKfycbwPVB7VW600MOmW51l_NDrGsVf
     try{
       const c=new AbortController(), tm=setTimeout(()=>c.abort(),20000);
       const r=await fetch(RP_URL,{method:"POST",signal:c.signal,headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({...at,why,note:note||""})});
-      const j=await r.json(); clearTimeout(tm); if(!j.ok) throw 0;
+      const j=await r.json(); clearTimeout(tm);
+      const m={paused:"目前暫停回報",busy:"今天收滿了",song:"這首歌收滿了",other:"今天收滿了"}[j.error];
+      if(!j.ok&&m){close();toast(m);busy=false;bx.classList.remove("busy");return;}
+      if(!j.ok) throw 0;
       o.n++; o.k.push(k); try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}
       close(); toast("收到了，感謝你！");
     }catch(e){toast("沒有送出去，請等一下再按一次");}
