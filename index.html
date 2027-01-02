@@ -1583,6 +1583,7 @@ body.overlay-open .toast{bottom:auto;top:calc(70px + env(safe-area-inset-top,0px
 @media(max-height:420px){.rp-c{padding:8px 14px 10px}.rp-at{margin:2px 0 6px}.rp-g{grid-template-columns:repeat(4,1fr)}.rp-g button{min-height:42px;font-size:16px}.rp-f{margin-top:8px}}
 @media(max-width:400px){.overlay .sync-bar button{padding-left:2px;padding-right:2px}}
 @media(max-width:350px){.overlay .sync-bar .sync-label{display:none}}
+.rp-n{margin:10px 0 0;font-size:13px;line-height:1.3;font-weight:700;color:#55554e;text-align:center}
 </style>
 <style id="thk-css">
 /* 學思達講義／A3 海報 下載預覽（add_dl.py）© 2026 詹宗龍（臺中明道中學） */
@@ -5040,6 +5041,8 @@ const RP_URL="https://script.google.com/macros/s/AKfycbwPVB7VW600MOmW51l_NDrGsVf
   const bx=el("div","rp"); bx.hidden=true; bx.setAttribute("role","dialog"); bx.setAttribute("aria-modal","true"); bx.setAttribute("aria-label","回報這一句");
   const KEY="taigi-report-1", DAY=20; let at=null, busy=false;
   const load=()=>{const d=new Date().toLocaleDateString("sv"); try{const o=JSON.parse(localStorage.getItem(KEY)); if(o&&o.d===d) return o;}catch(e){} return {d,n:0,k:[]};};
+  /* 匿名裝置代碼：亂數，不含任何個人資料；只用來分辨是不是同一台裝置 */
+  let dev=""; const DEV=()=>{if(dev) return dev; try{dev=localStorage.getItem("taigi-report-dev")||"";}catch(e){} if(!/^d[a-z0-9]{7}$/.test(dev)){dev="d"+Array.from(crypto.getRandomValues(new Uint8Array(7)),x=>"abcdefghijkmnpqrstuvwxyz23456789"[x&31]).join(""); try{localStorage.setItem("taigi-report-dev",dev);}catch(e){}} return dev;};
   const close=()=>{bx.hidden=true; at=null; if(b.isConnected) b.focus({preventScroll:true});};
   const send=async(why,note)=>{
     if(busy||!at) return;
@@ -5049,9 +5052,9 @@ const RP_URL="https://script.google.com/macros/s/AKfycbwPVB7VW600MOmW51l_NDrGsVf
     busy=true; bx.classList.add("busy");
     try{
       const c=new AbortController(), tm=setTimeout(()=>c.abort(),20000);
-      const r=await fetch(RP_URL,{method:"POST",signal:c.signal,headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({...at,why,note:note||""})});
+      const r=await fetch(RP_URL,{method:"POST",signal:c.signal,headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({...at,why,note:note||"",dev:DEV()})});
       const j=await r.json(); clearTimeout(tm);
-      const m={paused:"目前暫停回報",busy:"今天收滿了",song:"這首歌收滿了",other:"今天收滿了"}[j.error];
+      const m={paused:"目前暫停回報",busy:"今天收滿了",song:"這首歌收滿了",other:"今天收滿了",dev:"今天回報夠多了",blocked:"這台不能回報"}[j.error];
       if(!j.ok&&m){close();toast(m);busy=false;bx.classList.remove("busy");return;}
       if(!j.ok) throw 0;
       o.n++; o.k.push(k); try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}
@@ -5061,13 +5064,13 @@ const RP_URL="https://script.google.com/macros/s/AKfycbwPVB7VW600MOmW51l_NDrGsVf
   };
   const draw=()=>{
     bx.innerHTML=""; const c=el("div","rp-c"), h=el("div","rp-h"), x=el("button","rp-x","✕"); x.type="button"; x.setAttribute("aria-label","關閉"); x.onclick=close;
-    h.append(el("b","","回報這一句"),x); c.append(h,el("p","rp-at",at.title+"　"+(at.line?"第 "+at.line+" 句":"第 1 句之前")+"　"+fmt(at.sec)));
+    h.append(el("b","","回報這一句"),x); c.append(h,el("p","rp-at",at.title+"　"+(at.line?"第\u00a0"+at.line+"\u00a0句":"第\u00a01\u00a0句之前")+"\u00a0\u00a0"+fmt(at.sec)));
     const g=el("div","rp-g");
     ["字幕太早","字幕太慢","字幕停住","歌詞不對"].forEach(w=>{const q=el("button","",w); q.type="button"; q.onclick=()=>send(w,i.value); g.append(q);});
-    const f=el("form","rp-f"), i=el("input"); i.type="text"; i.maxLength=100; i.placeholder="其他問題（別寫姓名）"; i.setAttribute("aria-label","其他問題，請不要寫姓名");
+    const f=el("form","rp-f"), i=el("input"); i.type="text"; i.maxLength=100; i.placeholder="其他問題"; i.setAttribute("aria-label","其他問題，請不要寫姓名");
     const s=el("button","primary","送出"); s.type="submit"; f.append(i,s);
     f.onsubmit=e=>{e.preventDefault(); const v=i.value.trim(); if(!v){toast("先寫哪裡有問題");return;} send("其他",v);};
-    c.append(g,f); bx.append(c); bx.hidden=false; g.firstChild.focus({preventScroll:true});
+    c.append(g,f,el("p","rp-n","請別寫姓名，會記錄匿名裝置代碼")); bx.append(c); bx.hidden=false; g.firstChild.focus({preventScroll:true});
   };
   b.onclick=()=>{
     if(!current||!current.yt){toast("先播放歌曲再回報");return;}
