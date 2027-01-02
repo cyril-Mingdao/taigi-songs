@@ -1780,7 +1780,7 @@ body.overlay-open .toast{bottom:auto;top:calc(70px + env(safe-area-inset-top,0px
     </ul>
     <div class="ft-bottom">
       <span class="visit-badge" id="visitBadge">觸擊人次 <b>…</b></span>
-      <span class="visit-badge ft-updated">網頁更新：116/01/02/07時</span>
+      <span class="visit-badge ft-updated">網頁更新：116/01/02/08時</span>
       <p class="ft-copy">© 2026 詹宗龍（臺中明道中學）</p>
     </div>
   </footer>
@@ -3623,17 +3623,20 @@ const MUSIC_GENRES={pop:"流行 liû-hîng",rock:"搖滾 iâu-kún",rap:"弄舌 
   electronic:"電子 tiān-tsú",jazz:"爵士 tsiok-sū",folk:"老歌 lāu-kua"}; /* 代碼沿用 folk，保住使用者已存的最愛 */
 /* 點風格小標彈出的台文說明（照教材附件原文） */
 const MUSIC_GENRE_INFO={
-  pop:"有豐富的|情感表達，而且反映|台灣人的|生活風格。",
-  rock:"音樂變化大，節奏緊(快)，定(常)看著|電吉他、|電貝斯、|鼓佮(和)歌手組團",
-  rap:"那(邊)唱那唸的|形式，節奏通常|蓋緊(非常快)，真有特色的|『嘻哈饒舌文化』",
-  electronic:"包含電子舞曲、|電音佮(和)|實驗音樂等。",
-  jazz:"自由佮(和)|隨性的|散拍旋律，彼(那)種|即興演奏|氣氛的|感染力|誠(很)大。",
-  folk:"2000年以前|就有的|台語歌，親像(好像)|〈望春風〉、|〈舊情綿綿〉，旋律好記，唱出彼个(那個)|時代的感情。"};
+  pop:"有豐富的情感表達，而且反映台灣人的生活風格。",
+  rock:"音樂變化大，節奏緊(快)，定(常)看著電吉他、電貝斯、鼓佮(和)歌手組團",
+  rap:"那(邊)唱那唸的形式，節奏通常蓋緊(非常快)，真有特色的『嘻哈饒舌文化』",
+  electronic:"包含電子舞曲、電音佮(和)實驗音樂等。",
+  jazz:"自由佮(和)隨性的散拍旋律，彼(那)種即興演奏氣氛的感染力誠(很)大。",
+  folk:"2000年以前就有的台語歌，親像(好像)〈望春風〉、〈舊情綿綿〉，旋律好記，唱出彼个(那個)時代的感情。"};
 function openGenreInfo(key){
   if(!MUSIC_GENRES[key]) return;
   $("genreName").textContent=MUSIC_GENRES[key];
-  /* 斷句：佇標點後壁才換行；一句傷長才佇「|」的所在折，袂共詞拆開 */
-  $("genreDesc").replaceChildren(...(MUSIC_GENRE_INFO[key]||"").split(/(?<=[，。])/).filter(Boolean).map(t=>{const e=document.createElement("span");e.textContent=t.replace(/\|/g,"\u200b").replace(/\(/g,"\u2060(");e.style.cssText="display:inline-block;word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance";return e;}));
+  /* 順順仔寫到正爿才換行；干焦共上尾 4 字綁做伙，袂賰 1～3 字家己一逝 */
+  const gd=[...(MUSIC_GENRE_INFO[key]||"")]; let gi=gd.length, gn=0;
+  while(gi>0&&gn<4) if(!/[，。、『』〈〉()]/.test(gd[--gi])) gn++;
+  const gt=document.createElement("span"); gt.style.whiteSpace="nowrap"; gt.textContent=gd.slice(gi).join("");
+  $("genreDesc").replaceChildren(gd.slice(0,gi).join(""),gt);
   $("genreModal").hidden=false;
   $("btnGenreClose").focus({preventScroll:true});
 }
