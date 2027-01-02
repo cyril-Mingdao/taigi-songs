@@ -1586,6 +1586,9 @@ body.overlay-open .toast{bottom:auto;top:calc(70px + env(safe-area-inset-top,0px
 .rp-n{margin:10px 0 0;font-size:13px;line-height:1.3;font-weight:700;color:#55554e;text-align:center}
 .rp-home label{display:block;margin-top:10px;font-size:17px;font-weight:900}.rp-home label input,.rp-home label textarea{display:block;width:100%;box-sizing:border-box;margin-top:4px;min-height:46px;border:2.5px solid #111;border-radius:10px;padding:8px 10px;background:#fff;color:#111;font-family:inherit;font-size:16px;font-weight:700;line-height:1.4;resize:none}.rp-home>.primary{width:100%;min-height:48px;margin-top:12px;font-size:19px;font-weight:900}#ftReport{white-space:nowrap;font-weight:900}
 @media(max-height:420px){.rp-home label{margin-top:4px;font-size:15px}.rp-home label textarea{min-height:0;height:62px}.rp-home>.primary{min-height:42px;margin-top:8px}.rp-home .rp-n{margin-top:5px}}
+.rp-sb{position:relative}.rp-ls{position:absolute;z-index:2;left:0;right:0;top:100%;margin-top:4px;max-height:212px;overflow-y:auto;overscroll-behavior:contain;background:#fff;border:2.5px solid #111;border-radius:10px;box-shadow:0 6px 16px rgba(0,0,0,.3)}.rp-ls[hidden]{display:none}.rp .rp-ls button{display:flex;justify-content:flex-start;align-items:center;gap:10px;width:100%;min-height:42px;margin:0;padding:4px 10px;border:0;border-radius:0;box-shadow:none;transform:none;background:#fff;color:#111;font-size:17px;text-align:left}.rp .rp-ls button+button{border-top:1px solid #ddd}.rp .rp-ls button.on,.rp .rp-ls button:hover{background:var(--yellow)}.rp-ls b,.rp-ls span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rp-ls b{flex:0 1 auto;font-weight:900}.rp-ls span{flex:1 1 30%;font-size:14px;font-weight:700;color:#4a4a44}
+@media(max-height:420px){.rp-ls{max-height:170px}}
+#toast{width:max-content;max-width:calc(100vw - 24px);box-sizing:border-box}
 </style>
 <style id="thk-css">
 /* 學思達講義／A3 海報 下載預覽（add_dl.py）© 2026 詹宗龍（臺中明道中學） */
@@ -1796,7 +1799,7 @@ body.overlay-open .toast{bottom:auto;top:calc(70px + env(safe-area-inset-top,0px
     </ul>
     <div class="ft-bottom">
       <span class="visit-badge" id="visitBadge">觸擊人次 <b>…</b></span>
-      <span class="visit-badge ft-updated">網頁更新：116/01/02/18時</span>
+      <span class="visit-badge ft-updated">網頁更新：116/01/02/21時</span>
       <p class="ft-copy">© 2026 詹宗龍（臺中明道中學）</p>
     </div>
   </footer>
@@ -5043,7 +5046,7 @@ const RP_URL="https://script.google.com/macros/s/AKfycbwPVB7VW600MOmW51l_NDrGsVf
   const bar=document.querySelector(".sync-bar"); if(!bar||!/^https:/.test(RP_URL)||document.querySelector(".mg-back")) return; /* 收件網址還沒填就不出現 */
   const b=el("button","","回報"); b.type="button"; b.id="btnReport"; b.title="字幕或歌詞有問題，按這裡告訴老師"; b.setAttribute("aria-haspopup","dialog"); bar.append(b);
   const bx=el("div","rp"); bx.hidden=true; bx.setAttribute("role","dialog"); bx.setAttribute("aria-modal","true"); bx.setAttribute("aria-label","回報這一句");
-  const KEY="taigi-report-1", DAY=20, SITE="site-report"; let at=null, busy=false, home=false, from=b; /* home＝從首頁說明的「回報」開的；沒指定歌曲時影片代碼填 SITE */
+  const KEY="taigi-report-1", DAY=20, SITE="site-report"; let at=null, busy=false, home=false, from=b, keyHome=null; /* home＝從首頁說明的「回報」開的；沒指定歌曲時影片代碼填 SITE */
   const load=()=>{const d=new Date().toLocaleDateString("sv"); try{const o=JSON.parse(localStorage.getItem(KEY)); if(o&&o.d===d) return o;}catch(e){} return {d,n:0,k:[]};};
   /* 匿名裝置代碼：亂數，不含任何個人資料；只用來分辨是不是同一台裝置 */
   let dev=""; const DEV=()=>{if(dev) return dev; try{dev=localStorage.getItem("taigi-report-dev")||"";}catch(e){} if(!/^d[a-z0-9]{7}$/.test(dev)){dev="d"+Array.from(crypto.getRandomValues(new Uint8Array(7)),x=>"abcdefghijkmnpqrstuvwxyz23456789"[x&31]).join(""); try{localStorage.setItem("taigi-report-dev",dev);}catch(e){}} return dev;};
@@ -5080,12 +5083,26 @@ const RP_URL="https://script.google.com/macros/s/AKfycbwPVB7VW600MOmW51l_NDrGsVf
   const drawHome=()=>{
     bx.innerHTML=""; const c=el("form","rp-c rp-home"), h=el("div","rp-h"), x=el("button","rp-x","✕"); x.type="button"; x.setAttribute("aria-label","關閉"); x.onclick=close;
     h.append(el("b","","回報問題"),x);
-    const all=qAll(), t=el("input"), dl=el("datalist"), n=el("textarea"), s=el("button","primary","送出"), name=y=>y.title+"－"+(y.singer||"");
-    dl.id="rpSongs"; [...new Set(all.map(name))].forEach(v=>{const o=el("option"); o.value=v; dl.append(o);});
-    t.type="text"; t.maxLength=80; t.setAttribute("list","rpSongs"); t.placeholder="不是歌曲的問題可以不填";
+    const all=qAll(), t=el("input"), ls=el("div","rp-ls"), sb=el("div","rp-sb"), n=el("textarea"), s=el("button","primary","送出"), name=y=>y.title+"－"+(y.singer||"");
+    /* 打字才列：歌名開頭 → 歌名裡面、舊歌名 → 歌手，最多 20 首、一次看得到 4～5 首 */
+    const sq=v=>normTitle(v).replace(/[\s-]+/g,"").toLowerCase(), S=[...new Map(all.map(y=>[name(y),y])).values()].map(y=>[y,sq(y.title),sq(TITLE_ALT[y.title]||""),sq(y.singer||"")]); let on=0;
+    const shut=()=>{ls.hidden=true; ls.innerHTML=""; t.setAttribute("aria-expanded","false");};
+    const pick=y=>{t.value=name(y); shut(); n.focus({preventScroll:true});};
+    const mark=i=>{const L=[...ls.children]; on=(i+L.length)%L.length; L.forEach((q,k)=>q.classList.toggle("on",k===on)); L[on].scrollIntoView({block:"nearest"});};
+    const list=()=>{
+      const k=sq(t.value.trim()); shut(); if(!k) return;
+      const g=S.map(z=>[z[1].startsWith(k)?0:z[1].includes(k)||z[2].includes(k)?1:z[3].includes(k)?2:9,z[0]]).filter(z=>z[0]<9).sort((a,b)=>a[0]-b[0]).slice(0,20);
+      if(!g.length) return;
+      g.forEach(([,y])=>{const q=el("button"); q.type="button"; q.tabIndex=-1; q.setAttribute("role","option"); q.append(el("b","",y.title),el("span","",y.singer||"")); q.onmousedown=e=>e.preventDefault(); q.onclick=()=>pick(y); ls.append(q);});
+      ls.hidden=false; t.setAttribute("aria-expanded","true"); mark(0);
+    };
+    ls.hidden=true; ls.id="rpList"; ls.setAttribute("role","listbox"); t.setAttribute("role","combobox"); t.setAttribute("aria-controls","rpList"); t.setAttribute("aria-expanded","false");
+    t.type="text"; t.maxLength=80; t.autocomplete="off"; t.placeholder="打歌名或歌手找歌，可不填"; t.oninput=list; t.onblur=()=>setTimeout(()=>{if(document.activeElement!==t) shut();},150);
+    keyHome=e=>{if(ls.hidden||e.target!==t||e.isComposing) return false;
+      if(e.key==="ArrowDown") mark(on+1); else if(e.key==="ArrowUp") mark(on-1); else if(e.key==="Enter") ls.children[on].click(); else if(e.key==="Escape") shut(); else return false; return true;};
     n.maxLength=100; n.rows=3; n.placeholder="例：第 3 句哪個字錯了"; s.type="submit";
     const lab=(w,i)=>{const l=el("label","",w); l.append(i); return l;};
-    c.append(h,lab("歌名",t),dl,lab("哪裡有問題",n),s,el("p","rp-n","請別寫姓名，會記錄匿名裝置代碼"));
+    sb.append(lab("歌名",t),ls); c.append(h,sb,lab("哪裡有問題",n),s,el("p","rp-n","請別寫姓名，會記錄匿名裝置代碼"));
     c.onsubmit=e=>{
       e.preventDefault(); const v=n.value.trim(), q=t.value.trim(); if(!v){toast("先寫哪裡有問題");n.focus();return;}
       const m=q?all.filter(y=>name(y)===q):[], w=m.length?m:q?all.filter(y=>normTitle(y.title)===normTitle(q)):[], y=new Set(w.map(z=>z.ytId)).size===1?w[0]:null;
@@ -5103,7 +5120,7 @@ const RP_URL="https://script.google.com/macros/s/AKfycbwPVB7VW600MOmW51l_NDrGsVf
     home=false; from=b; bx.setAttribute("aria-label","回報這一句"); bar.closest(".overlay-panel").append(bx); draw();
   };
   bx.onclick=e=>{if(e.target===bx) close();};
-  window.addEventListener("keydown",e=>{if(bx.hidden) return; e.stopPropagation(); if(e.key==="Escape"){e.preventDefault();close();}},true);
+  window.addEventListener("keydown",e=>{if(bx.hidden) return; e.stopPropagation(); if(home&&keyHome&&keyHome(e)){e.preventDefault();return;} if(e.key==="Escape"){e.preventDefault();close();}},true);
   bar.closest(".overlay-panel").append(bx);
 })();
 /* ===== 歌曲分區：老師在「管理設定」移動的歌（tools/回報/Code.gs 的「分區」）。主頁：移到專區的不列、移回來的一律放進「社團精選」，前 100 不會超過 100 首（老師 2027-01-02 指定）；專區相反 ===== */
