@@ -5135,8 +5135,18 @@ function zoneSave(z){try{localStorage.setItem("taigi-zone",JSON.stringify({t:Dat
 (()=>{
   let c=null; try{c=JSON.parse(localStorage.getItem("taigi-zone"));}catch(e){}
   if(c&&zoneOk(c.z)) zoneApply(c.z); else c=null;
-  if(!/^https:/.test(RP_URL)||(!ZN.mg&&c&&Date.now()-c.t<300000&&c.t<=Date.now())) return; /* 5 分鐘內讀過就不再讀；讀不到就照原本的歌單 */
-  setTimeout(async()=>{const n=ZN.n; try{const r=await fetch(RP_URL+"?zone=1"), z=await r.json(); if(z.ok&&zoneOk(z)&&n===ZN.n){zoneSave(z); if(zoneApply(z)) renderTop100($("searchInput").value); window.dispatchEvent(new Event("zonechange"));}}catch(e){}},ZN.mg?0:600);
+  if(!/^https:/.test(RP_URL)) return; /* 讀不到就照原本的歌單 */
+  let at=c&&c.t<=Date.now()?c.t:0, on=false;
+  const pull=async()=>{ /* 45 秒內讀過就不再讀；歌單與「全站 N 首」一起更新 */
+    if(on||document.hidden||(!ZN.mg&&Date.now()-at<45000)) return;
+    on=true; const n=ZN.n;
+    try{const r=await fetch(RP_URL+"?zone=1"), z=await r.json(); if(z.ok&&zoneOk(z)&&n===ZN.n){at=Date.now(); zoneSave(z); if(zoneApply(z)) renderTop100($("searchInput").value); window.dispatchEvent(new Event("zonechange"));}}catch(e){}
+    on=false;
+  };
+  setTimeout(pull,ZN.mg?0:600);
+  if(ZN.mg) return;
+  /* 手機常把分頁一直開著：切回來、或開著每分鐘，都再讀一次 */
+  document.addEventListener("visibilitychange",pull); window.addEventListener("pageshow",e=>{if(e.persisted) pull();}); setInterval(pull,60000);
 })();
 /*plus-end*/
 /* ============ 啟動 ============ */
