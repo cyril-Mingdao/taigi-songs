@@ -1584,6 +1584,8 @@ body.overlay-open .toast{bottom:auto;top:calc(70px + env(safe-area-inset-top,0px
 @media(max-width:400px){.overlay .sync-bar button{padding-left:2px;padding-right:2px}}
 @media(max-width:350px){.overlay .sync-bar .sync-label{display:none}}
 .rp-n{margin:10px 0 0;font-size:13px;line-height:1.3;font-weight:700;color:#55554e;text-align:center}
+.rp-home label{display:block;margin-top:10px;font-size:17px;font-weight:900}.rp-home label input,.rp-home label textarea{display:block;width:100%;box-sizing:border-box;margin-top:4px;min-height:46px;border:2.5px solid #111;border-radius:10px;padding:8px 10px;background:#fff;color:#111;font-family:inherit;font-size:16px;font-weight:700;line-height:1.4;resize:none}.rp-home>.primary{width:100%;min-height:48px;margin-top:12px;font-size:19px;font-weight:900}#ftReport{white-space:nowrap;font-weight:900}
+@media(max-height:420px){.rp-home label{margin-top:4px;font-size:15px}.rp-home label textarea{min-height:0;height:62px}.rp-home>.primary{min-height:42px;margin-top:8px}.rp-home .rp-n{margin-top:5px}}
 </style>
 <style id="thk-css">
 /* 學思達講義／A3 海報 下載預覽（add_dl.py）© 2026 詹宗龍（臺中明道中學） */
@@ -1786,15 +1788,15 @@ body.overlay-open .toast{bottom:auto;top:calc(70px + env(safe-area-inset-top,0px
           <li><a href="https://github.com/andreihar/taibun" target="_blank" rel="noopener">taibun 漢字轉臺羅工具</a></li>
         </ul>
       </li>
-      <li>部分缺漏字或錯用字由詹宗龍進行校稿，若仍有疏漏，請按回報，謝謝您。</li>
       <li>生字解釋：<a href="https://sutian.moe.edu.tw/" target="_blank" rel="noopener">教育部《臺灣台語常用詞辭典》</a><span style="white-space:nowrap">（CC BY-NC-ND 2.5 TW）</span></li>
       <li>影片：YouTube，版權屬原上傳者</li>
       <li>字型：<a href="https://tauhu.tw/ji-hing/" target="_blank" rel="noopener">豆腐烏 Tauhu Oo</a></li>
       <li>等級：進度只存在這個瀏覽器</li>
+      <li>部分缺漏字或錯用字由詹宗龍進行校稿，若仍有疏漏，請按<a href="#report" id="ftReport" role="button" aria-haspopup="dialog">回報</a>，謝謝您。</li>
     </ul>
     <div class="ft-bottom">
       <span class="visit-badge" id="visitBadge">觸擊人次 <b>…</b></span>
-      <span class="visit-badge ft-updated">網頁更新：116/01/02/16時</span>
+      <span class="visit-badge ft-updated">網頁更新：116/01/02/18時</span>
       <p class="ft-copy">© 2026 詹宗龍（臺中明道中學）</p>
     </div>
   </footer>
@@ -5041,22 +5043,22 @@ const RP_URL="https://script.google.com/macros/s/AKfycbwPVB7VW600MOmW51l_NDrGsVf
   const bar=document.querySelector(".sync-bar"); if(!bar||!/^https:/.test(RP_URL)||document.querySelector(".mg-back")) return; /* 收件網址還沒填就不出現 */
   const b=el("button","","回報"); b.type="button"; b.id="btnReport"; b.title="字幕或歌詞有問題，按這裡告訴老師"; b.setAttribute("aria-haspopup","dialog"); bar.append(b);
   const bx=el("div","rp"); bx.hidden=true; bx.setAttribute("role","dialog"); bx.setAttribute("aria-modal","true"); bx.setAttribute("aria-label","回報這一句");
-  const KEY="taigi-report-1", DAY=20; let at=null, busy=false;
+  const KEY="taigi-report-1", DAY=20, SITE="site-report"; let at=null, busy=false, home=false, from=b; /* home＝從首頁說明的「回報」開的；沒指定歌曲時影片代碼填 SITE */
   const load=()=>{const d=new Date().toLocaleDateString("sv"); try{const o=JSON.parse(localStorage.getItem(KEY)); if(o&&o.d===d) return o;}catch(e){} return {d,n:0,k:[]};};
   /* 匿名裝置代碼：亂數，不含任何個人資料；只用來分辨是不是同一台裝置 */
   let dev=""; const DEV=()=>{if(dev) return dev; try{dev=localStorage.getItem("taigi-report-dev")||"";}catch(e){} if(!/^d[a-z0-9]{7}$/.test(dev)){dev="d"+Array.from(crypto.getRandomValues(new Uint8Array(7)),x=>"abcdefghijkmnpqrstuvwxyz23456789"[x&31]).join(""); try{localStorage.setItem("taigi-report-dev",dev);}catch(e){}} return dev;};
-  const close=()=>{bx.hidden=true; at=null; if(b.isConnected) b.focus({preventScroll:true});};
+  const close=()=>{bx.hidden=true; at=null; if(from.isConnected) from.focus({preventScroll:true});};
   const send=async(why,note)=>{
     if(busy||!at) return;
-    const o=load(), k=at.id+"|"+at.line+"|"+why;
-    if(o.k.includes(k)){close();toast("這一句今天回報過了，感謝你");return;}
+    const o=load(), k=at.id+"|"+at.line+"|"+why+(home?"|"+note:"");
+    if(o.k.includes(k)){close();toast(home?"這一項今天回報過了，感謝你":"這一句今天回報過了，感謝你");return;}
     if(o.n>=DAY){close();toast("今天回報夠多了，明天再來");return;}
     busy=true; bx.classList.add("busy");
     try{
       const c=new AbortController(), tm=setTimeout(()=>c.abort(),20000);
       const r=await fetch(RP_URL,{method:"POST",signal:c.signal,headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({...at,why,note:note||"",dev:DEV()})});
       const j=await r.json(); clearTimeout(tm);
-      const m={paused:"目前暫停回報",busy:"今天收滿了",song:"這首歌收滿了",other:"今天收滿了",dev:"今天回報夠多了",blocked:"這台不能回報"}[j.error];
+      const m={paused:"目前暫停回報",busy:"今天收滿了",song:at.id===SITE?"今天收滿了":"這首歌收滿了",other:"今天收滿了",dev:"今天回報夠多了",blocked:"這台不能回報"}[j.error];
       if(!j.ok&&m){close();toast(m);busy=false;bx.classList.remove("busy");return;}
       if(!j.ok) throw 0;
       o.n++; o.k.push(k); try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}
@@ -5074,11 +5076,31 @@ const RP_URL="https://script.google.com/macros/s/AKfycbwPVB7VW600MOmW51l_NDrGsVf
     f.onsubmit=e=>{e.preventDefault(); const v=i.value.trim(); if(!v){toast("先寫哪裡有問題");return;} send("其他",v);};
     c.append(g,f,el("p","rp-n","請別寫姓名，會記錄匿名裝置代碼")); bx.append(c); bx.hidden=false; g.firstChild.focus({preventScroll:true});
   };
+  /* 首頁：歌名可以不填（揀清單或自己打），寫哪裡有問題就能送 */
+  const drawHome=()=>{
+    bx.innerHTML=""; const c=el("form","rp-c rp-home"), h=el("div","rp-h"), x=el("button","rp-x","✕"); x.type="button"; x.setAttribute("aria-label","關閉"); x.onclick=close;
+    h.append(el("b","","回報問題"),x);
+    const all=qAll(), t=el("input"), dl=el("datalist"), n=el("textarea"), s=el("button","primary","送出"), name=y=>y.title+"－"+(y.singer||"");
+    dl.id="rpSongs"; [...new Set(all.map(name))].forEach(v=>{const o=el("option"); o.value=v; dl.append(o);});
+    t.type="text"; t.maxLength=80; t.setAttribute("list","rpSongs"); t.placeholder="不是歌曲的問題可以不填";
+    n.maxLength=100; n.rows=3; n.placeholder="例：第 3 句哪個字錯了"; s.type="submit";
+    const lab=(w,i)=>{const l=el("label","",w); l.append(i); return l;};
+    c.append(h,lab("歌名",t),dl,lab("哪裡有問題",n),s,el("p","rp-n","請別寫姓名，會記錄匿名裝置代碼"));
+    c.onsubmit=e=>{
+      e.preventDefault(); const v=n.value.trim(), q=t.value.trim(); if(!v){toast("先寫哪裡有問題");n.focus();return;}
+      const m=q?all.filter(y=>name(y)===q):[], w=m.length?m:q?all.filter(y=>normTitle(y.title)===normTitle(q)):[], y=new Set(w.map(z=>z.ytId)).size===1?w[0]:null;
+      at={id:y?y.ytId:SITE,title:y?y.title:q||"整個網站",singer:y?y.singer||"":"",line:0,sec:0,adj:0}; send("其他",v);
+    };
+    bx.append(c); bx.hidden=false; t.focus({preventScroll:true});
+  };
+  const fl=document.getElementById("ftReport");
+  if(fl) fl.onclick=e=>{e.preventDefault(); home=true; from=fl; bx.setAttribute("aria-label","回報問題"); document.body.append(bx); drawHome();};
+  if(fl) fl.onkeydown=e=>{if(e.key===" "){e.preventDefault(); fl.click();}};
   b.onclick=()=>{
     if(!current||!current.yt){toast("先播放歌曲再回報");return;}
     const e=currentEntry(), sec=Math.max(0,ytLoadedId?(ytSec()||0):0);
     at={id:current.yt.id,title:current.title,singer:current.singer||"",line:e&&lastHighlight>=0?e.lineIdx+1:0,sec:Math.round(sec*10)/10,adj:syncAdj};
-    draw();
+    home=false; from=b; bx.setAttribute("aria-label","回報這一句"); bar.closest(".overlay-panel").append(bx); draw();
   };
   bx.onclick=e=>{if(e.target===bx) close();};
   window.addEventListener("keydown",e=>{if(bx.hidden) return; e.stopPropagation(); if(e.key==="Escape"){e.preventDefault();close();}},true);
